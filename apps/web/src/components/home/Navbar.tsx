@@ -151,6 +151,12 @@ export function Navbar() {
 
         <div className="flex items-center gap-1.5">
           <Link
+            href="/pricing"
+            className={cn("hidden rounded-full px-4 py-2 text-[0.9rem] text-lx-ink transition-colors hover:text-lx-accent-ink sm:block", ring)}
+          >
+            Pricing
+          </Link>
+          <Link
             href="/documents"
             className={cn("hidden rounded-full px-4 py-2 text-[0.9rem] text-lx-ink transition-colors hover:text-lx-accent-ink sm:block", ring)}
           >
@@ -234,7 +240,10 @@ export function Navbar() {
                   </motion.li>
                 ))}
               </ul>
-              <div className="mt-3 grid grid-cols-2 gap-2 border-t border-lx-line pt-3">
+              <div className="mt-3 grid grid-cols-3 gap-2 border-t border-lx-line pt-3">
+                <Link href="/pricing" className={cn("rounded-full px-4 py-3 text-center text-[0.95rem] text-lx-ink hover:bg-lx-cream/60", ring)}>
+                  Pricing
+                </Link>
                 <Link href="/documents" className={cn("rounded-full px-4 py-3 text-center text-[0.95rem] text-lx-ink hover:bg-lx-cream/60", ring)}>
                   Sign In
                 </Link>

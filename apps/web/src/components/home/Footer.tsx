@@ -11,6 +11,7 @@ const ring =
 
 const PLATFORM = NAV_LINKS.filter((l) => l.label !== "Use Cases");
 const COMPANY = [
+  { label: "Pricing", href: "/pricing" },
   { label: "About", href: "#" },
   { label: "Contact", href: "#" },
   { label: "Privacy", href: "#" },
