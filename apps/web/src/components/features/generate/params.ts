@@ -8,8 +8,9 @@ export function keywordsFor(roles: ZhRoleId[]): string[] {
   return [...new Set(ZH_ROLES.filter((r) => roles.includes(r.id)).flatMap((r) => r.keywords))];
 }
 
-export function generatingHref({ doc, roles, keywords }: { doc: string; roles: ZhRoleId[]; keywords: string[] }): string {
+export function generatingHref({ doc, roles, keywords, update }: { doc: string; roles: ZhRoleId[]; keywords: string[]; update?: boolean }): string {
   const q = new URLSearchParams({ doc, roles: roles.join(","), kw: keywords.join(",") });
+  if (update) q.set("update", "1");
   return `${ZH_ROUTES.generating}?${q.toString().replace(/%2C/g, ",")}`;
 }
 
@@ -17,6 +18,8 @@ export interface GeneratingParams {
   doc: string;
   roles: ZhRoleId[];
   keywords: string[];
+  /** Generating a new version from the fetched product update (writes v2). */
+  update: boolean;
 }
 
 /** Lenient parse: unknown or missing roles fall back to all three; keywords fall back to the roles' suggestions. */
@@ -31,5 +34,5 @@ export function parseGenerating(get: (key: string) => string | null): Generating
     kwRaw == null
       ? keywordsFor(picked)
       : [...new Set(kwRaw.split(",").map((s) => s.replace(/\s+/g, " ").trim().slice(0, 40)).filter(Boolean))].slice(0, 16);
-  return { doc: get("doc") || ZH_DOC_ID, roles: picked, keywords };
+  return { doc: get("doc") || ZH_DOC_ID, roles: picked, keywords, update: get("update") === "1" };
 }

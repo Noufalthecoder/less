@@ -41,7 +41,8 @@ import type {
   SimBrochure,
   UploadedDocumentMeta,
 } from "./types";
-import { ZH_FOLDER_ID, ZH_ROLES, type ZhRoleId } from "./zenohosp/constants";
+import { ZH_AUTHOR, ZH_DOC_ID, ZH_FOLDER_ID, ZH_ROLES, type ZhRoleId } from "./zenohosp/constants";
+import { whatsNewPage, ZH_UPDATE } from "./zenohosp/updates";
 import { ZH_SOURCE_DOCUMENT } from "./zenohosp/source";
 
 export const SIM_STORAGE_KEY = "less-sim-v1";
@@ -74,6 +75,8 @@ export interface ZenoHospState {
   analysedAt?: string;
   /** Set when the author generates brochures; only these roles' brochures appear in the folder. */
   generation?: { roles: ZhRoleId[]; keywords: string[]; at: string };
+  /** "Create new version": product update fetched (outline shows New markers) and, once generated, applied as v2. */
+  update?: { fetchedAt: string; appliedAt?: string };
 }
 
 export interface PublishEvent {
@@ -138,7 +141,9 @@ export interface SimActions {
   zhMarkUploaded(): void;
   zhMarkAnalysed(): void;
   /** Record the Generate choices; the selected roles' brochures appear in the ZenoHosp folder. */
-  zhGenerate(input: { roles: ZhRoleId[]; keywords: string[] }): void;
+  zhGenerate(input: { roles: ZhRoleId[]; keywords: string[]; update?: boolean }): void;
+  /** Fetch the product update; the document overview then marks new sections. */
+  zhFetchUpdates(): void;
   // reset
   resetDemo(): void;
 }
@@ -347,8 +352,48 @@ export const useSimStore = create<SimState>()(
       zhMarkAnalysed() {
         set((s) => ({ zenohosp: { ...s.zenohosp, uploadedAt: s.zenohosp.uploadedAt ?? now(), analysedAt: now() } }));
       },
-      zhGenerate({ roles, keywords }) {
-        set((s) => ({ zenohosp: { ...s.zenohosp, generation: { roles: [...new Set(roles)], keywords, at: now() } } }));
+      zhGenerate({ roles, keywords, update }) {
+        set((s) => {
+          const at = now();
+          const prev = s.zenohosp.generation?.roles ?? [];
+          if (!update || !s.zenohosp.update) {
+            return { zenohosp: { ...s.zenohosp, generation: { roles: [...new Set(roles)], keywords, at } } };
+          }
+          // New version: each picked brochure gets v1 + a "What's new" page, saved as the next version (v2).
+          const userVersions = { ...s.userVersions };
+          for (const role of new Set(roles)) {
+            const id = ZH_ROLES.find((r) => r.id === role)!.brochureId;
+            const versions = allVersions(s, id);
+            const base = versions[0]?.pages ?? [];
+            if (versions.some((v) => v.label.includes(ZH_UPDATE.label))) continue;
+            const version = (versions.at(-1)?.version ?? 0) + 1;
+            userVersions[id] = [
+              ...(userVersions[id] ?? []),
+              {
+                brochureId: id,
+                version,
+                label: `v${version} — ${ZH_UPDATE.label}`,
+                status: "draft",
+                createdAt: at,
+                author: ZH_AUTHOR.name,
+                documentId: ZH_DOC_ID,
+                changeSummary: [`Added “What’s new” from the ${ZH_UPDATE.label}`, ...(keywords.length ? [`Keywords: ${keywords.join(", ")}`] : [])],
+                pages: [...base, whatsNewPage(role, base.length + 1)],
+              },
+            ];
+          }
+          return {
+            userVersions,
+            zenohosp: {
+              ...s.zenohosp,
+              generation: { roles: [...new Set([...prev, ...roles])], keywords, at },
+              update: { ...s.zenohosp.update, appliedAt: at },
+            },
+          };
+        });
+      },
+      zhFetchUpdates() {
+        set((s) => ({ zenohosp: { ...s.zenohosp, update: { fetchedAt: now() } } }));
       },
 
       resetDemo() {
@@ -519,6 +564,11 @@ export function useFindingStatus(): (findingId: string) => FindingStatus {
 
 export function useZenoHosp(): ZenoHospState {
   return useSimStore((s) => s.zenohosp);
+}
+
+/** True between "Create new version" (update fetched) and generating v2. */
+export function useZhPendingUpdate(): boolean {
+  return useSimStore((s) => !!s.zenohosp.update && !s.zenohosp.update.appliedAt);
 }
 
 export interface FolderBrochure {

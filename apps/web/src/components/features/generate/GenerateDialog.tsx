@@ -8,7 +8,9 @@ import { Dialog } from "@/components/sim/ui/Dialog";
 import { SimButton } from "@/components/sim/ui/Button";
 import { roleTint } from "@/components/sim/ui/RoleChip";
 import type { StakeholderRoleId } from "@/lib/sim/types";
+import { useZhPendingUpdate } from "@/lib/sim/store";
 import { ZH_DOC_ID, ZH_PAGE_COUNT, ZH_ROLES, type ZhRoleId } from "@/lib/sim/zenohosp/constants";
+import { ZH_UPDATE, ZH_UPDATE_CHUNKS } from "@/lib/sim/zenohosp/updates";
 import { cn } from "@/lib/utils";
 
 import { generatingHref, keywordsFor } from "./params";
@@ -54,6 +56,7 @@ const TINT_KEY: Record<ZhRoleId, StakeholderRoleId> = { ceo: "ceo", pm: "pm", de
 
 function GenerateDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
   const router = useRouter();
+  const update = useZhPendingUpdate();
   const [roles, setRoles] = useState<ZhRoleId[]>(ALL);
   const [keywords, setKeywords] = useState<string[]>(() => keywordsFor(ALL));
   const [draft, setDraft] = useState("");
@@ -82,12 +85,12 @@ function GenerateDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (
   const summary =
     n === 0
       ? "Choose at least one stakeholder"
-      : `${n} brochure${n > 1 ? "s" : ""} · ${n > 1 ? "one per stakeholder" : `for the ${ZH_ROLES.find((r) => r.id === roles[0])!.label}`} · from ${ZH_PAGE_COUNT} pages`;
+      : `${n} brochure${n > 1 ? "s" : ""} · ${n > 1 ? "one per stakeholder" : `for the ${ZH_ROLES.find((r) => r.id === roles[0])!.label}`} · ${update ? `v2: v1 + ${ZH_UPDATE_CHUNKS.length} new passages` : `from ${ZH_PAGE_COUNT} pages`}`;
 
   const submit = () => {
     if (!n) return;
     onOpenChange(false);
-    router.push(generatingHref({ doc: ZH_DOC_ID, roles, keywords }));
+    router.push(generatingHref({ doc: ZH_DOC_ID, roles, keywords, update }));
   };
 
   return (
@@ -95,8 +98,12 @@ function GenerateDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (
       open={open}
       onOpenChange={onOpenChange}
       size="lg"
-      title="Generate stakeholder brochures"
-      description="LESS. writes one interactive brochure per reader from the 17-page ZenoHosp brochure. Every claim links back to its page."
+      title={update ? "Generate v2 with the product update" : "Generate stakeholder brochures"}
+      description={
+        update
+          ? `LESS. keeps each brochure’s v1 pages and adds what’s new from the ${ZH_UPDATE.label}. Saved as v2; v1 stays as it is.`
+          : "LESS. writes one interactive brochure per reader from the 17-page ZenoHosp brochure. Every claim links back to its page."
+      }
       footer={
         <>
           <p className="mr-auto text-[12.5px] text-lx-muted" aria-live="polite">
@@ -106,7 +113,7 @@ function GenerateDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (
             Cancel
           </SimButton>
           <SimButton variant="accent" onClick={submit} disabled={!n}>
-            <Sparkles aria-hidden /> {n > 1 ? `Generate ${n} brochures` : "Generate brochure"}
+            <Sparkles aria-hidden /> {update ? `Generate v2${n > 1 ? ` · ${n} brochures` : ""}` : n > 1 ? `Generate ${n} brochures` : "Generate brochure"}
           </SimButton>
         </>
       }

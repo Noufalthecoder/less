@@ -28,6 +28,7 @@ const SEGMENT_LABEL: Record<string, string> = {
   friction: "Furrow friction",
   furrow: "Furrow analysis",
   generating: "Generating",
+  updates: "Fetching updates",
   studio: "Studio",
   publish: "Publish",
   versions: "Versions",
@@ -55,7 +56,7 @@ export function breadcrumbFor(pathname: string): Crumb[] {
     if (seg === "folder" && prev === "brochures") continue; // /app/brochures/folder/[id] → "Brochures / ZenoHosp"
     if (prev === "documents") label = seg === DOC_ID ? "Northwind proposal (PDF)" : seg === ZH_DOC_ID ? "ZenoHosp brochure (PDF)" : "Document";
     if (prev === "folder") label = FOLDERS.find((f) => f.id === seg)?.name ?? "Folder";
-    if (prev === "brochures" && seg !== "generating") {
+    if (prev === "brochures" && seg !== "generating" && seg !== "updates") {
       const zh = ZH_ROLES.find((r) => r.brochureId === seg);
       const folder = zh ? FOLDERS.find((f) => f.brochureIds.includes(seg)) : undefined;
       if (folder) crumbs.push({ label: folder.name, href: `/app/brochures/folder/${folder.id}` });

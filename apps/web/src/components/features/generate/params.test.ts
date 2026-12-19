@@ -7,9 +7,11 @@ const from = (qs: string) => {
 
 describe("generating params", () => {
   it("round-trips roles and keywords", () => {
-    const href = generatingHref({ doc: "zenohosp-brochure", roles: ["ceo", "dev"], keywords: ["One OS", "Event flow"] });
+    const href = generatingHref({ doc: "zenohosp-brochure", roles: ["ceo", "dev"], keywords: ["One OS", "Event flow"], update: false });
     expect(href).toBe("/app/brochures/generating?doc=zenohosp-brochure&roles=ceo,dev&kw=One+OS,Event+flow");
-    expect(from(href.split("?")[1]!)).toEqual({ doc: "zenohosp-brochure", roles: ["ceo", "dev"], keywords: ["One OS", "Event flow"] });
+    expect(from(href.split("?")[1]!)).toEqual({ doc: "zenohosp-brochure", roles: ["ceo", "dev"], keywords: ["One OS", "Event flow"], update: false });
+    const v2 = generatingHref({ doc: "zenohosp-brochure", roles: ["pm"], keywords: [], update: true });
+    expect(from(v2.split("?")[1]!).update).toBe(true);
   });
 
   it("falls back to all three roles for a missing or invalid query", () => {

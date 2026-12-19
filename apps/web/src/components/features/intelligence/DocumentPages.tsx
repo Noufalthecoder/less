@@ -1,11 +1,14 @@
 "use client";
 
-import { ArrowRight, ScanSearch } from "lucide-react";
+import { ArrowRight, FolderOpen, RefreshCw, ScanSearch, Sparkles } from "lucide-react";
+import { useMemo } from "react";
 import Link from "next/link";
 
 import { SimButton } from "@/components/sim/ui/Button";
 import { EmptyState } from "@/components/sim/ui/EmptyState";
-import { ZH_DOC_ID } from "@/lib/sim/zenohosp/constants";
+import { useZenoHosp } from "@/lib/sim/store";
+import { ZH_DOC_ID, ZH_ROUTES } from "@/lib/sim/zenohosp/constants";
+import { withUpdate, ZH_UPDATE, ZH_UPDATE_CHUNK_IDS, ZH_UPDATE_CHUNKS, ZH_UPDATE_SECTIONS } from "@/lib/sim/zenohosp/updates";
 import { ZH_CHUNKS, ZH_CHUNKS_BY_ID, ZH_SOURCE_DOCUMENT } from "@/lib/sim/zenohosp/source";
 import { cn } from "@/lib/utils";
 
@@ -24,7 +27,7 @@ const ZH_SOURCE: DocSource = { doc: ZH_SOURCE_DOCUMENT, chunks: ZH_CHUNKS, byId:
 /** /app/documents/[docId] */
 export function OverviewPage({ docId }: { docId: string }) {
   if (isSampleDoc(docId)) return <DocumentOverview studioHref={studioHref()} />;
-  if (docId === ZH_DOC_ID) return <DocumentOverview source={ZH_SOURCE} generate={<ZhGenerateCta />} />;
+  if (docId === ZH_DOC_ID) return <ZhOverview />;
   return <UploadedOverview docId={docId} />;
 }
 
@@ -35,11 +38,66 @@ export function FurrowPage({ docId }: { docId: string }) {
   return <NotAnalysed docId={docId} />;
 }
 
-function ZhGenerateCta() {
+/** ZenoHosp overview; after "Create new version" it shows the update merged in, with New markers. */
+function ZhOverview() {
+  const { update } = useZenoHosp();
+  const fetched = !!update;
+  const source = useMemo<DocSource>(() => {
+    if (!fetched) return ZH_SOURCE;
+    const merged = withUpdate(ZH_SOURCE_DOCUMENT, ZH_CHUNKS);
+    return {
+      doc: merged.doc,
+      chunks: merged.chunks,
+      byId: ZH_CHUNKS_BY_ID,
+      label: ZH_SOURCE.label,
+      marks: ZH_UPDATE_SECTIONS,
+      newChunkIds: ZH_UPDATE_CHUNK_IDS,
+    };
+  }, [fetched]);
+  const pending = fetched && !update?.appliedAt;
+  return (
+    <DocumentOverview
+      source={{ ...source, banner: fetched ? <UpdateBanner applied={!pending} /> : undefined }}
+      generate={<ZhGenerateCta v2={pending} />}
+    />
+  );
+}
+
+function UpdateBanner({ applied }: { applied: boolean }) {
+  const open = useOpenGenerate();
+  const sections = Object.keys(ZH_UPDATE_SECTIONS).length;
+  return (
+    <div className="mb-5 flex flex-col gap-3 rounded-xl border border-[#F6CDB8] bg-gradient-to-r from-[#FFF4EC] to-white p-4 sm:flex-row sm:items-center" data-testid="update-banner">
+      <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-white text-lx-accent-ink shadow-[0_0_0_1px_#F6CDB8]">
+        <RefreshCw className="size-4" aria-hidden />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-[14px] font-semibold text-lx-ink">
+          {ZH_UPDATE.label} {applied ? "· applied as v2" : "· fetched"}
+        </p>
+        <p className="mt-0.5 text-[12.5px] leading-snug text-lx-muted">
+          {ZH_UPDATE_CHUNKS.length} new passages in {sections} sections, marked <span className="font-semibold text-lx-accent-ink">New</span> in the outline.{" "}
+          {applied ? "Each brochure now has a v2 with a “What’s new” page." : "Review them, then generate v2. v1 stays as it is."}
+        </p>
+      </div>
+      {applied ? (
+        <Link href={ZH_ROUTES.folder} className={cn(BTN_PRIMARY, "shrink-0 justify-center")}>
+          <FolderOpen className="size-4" aria-hidden /> Open folder
+        </Link>
+      ) : (
+        <button type="button" onClick={() => open?.()} className={cn(BTN_PRIMARY, "shrink-0 justify-center")}>
+          <Sparkles className="size-4" aria-hidden /> Generate v2
+        </button>
+      )}
+    </div>
+  );
+}
+
+function ZhGenerateCta({ v2 = false }: { v2?: boolean }) {
   const open = useOpenGenerate();
   return (
     <button type="button" onClick={() => open?.()} className={cn(BTN_PRIMARY, "mt-4 w-full justify-center")}>
-      Generate brochure <ArrowRight className="size-4" aria-hidden />
+      {v2 ? "Generate v2" : "Generate brochure"} <ArrowRight className="size-4" aria-hidden />
     </button>
   );
 }

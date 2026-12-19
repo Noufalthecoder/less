@@ -5,6 +5,7 @@
  */
 import type { SourceChunk, SourceDocument } from "../types";
 import { ZH_AUTHOR, ZH_DOC_ID, ZH_FILENAME, ZH_PAGE_COUNT, ZH_SIZE_BYTES, ZH_TITLE } from "./constants";
+import { ZH_UPDATE_CHUNKS } from "./updates";
 
 type C = Omit<SourceChunk, "origin" | "kind" | "sectionId"> & { kind?: SourceChunk["kind"]; sectionId: string };
 
@@ -67,7 +68,8 @@ const RAW: C[] = [
 ];
 
 export const ZH_CHUNKS: SourceChunk[] = RAW.map((c) => ({ kind: "paragraph", origin: "source", ...c }) as SourceChunk);
-export const ZH_CHUNKS_BY_ID: Record<string, SourceChunk> = Object.fromEntries(ZH_CHUNKS.map((c) => [c.id, c]));
+/** Lookup for citations: the original passages plus the product-update passages (v2 cites those). */
+export const ZH_CHUNKS_BY_ID: Record<string, SourceChunk> = Object.fromEntries([...ZH_CHUNKS, ...ZH_UPDATE_CHUNKS].map((c) => [c.id, c]));
 
 const SECTIONS: [string, string, string, number][] = [
   ["zs_cover", "1", "Cover", 1],

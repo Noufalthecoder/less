@@ -24,6 +24,12 @@ export interface DocSource {
   chunks: SourceChunk[];
   byId: Record<string, SourceChunk>;
   label: string;
+  /** Sections changed by a fetched update: "new" section or "updated" with new passages. */
+  marks?: Record<string, "new" | "updated">;
+  /** Passages added by that update (marked "New" in the viewer). */
+  newChunkIds?: Set<string>;
+  /** Shown above the overview (e.g. the update summary). */
+  banner?: ReactNode;
 }
 
 const NORTHWIND: DocSource = { doc: SOURCE_DOCUMENT, chunks: SOURCE_CHUNKS, byId: CHUNKS_BY_ID, label: DOC_LABEL };
@@ -65,8 +71,13 @@ function Overview({ studioHref, generate, src, initialChunk }: { studioHref?: st
     setActive(id);
   };
 
+  const marks = src.marks ?? {};
+  const newPages = new Set(src.chunks.filter((c) => src.newChunkIds?.has(c.id)).map((c) => c.page));
+
   return (
-    <div className="grid gap-6 lg:grid-cols-[190px_minmax(0,1fr)] xl:grid-cols-[180px_minmax(0,1fr)_300px]">
+    <>
+    {src.banner}
+    <div className="grid gap-6 lg:grid-cols-[190px_minmax(0,1fr)] xl:grid-cols-[200px_minmax(0,1fr)_300px]">
       {/* Outline */}
       <aside aria-label="Document outline" className="lg:sticky lg:top-[72px] lg:self-start">
         <Mono>Outline</Mono>
@@ -79,7 +90,7 @@ function Overview({ studioHref, generate, src, initialChunk }: { studioHref?: st
           >
             {sdoc.sections.map((s) => (
               <option key={s.id} value={s.page}>
-                {s.number}. {s.title} — p.{s.page}
+                {s.number}. {s.title} — p.{s.page}{marks[s.id] ? " · New" : ""}
               </option>
             ))}
           </select>
@@ -100,7 +111,10 @@ function Overview({ studioHref, generate, src, initialChunk }: { studioHref?: st
                   )}
                 >
                   <span className={cn("w-4 shrink-0 text-[10.5px]", on ? "text-lx-accent-ink" : "text-lx-muted/80")}>{s.number}</span>
-                  <span className="min-w-0 flex-1">{s.title}</span>
+                  <span className="min-w-0 flex-1">
+                    {marks[s.id] && <NewMark kind={marks[s.id]!} />}
+                    {s.title}
+                  </span>
                   <span className="text-[10px] text-lx-muted/70">{s.page}</span>
                 </button>
               </li>
@@ -155,14 +169,25 @@ function Overview({ studioHref, generate, src, initialChunk }: { studioHref?: st
           pageCount={sdoc.pageCount}
           addendum={page > sdoc.pageCount}
           activeChunkId={active}
-          renderBody={(c) => (
-            <ChunkText
-              text={c.text}
-              kind={c.kind}
-              spans={figures ? factSpans(c.text) : []}
-              mark={(t, kind, key) => <FactMark key={key} text={t} kind={kind} />}
-            />
-          )}
+          renderBody={(c) => {
+            const body = (
+              <ChunkText
+                text={c.text}
+                kind={c.kind}
+                spans={figures ? factSpans(c.text) : []}
+                mark={(t, kind, key) => <FactMark key={key} text={t} kind={kind} />}
+              />
+            );
+            if (!src.newChunkIds?.has(c.id)) return body;
+            return (
+              <div className="-mx-2 rounded-lg border-l-2 border-lx-accent bg-[#FFF4EC] px-2 py-1.5" data-new-chunk>
+                <span className="mb-1 flex items-center gap-1.5 text-[10.5px] font-semibold tracking-[0.06em] text-lx-accent-ink uppercase">
+                  <span className="size-1.5 rounded-full bg-lx-accent" aria-hidden /> New · product update
+                </span>
+                {body}
+              </div>
+            );
+          }}
         />
         {page > sdoc.pageCount && (
           <p className="mt-3 text-[12.5px] text-lx-muted">
@@ -177,14 +202,15 @@ function Overview({ studioHref, generate, src, initialChunk }: { studioHref?: st
               <button
                 type="button"
                 onClick={() => setPage(p.number)}
-                aria-label={`Page ${p.number}: ${p.title}`}
+                aria-label={`Page ${p.number}: ${p.title}${newPages.has(p.number) ? " (new content)" : ""}`}
                 aria-current={p.number === page ? "page" : undefined}
                 className={cn(
-                  "flex h-11 w-9 flex-col items-center justify-end rounded-[5px] border bg-white pb-1 text-[10px] transition-colors",
+                  "relative flex h-11 w-9 flex-col items-center justify-end rounded-[5px] border bg-white pb-1 text-[10px] transition-colors",
                   p.number === page ? "border-lx-accent text-lx-accent-ink" : "border-lx-line text-lx-muted hover:border-[#e4d5b7]",
                   FOCUS_RING,
                 )}
               >
+                {newPages.has(p.number) && <span aria-hidden className="absolute top-1 right-1 size-1.5 rounded-full bg-lx-accent" />}
                 {p.number > sdoc.pageCount ? "A" : p.number}
               </button>
             </li>
@@ -195,6 +221,22 @@ function Overview({ studioHref, generate, src, initialChunk }: { studioHref?: st
       {/* Extraction summary */}
       <ExtractionSummary src={src} studioHref={studioHref} generate={generate} onJump={goToChunk} />
     </div>
+    </>
+  );
+}
+
+/** The marker on top of a changed section in the outline. */
+function NewMark({ kind }: { kind: "new" | "updated" }) {
+  return (
+    <span
+      title={kind === "new" ? "New section" : "New passages in this section"}
+      className={cn(
+        "mb-0.5 flex w-fit items-center rounded-full px-1.5 text-[9.5px] leading-[16px] font-semibold tracking-[0.04em] uppercase",
+        kind === "new" ? "bg-lx-accent text-white" : "bg-[#FDE6DA] text-lx-accent-ink",
+      )}
+    >
+      New
+    </span>
   );
 }
 

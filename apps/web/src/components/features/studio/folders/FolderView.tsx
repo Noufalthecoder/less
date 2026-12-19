@@ -12,6 +12,7 @@ import { brochureHref, brochureMeta, editHref } from "../lib/brochure-meta";
 import { brochureStatus, timeAgo, usePublishedVersions, versionState } from "../lib/status";
 import { ReleaseDialog } from "../ReleaseDialog";
 import { StakeholderChip } from "../StakeholderChip";
+import { NewVersionCard } from "./NewVersionCard";
 
 const action = cn(simButton({ variant: "outline", size: "sm" }), "relative z-10");
 
@@ -112,11 +113,14 @@ export function FolderView({ folderId }: { folderId: string }) {
           />
         </div>
       ) : (
+        <>
+        {isZh && view && <NewVersionCard view={view} />}
         <ul className="space-y-3" aria-label={`${folder.name} brochures`}>
           {view!.brochures.map((b) => (
             <BrochureRow key={b.brochure.id} item={b} onPublish={() => setReleaseId(b.brochure.id)} />
           ))}
         </ul>
+        </>
       )}
 
       {releaseId && <ReleaseDialog brochureId={releaseId} open onOpenChange={(o) => !o && setReleaseId(null)} />}

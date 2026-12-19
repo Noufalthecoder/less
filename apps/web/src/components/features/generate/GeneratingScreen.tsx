@@ -13,6 +13,7 @@ import { useSimStore } from "@/lib/sim/store";
 import type { StakeholderRoleId } from "@/lib/sim/types";
 import { ZH_PAGES } from "@/lib/sim/zenohosp/brochures";
 import { ZH_COMPANY, ZH_GENERATION_MS, ZH_PAGE_COUNT, ZH_ROLE_BY_ID, ZH_ROUTES, type ZhRole, type ZhRoleId } from "@/lib/sim/zenohosp/constants";
+import { ZH_UPDATE_CHUNKS } from "@/lib/sim/zenohosp/updates";
 import { cn } from "@/lib/utils";
 
 import { SwarmStage } from "./SwarmStage";
@@ -51,10 +52,10 @@ const pageTitles = (id: ZhRoleId) => {
 export function GeneratingRoute() {
   const params = useSearchParams();
   const input = useMemo(() => parseGenerating((k) => params?.get(k) ?? null), [params]);
-  return <GeneratingScreen roles={input.roles} keywords={input.keywords} />;
+  return <GeneratingScreen roles={input.roles} keywords={input.keywords} update={input.update} />;
 }
 
-export function GeneratingScreen({ roles, keywords }: { roles: ZhRoleId[]; keywords: string[] }) {
+export function GeneratingScreen({ roles, keywords, update = false }: { roles: ZhRoleId[]; keywords: string[]; update?: boolean }) {
   const router = useRouter();
   const reduce = useReduceMotion();
   const zhGenerate = useSimStore((s) => s.zhGenerate);
@@ -64,9 +65,9 @@ export function GeneratingScreen({ roles, keywords }: { roles: ZhRoleId[]; keywo
   const finish = useCallback(() => {
     if (finished.current) return;
     finished.current = true;
-    zhGenerate({ roles, keywords });
+    zhGenerate({ roles, keywords, update });
     router.replace(ZH_ROUTES.folder);
-  }, [zhGenerate, roles, keywords, router]);
+  }, [zhGenerate, roles, keywords, update, router]);
 
   useEffect(() => {
     const start = performance.now();
@@ -83,16 +84,16 @@ export function GeneratingScreen({ roles, keywords }: { roles: ZhRoleId[]; keywo
   const brochures = `${n} brochure${n > 1 ? "s" : ""}`;
 
   const headline = [
-    `${ZH_PAGE_COUNT} pages. ${brochures}.`,
+    update ? `v1 + ${ZH_UPDATE_CHUNKS.length} new passages. ${brochures}.` : `${ZH_PAGE_COUNT} pages. ${brochures}.`,
     `For: ${picked.map((r) => r.label).join(" · ")}`,
     "The swarm is writing",
-    `Ready — ${brochures} in the ${ZH_COMPANY} folder`,
+    update ? `Ready — v2 of ${brochures} in the ${ZH_COMPANY} folder` : `Ready — ${brochures} in the ${ZH_COMPANY} folder`,
   ][phase]!;
   const sub = [
     `${ZH_COMPANY} product brochure → ${n > 1 ? "one interactive brochure per stakeholder" : "an interactive brochure"}`,
     `${keywords.length} keyword${keywords.length === 1 ? "" : "s"} to emphasise`,
     `Fixing what Furrow found while writing for ${n > 1 ? "each reader" : `the ${picked[0]!.label}`} — every fix linked to its page`,
-    "Saved as v1 drafts. Preview, edit and release from the folder.",
+    update ? "Saved as v2 drafts with a “What’s new” page. v1 is unchanged." : "Saved as v1 drafts. Preview, edit and release from the folder.",
   ][phase]!;
 
   const fade = (delay = 0) =>
@@ -168,7 +169,7 @@ export function GeneratingScreen({ roles, keywords }: { roles: ZhRoleId[]; keywo
                         <Check className="size-4" aria-hidden />
                       </span>
                       <span className="text-left">
-                        <span className="block text-[14px] font-semibold text-lx-ink">{brochures} ready</span>
+                        <span className="block text-[14px] font-semibold text-lx-ink">{update ? `v2 · ${brochures}` : brochures} ready</span>
                         <span className="block text-[12px] text-lx-muted">Opening the {ZH_COMPANY} folder…</span>
                       </span>
                       <SimButton variant="accent" size="lg" onClick={finish}>
