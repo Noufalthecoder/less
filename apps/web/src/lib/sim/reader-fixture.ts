@@ -7,7 +7,7 @@
  *   const share = getSimShare("northwind");              // null for unknown tokens
  *   const backend = createSimReaderBackend({ share });   // pass both to <ReaderExperience/>
  */
-import { streamChat, type ReaderBackend } from "@/lib/api";
+import { speakText, streamChat, transcribeAudio, type ReaderBackend } from "@/lib/api";
 import { blockPlainText, pagePlainText } from "@/lib/block-text";
 import type { Brochure, ChatRequest, ChatStreamEvent, Citation, ShareResponse } from "@/lib/types";
 import { DEFAULT_LANGUAGES } from "@/lib/types";
@@ -175,6 +175,8 @@ export function createSimReaderBackend(
   }
 
   return {
+    // Voice (mic → transcribe → chat → spoken reply) needs the live API + ML service; hidden in canned mode.
+    ...(live ? { transcribe: transcribeAudio, speak: speakText } : {}),
     async createSession(body) {
       const id = `sim_ses_${Date.now().toString(36)}`;
       sessions.set(id, { role: body.role, language: body.language });
