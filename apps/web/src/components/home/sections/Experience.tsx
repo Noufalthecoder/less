@@ -45,10 +45,10 @@ export function Experience() {
     <section
       id="experience"
       aria-labelledby="experience-title"
-      className="relative overflow-hidden bg-gradient-to-b from-lx-canvas via-lx-lavender/60 to-lx-canvas py-28 md:py-40"
+      className="relative overflow-hidden bg-gradient-to-b from-lx-canvas via-lx-cream/60 to-lx-canvas py-28 md:py-40"
     >
-      <Glow className="top-[20%] left-[10%] h-[600px] w-[600px]" color="rgba(185,162,255,0.4)" />
-      <Glow className="right-[5%] bottom-[10%] h-[480px] w-[560px]" color="rgba(220,238,255,0.9)" />
+      <Glow className="top-[20%] left-[10%] h-[600px] w-[600px]" color="rgba(255,214,140,0.4)" />
+      <Glow className="right-[5%] bottom-[10%] h-[480px] w-[560px]" color="rgba(255,233,168,0.9)" />
       <div className={CONTAINER}>
         <div className="mx-auto max-w-4xl text-center">
           <Eyebrow index="05" className="justify-center">
@@ -83,7 +83,7 @@ function RoleBar() {
   return (
     <div className="flex flex-wrap items-center gap-3 border-b border-lx-line/80 px-5 py-3.5 sm:px-6">
       <span className="mr-2 text-[15px] font-semibold tracking-[-0.02em]">
-        LESS<span className="text-lx-violet">.</span>
+        LESS<span className="text-lx-accent">.</span>
       </span>
       <MonoTag className="hidden sm:inline">Reading as</MonoTag>
       <div className="flex flex-wrap gap-1.5" role="group" aria-label="Reading as (illustration)">
@@ -100,7 +100,7 @@ function RoleBar() {
               className={cn(
                 "flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-medium transition-all duration-300",
                 FOCUS,
-                sel ? cn(TINT[r.tint].bg, "text-lx-ink shadow-[0_0_0_1px_rgba(124,58,237,0.2)]") : "text-lx-muted hover:bg-lx-canvas hover:text-lx-ink",
+                sel ? cn(TINT[r.tint].bg, "text-lx-ink shadow-[0_0_0_1px_rgba(235,80,39,0.2)]") : "text-lx-muted hover:bg-lx-canvas hover:text-lx-ink",
               )}
             >
               <Icon className="size-3.5" strokeWidth={1.7} aria-hidden />
@@ -149,11 +149,11 @@ function ChatPanel({ reduce }: { reduce: boolean }) {
       className="order-2 flex flex-col border-t border-lx-line/80 bg-lx-canvas/70 md:order-1 md:border-t-0 md:border-r"
     >
       <div className="flex items-center gap-2 px-5 pt-5">
-        <span className="grid size-7 place-items-center rounded-full bg-gradient-to-br from-lx-violet to-lx-lilac">
+        <span className="grid size-7 place-items-center rounded-full bg-gradient-to-br from-lx-accent to-lx-coral">
           <Sparkles className="size-3.5 text-white" aria-hidden />
         </span>
         <span className="text-[13px] font-semibold">Ask this document</span>
-        <MonoTag className="ml-auto text-[#1F7A52]">Source only</MonoTag>
+        <MonoTag className="ml-auto text-[#B23A12]">Source only</MonoTag>
       </div>
 
       <div className="flex-1 space-y-4 px-5 py-5">
@@ -161,13 +161,13 @@ function ChatPanel({ reduce }: { reduce: boolean }) {
         <div className="ml-auto w-fit max-w-[88%] rounded-2xl rounded-br-md bg-lx-ink px-4 py-2.5 text-[13.5px] text-white">{QUESTION}</div>
 
         {/* answer */}
-        <div className="rounded-2xl rounded-bl-md bg-white p-4 shadow-[0_0_0_1px_rgba(233,227,243,1)]">
+        <div className="rounded-2xl rounded-bl-md bg-white p-4 shadow-[0_0_0_1px_rgba(240,230,210,1)]">
           <p className="sr-only">
             {ANSWER_TEXT} Sources: {SOURCES.map((s) => `[${s.n}] ${s.page}, ${s.section}`).join("; ")}.
           </p>
           <p aria-hidden className="min-h-[7.5rem] text-[13.5px] leading-relaxed text-lx-ink">
             {nodes}
-            {!done && <span className="ml-0.5 inline-block h-3.5 w-[2px] translate-y-0.5 animate-pulse bg-lx-violet" />}
+            {!done && <span className="ml-0.5 inline-block h-3.5 w-[2px] translate-y-0.5 animate-pulse bg-lx-accent" />}
           </p>
           <motion.div
             aria-hidden
@@ -179,7 +179,7 @@ function ChatPanel({ reduce }: { reduce: boolean }) {
             <MonoTag>Sources</MonoTag>
             {SOURCES.map((s) => (
               <div key={s.n} className="flex items-center gap-2 text-[12px] text-lx-muted">
-                <span className="grid size-4 place-items-center rounded bg-lx-lavender font-mono text-[9.5px] font-semibold text-lx-violet">{s.n}</span>
+                <span className="grid size-4 place-items-center rounded bg-lx-cream font-mono text-[9.5px] font-semibold text-lx-accent-ink">{s.n}</span>
                 <span className="font-mono text-[11px] text-lx-ink">{s.page}</span>
                 {s.section}
               </div>
@@ -207,7 +207,7 @@ function ChatPanel({ reduce }: { reduce: boolean }) {
               className={cn(
                 "flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-medium transition-colors",
                 FOCUS,
-                feedback === k ? "bg-lx-violet text-white" : "bg-white text-lx-muted shadow-[0_0_0_1px_rgba(233,227,243,1)] hover:text-lx-ink",
+                feedback === k ? "bg-lx-accent text-white" : "bg-white text-lx-muted shadow-[0_0_0_1px_rgba(240,230,210,1)] hover:text-lx-ink",
               )}
             >
               <Icon className="size-3.5" aria-hidden />
@@ -221,19 +221,19 @@ function ChatPanel({ reduce }: { reduce: boolean }) {
           initial={reduce ? false : { opacity: 0, x: -8 }}
           animate={done ? { opacity: 1, x: 0 } : undefined}
           transition={{ duration: 0.6, ease: EASE, delay: 0.8 }}
-          className={cn("group flex items-center justify-between rounded-xl bg-lx-mint/70 px-3.5 py-2.5 text-[12.5px]", FOCUS)}
+          className={cn("group flex items-center justify-between rounded-xl bg-lx-butter/70 px-3.5 py-2.5 text-[12.5px]", FOCUS)}
         >
           <span>
-            <MonoTag className="mr-2 text-[#1F7A52]">Relevant next</MonoTag>
+            <MonoTag className="mr-2 text-[#B23A12]">Relevant next</MonoTag>
             <span className="font-medium text-lx-ink">Implementation plan</span>
           </span>
           <ArrowRight className="size-3.5 text-lx-ink transition-transform group-hover:translate-x-1" aria-hidden />
         </motion.a>
       </div>
 
-      <div className="m-4 mt-0 flex items-center gap-2 rounded-xl bg-white px-3.5 py-2.5 text-[12.5px] text-lx-muted shadow-[0_0_0_1px_rgba(233,227,243,1)]">
+      <div className="m-4 mt-0 flex items-center gap-2 rounded-xl bg-white px-3.5 py-2.5 text-[12.5px] text-lx-muted shadow-[0_0_0_1px_rgba(240,230,210,1)]">
         Ask a follow-up…
-        <Send className="ml-auto size-3.5 text-lx-violet" aria-hidden />
+        <Send className="ml-auto size-3.5 text-lx-accent" aria-hidden />
       </div>
     </aside>
   );
@@ -245,7 +245,7 @@ function Citation({ n, reduce }: { n: number; reduce: boolean }) {
       initial={reduce ? false : { opacity: 0, scale: 0.4 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.4, ease: EASE }}
-      className="mx-0.5 inline-grid size-4 place-items-center rounded bg-lx-lavender align-super font-mono text-[9.5px] font-semibold text-lx-violet"
+      className="mx-0.5 inline-grid size-4 place-items-center rounded bg-lx-cream align-super font-mono text-[9.5px] font-semibold text-lx-accent-ink"
       data-testid="citation"
     >
       {n}
@@ -256,7 +256,7 @@ function Citation({ n, reduce }: { n: number; reduce: boolean }) {
 function ReaderContent() {
   return (
     <div className="order-1 bg-white px-6 py-8 sm:px-10 sm:py-10 md:order-2">
-      <MonoTag className="text-lx-violet">For the CEO · 3 min read</MonoTag>
+      <MonoTag className="text-lx-accent-ink">For the CEO · 3 min read</MonoTag>
       <h3 className="mt-4 max-w-lg text-3xl leading-[1.05] font-semibold tracking-[-0.035em] text-lx-ink sm:text-[2.4rem]">
         Clearer proposals, faster decisions.
       </h3>
@@ -270,7 +270,7 @@ function ReaderContent() {
           ["One-time", "₹1,20,000"],
           ["Go-live", "10 weeks"],
         ].map(([k, v]) => (
-          <div key={k} className="border-l-2 border-lx-lilac/70 pl-3">
+          <div key={k} className="border-l-2 border-lx-coral/70 pl-3">
             <MonoTag>{k}</MonoTag>
             <p className="mt-1.5 text-lg font-semibold tracking-[-0.02em] text-lx-ink">{v}</p>
           </div>
@@ -278,7 +278,7 @@ function ReaderContent() {
       </div>
 
       {/* highlighted, askable block */}
-      <div className="relative mt-8 rounded-2xl bg-lx-lavender/70 p-5 ring-1 ring-lx-violet/20">
+      <div className="relative mt-8 rounded-2xl bg-lx-cream/70 p-5 ring-1 ring-lx-accent/20">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="max-w-sm">
             <MonoTag>Business impact</MonoTag>
@@ -286,7 +286,7 @@ function ReaderContent() {
               Proposal reviews that took days of back-and-forth now resolve in one shared, cited document.
             </p>
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[12px] font-medium text-lx-violet shadow-[0_8px_24px_-10px_rgba(124,58,237,0.5)]">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[12px] font-medium text-lx-accent-ink shadow-[0_8px_24px_-10px_rgba(235,80,39,0.5)]">
             <MessageCircleQuestion className="size-3.5" aria-hidden />
             Ask about this
           </span>
@@ -297,7 +297,7 @@ function ReaderContent() {
         {["Why now", "Implementation plan"].map((t, i) => (
           <div key={t}>
             <div className="flex items-center gap-3">
-              <span className="font-mono text-[10px] text-lx-lilac">0{i + 2}</span>
+              <span className="font-mono text-[10px] text-lx-coral">0{i + 2}</span>
               <span className="text-[15px] font-semibold tracking-[-0.01em] text-lx-ink">{t}</span>
             </div>
             <SkeletonLines widths={[96, 88, 54]} className="mt-3" />

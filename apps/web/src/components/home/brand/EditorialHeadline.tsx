@@ -1,10 +1,10 @@
 "use client";
 
-import { motion, useReducedMotion, type Variants } from "motion/react";
+import { motion, type Variants } from "motion/react";
 
 import { cn } from "@/lib/utils";
 
-import { EASE } from "../motion";
+import { EASE, useReduceMotion } from "../motion";
 
 export interface HeadlineLine {
   text: string;
@@ -23,22 +23,25 @@ const dotV: Variants = {
 };
 
 /**
- * Magazine-style headline: per-line indents, word-by-word reveal, and a violet terminal period
+ * Magazine-style headline: per-line indents, word-by-word reveal, and an orange-red terminal period
  * (the brand's "point of clarity"). Same motion vocabulary as SplitHeadline in ../motion.
- * A trailing "." on any line is rendered in violet.
+ * A trailing "." on any line is rendered in the accent colour.
  */
 export function EditorialHeadline({
   lines,
   as: Tag = "h2",
   className,
+  dotClassName = "text-lx-accent",
   inView = true,
 }: {
   lines: HeadlineLine[];
   as?: "h1" | "h2";
   className?: string;
+  /** Colour classes for the terminal period (defaults to the accent). */
+  dotClassName?: string;
   inView?: boolean;
 }) {
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const trigger = inView
     ? { whileInView: "show" as const, viewport: { once: true, margin: "-60px" } }
     : { animate: "show" as const };
@@ -58,7 +61,7 @@ export function EditorialHeadline({
                     <motion.span className="relative inline-block" variants={wordV}>
                       {body}
                       {hasDot && (
-                        <motion.span variants={dotV} className="inline-block text-lx-violet">
+                        <motion.span variants={dotV} className={cn("inline-block", dotClassName)}>
                           .
                         </motion.span>
                       )}

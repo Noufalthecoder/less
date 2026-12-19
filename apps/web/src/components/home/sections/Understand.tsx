@@ -28,11 +28,11 @@ interface Insight {
 }
 
 const INSIGHTS: Insight[] = [
-  { id: "evidence", label: "Source Evidence", example: "p.7 · Pricing, row 2", icon: BookOpenCheck, mark: "#E4DAFF", dot: "#8B5CF6", y: 222, cx: 742, cy: 92 },
-  { id: "requirements", label: "Stakeholder Requirements", example: "CFO needs total cost over 3 years", icon: ListChecks, mark: "#FBD9F1", dot: "#E58BCB", y: 306, cx: 828, cy: 214 },
-  { id: "context", label: "Business Context", example: "Replacing a manual review process", icon: Compass, mark: "#D6E9FF", dot: "#6FA5E6", y: 390, cx: 716, cy: 336 },
+  { id: "evidence", label: "Source Evidence", example: "p.7 · Pricing, row 2", icon: BookOpenCheck, mark: "#FFE3D6", dot: "#EB5027", y: 222, cx: 742, cy: 92 },
+  { id: "requirements", label: "Stakeholder Requirements", example: "CFO needs total cost over 3 years", icon: ListChecks, mark: "#FDE3DE", dot: "#D7261E", y: 306, cx: 828, cy: 214 },
+  { id: "context", label: "Business Context", example: "Replacing a manual review process", icon: Compass, mark: "#FFF0C2", dot: "#D99A1E", y: 390, cx: 716, cy: 336 },
   { id: "missing", label: "Missing Information", example: "Implementation timeline not stated", icon: CircleDashed, mark: "#FFE2CC", dot: "#F0A271", y: 476, cx: 806, cy: 476, dashed: true },
-  { id: "insights", label: "Key Insights", example: "Pricing scales with seats", icon: Lightbulb, mark: "#CFF3E1", dot: "#4FBF8B", y: 560, cx: 734, cy: 580 },
+  { id: "insights", label: "Key Insights", example: "Pricing scales with seats", icon: Lightbulb, mark: "#FFE9A8", dot: "#C98A12", y: 560, cx: 734, cy: 580 },
 ];
 
 const PAPER = { x: 96, y: 64, w: 420, h: 590 };
@@ -43,7 +43,7 @@ export function Understand() {
   return (
     <section id="understand" aria-labelledby="understand-title" className="relative overflow-hidden py-28 md:py-40">
       <Glow className="top-40 -left-40 h-[520px] w-[520px]" />
-      <Glow className="right-[-10%] bottom-10 h-[440px] w-[540px]" color="rgba(220,238,255,0.8)" />
+      <Glow className="right-[-10%] bottom-10 h-[440px] w-[540px]" color="rgba(255,233,168,0.8)" />
       <div className={CONTAINER}>
         <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-8">
@@ -91,12 +91,12 @@ function DesktopStage() {
           <motion.div style={{ y: paperY }} className="absolute inset-0">
             <div
               aria-hidden
-              className="absolute rounded-[18px] bg-white/70 shadow-[0_0_0_1px_rgba(233,227,243,0.9)]"
+              className="absolute rounded-[18px] bg-white/70 shadow-[0_0_0_1px_rgba(240,230,210,0.9)]"
               style={{ left: PAPER.x + 26, top: PAPER.y + 18, width: PAPER.w, height: PAPER.h, rotate: "4deg" }}
             />
             <div
               aria-hidden
-              className="absolute rounded-[18px] bg-white/80 shadow-[0_0_0_1px_rgba(233,227,243,0.9)]"
+              className="absolute rounded-[18px] bg-white/80 shadow-[0_0_0_1px_rgba(240,230,210,0.9)]"
               style={{ left: PAPER.x - 14, top: PAPER.y + 10, width: PAPER.w, height: PAPER.h, rotate: "-2.5deg" }}
             />
           </motion.div>
@@ -110,7 +110,7 @@ function DesktopStage() {
           <div className="absolute inset-0">
             <div className="absolute" style={{ left: PAPER.x + 40, top: PAPER.y + 38, width: PAPER.w - 80 }}>
               <div className="flex items-center justify-between">
-                <MonoTag className="text-lx-violet">Enterprise SaaS Proposal</MonoTag>
+                <MonoTag className="text-lx-accent-ink">Enterprise SaaS Proposal</MonoTag>
                 <MonoTag>p.7</MonoTag>
               </div>
               <p className="mt-4 text-[20px] leading-tight font-semibold tracking-[-0.03em] text-lx-ink">
@@ -126,8 +126,8 @@ function DesktopStage() {
           <svg aria-hidden className="absolute inset-0" width={STAGE_W} height={STAGE_H} fill="none">
             <defs>
               <linearGradient id="und-line" gradientUnits="userSpaceOnUse" x1="500" y1="0" x2="860" y2="0">
-                <stop offset="0" stopColor="#B9A2FF" stopOpacity="0.2" />
-                <stop offset="1" stopColor="#7C3AED" stopOpacity="0.7" />
+                <stop offset="0" stopColor="#F6A98E" stopOpacity="0.2" />
+                <stop offset="1" stopColor="#EB5027" stopOpacity="0.7" />
               </linearGradient>
             </defs>
             {INSIGHTS.map((ins, i) => {
@@ -146,9 +146,9 @@ function DesktopStage() {
                     viewport={{ once: true, margin: "-120px" }}
                     transition={{ duration: 1.4, ease: EASE, delay: 0.3 + i * 0.12 }}
                   />
-                  <circle cx={sx} cy={ins.y} r={3} fill="#7C3AED" />
+                  <circle cx={sx} cy={ins.y} r={3} fill="#EB5027" />
                   {live && (
-                    <circle r={2.4} fill="#7C3AED">
+                    <circle r={2.4} fill="#EB5027">
                       <animateMotion dur={`${4 + i * 0.6}s`} repeatCount="indefinite" path={d} begin={`${i * 0.7}s`} />
                     </circle>
                   )}
@@ -202,7 +202,7 @@ function PaperPassage({
         {/* lifted copy drifting toward its insight */}
         <motion.div
           aria-hidden
-          className="absolute inset-y-0 left-0 rounded-[4px] shadow-[0_10px_24px_-10px_rgba(124,58,237,0.45)]"
+          className="absolute inset-y-0 left-0 rounded-[4px] shadow-[0_10px_24px_-10px_rgba(235,80,39,0.45)]"
           style={{ width: `${markW}%`, background: insight.dashed ? "#FFF3EA" : insight.mark, x: lift, y: -8, opacity: fade }}
         />
       </div>
@@ -225,7 +225,7 @@ function InsightChip({ insight, index, reduce }: { insight: Insight; index: numb
       <motion.div
         animate={reduce ? undefined : { y: [0, -5, 0] }}
         transition={{ duration: 6 + index, repeat: Infinity, ease: "easeInOut", delay: index * 0.4 }}
-        className="flex w-[330px] items-center gap-4 rounded-[20px] bg-white/85 py-3.5 pr-5 pl-3.5 shadow-[0_0_0_1px_rgba(233,227,243,0.9),0_24px_48px_-28px_rgba(76,45,150,0.4)] backdrop-blur-md transition-transform duration-500 group-hover:-translate-y-1"
+        className="flex w-[330px] items-center gap-4 rounded-[20px] bg-white/85 py-3.5 pr-5 pl-3.5 shadow-[0_0_0_1px_rgba(240,230,210,0.9),0_24px_48px_-28px_rgba(120,56,20,0.4)] backdrop-blur-md transition-transform duration-500 group-hover:-translate-y-1"
       >
         <span
           className={cn("grid size-11 shrink-0 place-items-center rounded-2xl", insight.dashed && "border border-dashed border-[#F0A271]")}
@@ -247,7 +247,7 @@ function MobileStack() {
     <div className="mt-14 md:hidden">
       <Paper className="mx-auto max-w-sm p-6">
         <div className="flex items-center justify-between">
-          <MonoTag className="text-lx-violet">Enterprise SaaS Proposal</MonoTag>
+          <MonoTag className="text-lx-accent-ink">Enterprise SaaS Proposal</MonoTag>
           <MonoTag>p.7</MonoTag>
         </div>
         <SkeletonLines widths={[100, 92, 60]} className="mt-5" />
@@ -258,12 +258,12 @@ function MobileStack() {
         </div>
         <SkeletonLines widths={[96, 80]} className="mt-3" />
       </Paper>
-      <div aria-hidden className="mx-auto h-10 w-px bg-gradient-to-b from-lx-lilac/0 to-lx-violet/60" />
+      <div aria-hidden className="mx-auto h-10 w-px bg-gradient-to-b from-lx-coral/0 to-lx-accent/60" />
       <ul className="mx-auto max-w-sm space-y-3">
         {INSIGHTS.map((ins, i) => {
           const Icon = ins.icon;
           return (
-            <Reveal as="li" key={ins.id} delay={i * 0.06} className="flex items-center gap-3 rounded-2xl bg-white/85 p-3 shadow-[0_0_0_1px_rgba(233,227,243,0.9)]">
+            <Reveal as="li" key={ins.id} delay={i * 0.06} className="flex items-center gap-3 rounded-2xl bg-white/85 p-3 shadow-[0_0_0_1px_rgba(240,230,210,0.9)]">
               <span className="grid size-10 shrink-0 place-items-center rounded-xl" style={{ background: ins.mark }}>
                 <Icon className="size-4 text-lx-ink/80" strokeWidth={1.6} />
               </span>

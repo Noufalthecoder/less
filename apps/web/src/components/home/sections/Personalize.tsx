@@ -134,9 +134,9 @@ export function Personalize() {
     <section
       id="personalize"
       aria-labelledby="personalize-title"
-      className="relative overflow-hidden bg-gradient-to-b from-lx-canvas via-white to-lx-lavender/50 py-28 md:py-40"
+      className="relative overflow-hidden bg-gradient-to-b from-lx-canvas via-white to-lx-cream/50 py-28 md:py-40"
     >
-      <Glow className="top-1/3 right-[-12%] h-[620px] w-[620px]" color="rgba(245,182,230,0.35)" />
+      <Glow className="top-1/3 right-[-12%] h-[620px] w-[620px]" color="rgba(246,169,142,0.35)" />
       <div className={CONTAINER}>
         <div className="max-w-4xl">
           <Eyebrow index="02">Personalize</Eyebrow>
@@ -157,7 +157,7 @@ export function Personalize() {
               <MonoTag>Source · read-only</MonoTag>
               <Paper className="mt-4 max-w-sm p-6 lg:-rotate-2">
                 <div className="flex items-center gap-2">
-                  <FileText className="size-4 text-lx-violet" strokeWidth={1.6} aria-hidden />
+                  <FileText className="size-4 text-lx-accent" strokeWidth={1.6} aria-hidden />
                   <span className="text-sm font-semibold tracking-[-0.01em]">{SOURCE_DOC}</span>
                 </div>
                 <SkeletonLines widths={[100, 92, 70]} className="mt-5" />
@@ -178,7 +178,7 @@ export function Personalize() {
               <svg aria-hidden className="absolute top-40 -right-10 hidden h-40 w-28 lg:block" viewBox="0 0 112 160" fill="none">
                 <motion.path
                   d="M2 20 C 60 20, 50 140, 110 140"
-                  stroke="#8B5CF6"
+                  stroke="#FF6A3D"
                   strokeOpacity={0.5}
                   strokeWidth={1.2}
                   initial={reduce ? false : { pathLength: 0 }}
@@ -186,7 +186,7 @@ export function Personalize() {
                   viewport={{ once: true }}
                   transition={{ duration: 1.2, ease: EASE, delay: 0.4 }}
                 />
-                <circle cx="110" cy="140" r="3" fill="#7C3AED" />
+                <circle cx="110" cy="140" r="3" fill="#EB5027" />
               </svg>
             </Reveal>
           </div>
@@ -224,7 +224,7 @@ export function Personalize() {
                     {selected && (
                       <motion.span
                         layoutId={reduce ? undefined : `${baseId}-pill`}
-                        className={cn("absolute inset-0 rounded-full shadow-[0_0_0_1px_rgba(124,58,237,0.18)]", TINT[r.tint].bg)}
+                        className={cn("absolute inset-0 rounded-full shadow-[0_0_0_1px_rgba(235,80,39,0.18)]", TINT[r.tint].bg)}
                         transition={{ duration: 0.5, ease: EASE }}
                       />
                     )}
@@ -250,7 +250,7 @@ export function Personalize() {
                   animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                   exit={reduce ? undefined : { opacity: 0, y: -10, filter: "blur(6px)" }}
                   transition={{ duration: 0.5, ease: EASE }}
-                  className="overflow-hidden rounded-[28px] bg-white shadow-[0_0_0_1px_rgba(233,227,243,1),0_50px_100px_-50px_rgba(76,45,150,0.35)]"
+                  className="overflow-hidden rounded-[28px] bg-white shadow-[0_0_0_1px_rgba(240,230,210,1),0_50px_100px_-50px_rgba(120,56,20,0.35)]"
                 >
                   {/* tinted brochure header */}
                   <div className={cn("relative overflow-hidden px-7 pt-7 pb-9 md:px-10 md:pt-10", tint.bg)}>
@@ -292,7 +292,7 @@ export function Personalize() {
                             <dd className="flex flex-wrap items-center gap-x-2 gap-y-1">
                               <span className={cn("text-[15px] font-medium text-lx-ink", i === 0 && "font-semibold")}>{fact.value}</span>
                               <span
-                                className="inline-flex shrink-0 items-center gap-1 rounded-full whitespace-nowrap bg-lx-lavender px-2 py-0.5 font-mono text-[9.5px] text-lx-violet"
+                                className="inline-flex shrink-0 items-center gap-1 rounded-full whitespace-nowrap bg-lx-cream px-2 py-0.5 font-mono text-[9.5px] text-lx-accent-ink"
                                 title={`Same source · ${fact.source}`}
                               >
                                 <ArrowUpRight className="size-2.5" aria-hidden />
@@ -320,9 +320,9 @@ function PerspectiveVisual({ kind, hex }: { kind: PerspectiveView["visual"]; hex
   if (kind === "outcome")
     return (
       <svg aria-hidden viewBox="0 0 280 112" className={common} fill="none">
-        <path d="M4 100 C 70 96, 110 80, 150 58 S 230 14, 276 8" stroke="#7C3AED" strokeWidth="2" />
+        <path d="M4 100 C 70 96, 110 80, 150 58 S 230 14, 276 8" stroke="#EB5027" strokeWidth="2" />
         <path d="M4 100 C 70 96, 110 80, 150 58 S 230 14, 276 8 L276 112 L4 112Z" fill={hex} fillOpacity=".35" />
-        <circle cx="150" cy="58" r="5" fill="#fff" stroke="#7C3AED" strokeWidth="2" />
+        <circle cx="150" cy="58" r="5" fill="#fff" stroke="#EB5027" strokeWidth="2" />
         <text x="160" y="80" className="fill-lx-ink/60 font-mono text-[9px]">GO-LIVE · WK 10</text>
       </svg>
     );
@@ -335,20 +335,20 @@ function PerspectiveVisual({ kind, hex }: { kind: PerspectiveView["visual"]; hex
           [196, 40, "AUDIT"],
         ].map(([x, y, t]) => (
           <g key={t as string}>
-            <rect x={x as number} y={y as number} width="74" height="32" rx="10" fill="#fff" stroke="#E9E3F3" />
+            <rect x={x as number} y={y as number} width="74" height="32" rx="10" fill="#fff" stroke="#F0E6D2" />
             <text x={(x as number) + 37} y={(y as number) + 20} textAnchor="middle" className="fill-lx-ink/70 font-mono text-[9px]">{t}</text>
           </g>
         ))}
-        <rect x="108" y="30" width="64" height="52" rx="16" fill="#7C3AED" fillOpacity=".12" stroke="#7C3AED" strokeOpacity=".4" />
-        <text x="140" y="60" textAnchor="middle" className="fill-lx-violet text-[11px] font-semibold">LESS.</text>
-        <path d="M84 30 C 96 30, 96 46, 108 46 M84 82 C 96 82, 96 66, 108 66 M172 56 L196 56" stroke="#8B5CF6" strokeOpacity=".6" />
+        <rect x="108" y="30" width="64" height="52" rx="16" fill="#EB5027" fillOpacity=".12" stroke="#EB5027" strokeOpacity=".4" />
+        <text x="140" y="60" textAnchor="middle" className="fill-lx-accent text-[11px] font-semibold">LESS.</text>
+        <path d="M84 30 C 96 30, 96 46, 108 46 M84 82 C 96 82, 96 66, 108 66 M172 56 L196 56" stroke="#FF6A3D" strokeOpacity=".6" />
       </svg>
     );
   if (kind === "cost")
     return (
       <svg aria-hidden viewBox="0 0 280 112" className={common} fill="none">
         <rect x="20" y="20" width="70" height="88" rx="10" fill={hex} fillOpacity=".7" />
-        <rect x="20" y="64" width="70" height="44" rx="10" fill="#7C3AED" fillOpacity=".18" />
+        <rect x="20" y="64" width="70" height="44" rx="10" fill="#EB5027" fillOpacity=".18" />
         <rect x="120" y="40" width="70" height="68" rx="10" fill={hex} fillOpacity=".7" />
         <rect x="220" y="40" width="50" height="68" rx="10" fill={hex} fillOpacity=".7" />
         <text x="55" y="12" textAnchor="middle" className="fill-lx-ink/60 font-mono text-[9px]">YEAR 1</text>
@@ -359,27 +359,27 @@ function PerspectiveVisual({ kind, hex }: { kind: PerspectiveView["visual"]; hex
   if (kind === "roadmap")
     return (
       <svg aria-hidden viewBox="0 0 280 112" className={common} fill="none">
-        <path d="M10 70 H270" stroke="#211A35" strokeOpacity=".12" strokeWidth="2" strokeDasharray="2 6" strokeLinecap="round" />
-        <path d="M10 70 H190" stroke="#7C3AED" strokeWidth="2" />
+        <path d="M10 70 H270" stroke="#1E1914" strokeOpacity=".12" strokeWidth="2" strokeDasharray="2 6" strokeLinecap="round" />
+        <path d="M10 70 H190" stroke="#EB5027" strokeWidth="2" />
         {[
           [40, "WK 2"],
           [140, "WK 6"],
           [250, "WK 10"],
         ].map(([x, t], i) => (
           <g key={t as string}>
-            <circle cx={x as number} cy="70" r="9" fill={i < 2 ? "#7C3AED" : "#fff"} stroke="#7C3AED" strokeWidth="2" />
+            <circle cx={x as number} cy="70" r="9" fill={i < 2 ? "#EB5027" : "#fff"} stroke="#EB5027" strokeWidth="2" />
             <text x={x as number} y="44" textAnchor="middle" className="fill-lx-ink/60 font-mono text-[9px]">{t}</text>
           </g>
         ))}
       </svg>
     );
   return (
-    <div aria-hidden className="w-full max-w-[300px] rounded-2xl bg-[#211A35] p-4 font-mono text-[10.5px] leading-[1.7] text-white/80 shadow-xl md:ml-auto">
-      <span className="text-[#B9A2FF]">POST</span> /v1/documents
+    <div aria-hidden className="w-full max-w-[300px] rounded-2xl bg-[#1E1914] p-4 font-mono text-[10.5px] leading-[1.7] text-white/80 shadow-xl md:ml-auto">
+      <span className="text-[#F6A98E]">POST</span> /v1/documents
       <br />
-      <span className="text-white/40">{"{"}</span> <span className="text-[#F5B6E6]">&quot;source&quot;</span>: <span className="text-[#D8F8E8]">&quot;proposal.pdf&quot;</span>,
+      <span className="text-white/40">{"{"}</span> <span className="text-[#FFD9CC]">&quot;source&quot;</span>: <span className="text-[#FFF4D9]">&quot;proposal.pdf&quot;</span>,
       <br />
-      &nbsp;&nbsp;<span className="text-[#F5B6E6]">&quot;audiences&quot;</span>: [<span className="text-[#D8F8E8]">&quot;cto&quot;</span>, <span className="text-[#D8F8E8]">&quot;cfo&quot;</span>] <span className="text-white/40">{"}"}</span>
+      &nbsp;&nbsp;<span className="text-[#FFD9CC]">&quot;audiences&quot;</span>: [<span className="text-[#FFF4D9]">&quot;cto&quot;</span>, <span className="text-[#FFF4D9]">&quot;cfo&quot;</span>] <span className="text-white/40">{"}"}</span>
     </div>
   );
 }

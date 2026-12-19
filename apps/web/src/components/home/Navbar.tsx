@@ -1,7 +1,7 @@
 "use client";
 
 import { Menu, X } from "lucide-react";
-import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
+import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -9,10 +9,10 @@ import { cn } from "@/lib/utils";
 
 import { LessLogo } from "./brand/LessMark";
 import { NAV_LINKS, scrollToHash } from "./brand/nav";
-import { EASE } from "./motion";
+import { EASE, useReduceMotion } from "./motion";
 
 const ring =
-  "outline-none focus-visible:ring-2 focus-visible:ring-lx-violet focus-visible:ring-offset-2 focus-visible:ring-offset-white";
+  "outline-none focus-visible:ring-2 focus-visible:ring-lx-accent focus-visible:ring-offset-2 focus-visible:ring-offset-white";
 
 /** Tracks which in-page section is under the reading line. */
 function useActiveSection(ids: string[]) {
@@ -49,7 +49,7 @@ function useActiveSection(ids: string[]) {
 const SECTION_IDS = NAV_LINKS.map((l) => l.href.slice(1));
 
 export function Navbar() {
-  const reduce = useReducedMotion() ?? false;
+  const reduce = useReduceMotion();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [hovered, setHovered] = useState<string | null>(null);
@@ -107,8 +107,8 @@ export function Navbar() {
         className={cn(
           "relative mx-auto flex items-center justify-between rounded-full border bg-white/70 backdrop-blur-xl backdrop-saturate-150 transition-[max-width,padding,box-shadow,background-color,border-color] duration-500 ease-out",
           scrolled
-            ? "max-w-[1080px] border-lx-line/90 bg-white/80 py-1.5 pr-1.5 pl-5 shadow-[0_12px_40px_-18px_rgba(76,29,149,0.35)]"
-            : "max-w-[1240px] border-lx-line/60 py-2 pr-2 pl-5 shadow-[0_8px_30px_-20px_rgba(76,29,149,0.25)]",
+            ? "max-w-[1080px] border-lx-line/90 bg-white/80 py-1.5 pr-1.5 pl-5 shadow-[0_12px_40px_-18px_rgba(120,56,20,0.35)]"
+            : "max-w-[1240px] border-lx-line/60 py-2 pr-2 pl-5 shadow-[0_8px_30px_-20px_rgba(120,56,20,0.25)]",
         )}
       >
         <Link href="#top" onClick={(e) => go(e, "#top")} aria-label="LESS. — back to top" className={cn("rounded-full text-[1.15rem]", ring)}>
@@ -137,12 +137,12 @@ export function Navbar() {
                     <motion.span
                       layoutId="nav-pill"
                       aria-hidden
-                      className="absolute inset-0 -z-10 rounded-full bg-lx-lavender"
+                      className="absolute inset-0 -z-10 rounded-full bg-lx-cream"
                       transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 34 }}
                     />
                   )}
                   {l.label}
-                  {isActive && <span aria-hidden className="absolute bottom-1 left-1/2 size-1 -translate-x-1/2 rounded-full bg-lx-violet" />}
+                  {isActive && <span aria-hidden className="absolute bottom-1 left-1/2 size-1 -translate-x-1/2 rounded-full bg-lx-accent" />}
                 </a>
               </li>
             );
@@ -152,14 +152,14 @@ export function Navbar() {
         <div className="flex items-center gap-1.5">
           <Link
             href="/documents"
-            className={cn("hidden rounded-full px-4 py-2 text-[0.9rem] text-lx-ink transition-colors hover:text-lx-violet sm:block", ring)}
+            className={cn("hidden rounded-full px-4 py-2 text-[0.9rem] text-lx-ink transition-colors hover:text-lx-accent-ink sm:block", ring)}
           >
             Sign In
           </Link>
           <Link
             href="/documents"
             className={cn(
-              "hidden rounded-full bg-lx-violet px-5 py-2.5 text-[0.9rem] font-medium text-white shadow-[0_8px_20px_-8px_rgba(124,58,237,0.7)] transition-[background-color,transform] duration-300 hover:-translate-y-px hover:bg-[#6D28D9] sm:block",
+              "hidden rounded-full bg-lx-accent px-5 py-2.5 text-[0.9rem] font-medium text-white shadow-[0_8px_20px_-8px_rgba(235,80,39,0.7)] transition-[background-color,transform] duration-300 hover:-translate-y-px hover:bg-[#D4401A] sm:block",
               ring,
             )}
           >
@@ -172,7 +172,7 @@ export function Navbar() {
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? "Close menu" : "Open menu"}
-            className={cn("grid size-10 place-items-center rounded-full bg-lx-lavender text-lx-ink lg:hidden", ring)}
+            className={cn("grid size-10 place-items-center rounded-full bg-lx-cream text-lx-ink lg:hidden", ring)}
           >
             <AnimatePresence mode="wait" initial={false}>
               <motion.span
@@ -206,7 +206,7 @@ export function Navbar() {
               role="dialog"
               aria-modal="true"
               aria-label="Menu"
-              className="mx-auto mt-2 max-w-[1240px] overflow-hidden rounded-[1.75rem] border border-lx-line/80 bg-white/95 p-3 shadow-[0_30px_60px_-30px_rgba(76,29,149,0.45)] backdrop-blur-xl lg:hidden"
+              className="mx-auto mt-2 max-w-[1240px] overflow-hidden rounded-[1.75rem] border border-lx-line/80 bg-white/95 p-3 shadow-[0_30px_60px_-30px_rgba(120,56,20,0.45)] backdrop-blur-xl lg:hidden"
               initial={reduce ? { opacity: 0 } : { opacity: 0, y: -10, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.98 }}
@@ -224,23 +224,23 @@ export function Navbar() {
                       href={l.href}
                       onClick={(e) => go(e, l.href)}
                       className={cn(
-                        "flex items-baseline justify-between rounded-2xl px-4 py-3.5 text-[1.6rem] font-medium tracking-[-0.04em] text-lx-ink hover:bg-lx-lavender/60",
+                        "flex items-baseline justify-between rounded-2xl px-4 py-3.5 text-[1.6rem] font-medium tracking-[-0.04em] text-lx-ink hover:bg-lx-cream/60",
                         ring,
                       )}
                     >
                       {l.label}
-                      <span className="font-mono text-[11px] tracking-[0.18em] text-lx-lilac">0{i + 1}</span>
+                      <span className="font-mono text-[11px] tracking-[0.18em] text-lx-coral">0{i + 1}</span>
                     </a>
                   </motion.li>
                 ))}
               </ul>
               <div className="mt-3 grid grid-cols-2 gap-2 border-t border-lx-line pt-3">
-                <Link href="/documents" className={cn("rounded-full px-4 py-3 text-center text-[0.95rem] text-lx-ink hover:bg-lx-lavender/60", ring)}>
+                <Link href="/documents" className={cn("rounded-full px-4 py-3 text-center text-[0.95rem] text-lx-ink hover:bg-lx-cream/60", ring)}>
                   Sign In
                 </Link>
                 <Link
                   href="/documents"
-                  className={cn("rounded-full bg-lx-violet px-4 py-3 text-center text-[0.95rem] font-medium text-white", ring)}
+                  className={cn("rounded-full bg-lx-accent px-4 py-3 text-center text-[0.95rem] font-medium text-white", ring)}
                 >
                   Start Creating
                 </Link>

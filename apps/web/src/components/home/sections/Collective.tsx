@@ -26,10 +26,10 @@ interface Node {
 }
 
 const PEOPLE: Node[] = [
-  { id: "ceo", label: "CEO", roleId: "ceo", x: 150, y: 150, tint: "lavender", via: "requirements", r: 46 },
-  { id: "cto", label: "CTO", roleId: "cto", x: 90, y: 470, tint: "sky", via: "evidence", r: 40 },
-  { id: "cfo", label: "CFO", roleId: "cfo", x: 330, y: 680, tint: "mint", via: "evidence", r: 42 },
-  { id: "product", label: "Product", roleId: "pm", x: 1110, y: 140, tint: "pink", via: "questions", r: 48 },
+  { id: "ceo", label: "CEO", roleId: "ceo", x: 150, y: 150, tint: "butter", via: "requirements", r: 46 },
+  { id: "cto", label: "CTO", roleId: "cto", x: 90, y: 470, tint: "cream", via: "evidence", r: 40 },
+  { id: "cfo", label: "CFO", roleId: "cfo", x: 330, y: 680, tint: "blush", via: "evidence", r: 42 },
+  { id: "product", label: "Product", roleId: "pm", x: 1110, y: 140, tint: "rose", via: "questions", r: 48 },
   { id: "ops", label: "Operations", roleId: "ops", x: 1150, y: 600, tint: "peach", via: "decisions", r: 44 },
 ];
 
@@ -56,17 +56,17 @@ const PATHS = [
     const c = CONCEPTS.find((k) => k.id === p.via)!;
     return { id: `p-${p.id}`, d: curve(p.x, p.y, c.x, c.y, i % 2 ? 0.5 : -0.5), color: TINT[p.tint].hex, delay: 0.2 + i * 0.1 };
   }),
-  ...CONCEPTS.map((c, i) => ({ id: `c-${c.id}`, d: curve(c.x, c.y, C.x, C.y, i % 2 ? -0.4 : 0.4), color: "#8B5CF6", delay: 0.9 + i * 0.1 })),
+  ...CONCEPTS.map((c, i) => ({ id: `c-${c.id}`, d: curve(c.x, c.y, C.x, C.y, i % 2 ? -0.4 : 0.4), color: "#FF6A3D", delay: 0.9 + i * 0.1 })),
   // a few secondary threads: perspectives touch more than one concept
-  { id: "x1", d: curve(150, 150, 900, 230, -0.12), color: "#B9A2FF", delay: 1.2 },
-  { id: "x2", d: curve(330, 680, 930, 560, 0.2), color: "#9EE6C3", delay: 1.3 },
-  { id: "x3", d: curve(1110, 140, 380, 230, 0.1), color: "#F5B6E6", delay: 1.4 },
+  { id: "x1", d: curve(150, 150, 900, 230, -0.12), color: "#F6A98E", delay: 1.2 },
+  { id: "x2", d: curve(330, 680, 930, 560, 0.2), color: "#F2B65A", delay: 1.3 },
+  { id: "x3", d: curve(1110, 140, 380, 230, 0.1), color: "#FFD9CC", delay: 1.4 },
 ];
 
 export function Collective() {
   return (
     <section id="collective" aria-labelledby="collective-title" className="relative overflow-hidden bg-white py-28 md:py-40">
-      <Glow className="top-1/3 left-1/2 h-[760px] w-[760px] -translate-x-1/2" color="rgba(185,162,255,0.3)" />
+      <Glow className="top-1/3 left-1/2 h-[760px] w-[760px] -translate-x-1/2" color="rgba(255,214,140,0.3)" />
       <div className={CONTAINER}>
         <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-8">
@@ -100,14 +100,14 @@ function Field() {
           <defs>
             <radialGradient id="col-core" cx="50%" cy="50%" r="50%">
               <stop offset="0" stopColor="#FFFFFF" />
-              <stop offset="0.35" stopColor="#E9DFFF" />
-              <stop offset="0.7" stopColor="#C9B5FF" stopOpacity="0.55" />
-              <stop offset="1" stopColor="#B9A2FF" stopOpacity="0" />
+              <stop offset="0.35" stopColor="#FFEFC9" />
+              <stop offset="0.7" stopColor="#F9C1A6" stopOpacity="0.55" />
+              <stop offset="1" stopColor="#F6A98E" stopOpacity="0" />
             </radialGradient>
           </defs>
           {/* faint contour rings — generative backdrop */}
           {[120, 190, 270, 360].map((r, i) => (
-            <ellipse key={r} cx={C.x} cy={C.y} rx={r * 1.25} ry={r} stroke="#7C3AED" strokeOpacity={0.07 - i * 0.012} strokeDasharray={i % 2 ? "2 8" : undefined} />
+            <ellipse key={r} cx={C.x} cy={C.y} rx={r * 1.25} ry={r} stroke="#EB5027" strokeOpacity={0.07 - i * 0.012} strokeDasharray={i % 2 ? "2 8" : undefined} />
           ))}
           {PATHS.map((p, i) => (
             <g key={p.id}>
@@ -123,7 +123,7 @@ function Field() {
                 transition={{ duration: 1.6, ease: EASE, delay: p.delay }}
               />
               {live && (
-                <circle r={p.id.startsWith("x") ? 2 : 3} fill={p.id.startsWith("c-") ? "#7C3AED" : p.color}>
+                <circle r={p.id.startsWith("x") ? 2 : 3} fill={p.id.startsWith("c-") ? "#EB5027" : p.color}>
                   <animateMotion dur={`${5 + (i % 4) * 1.3}s`} begin={`${2 + i * 0.35}s`} repeatCount="indefinite" path={p.d} />
                 </circle>
               )}
@@ -140,7 +140,7 @@ function Field() {
             transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
           >
             <div className="relative size-[300px]">
-              <div className="absolute inset-0 rounded-full bg-[conic-gradient(from_200deg,#F5B6E6,#B9A2FF,#DCEEFF,#D8F8E8,#FFE7D6,#F5B6E6)] opacity-70 blur-2xl" />
+              <div className="absolute inset-0 rounded-full bg-[conic-gradient(from_200deg,#FFD9CC,#F6A98E,#FFE9A8,#FFF4D9,#FFE7D6,#FFD9CC)] opacity-70 blur-2xl" />
               <svg viewBox="0 0 300 300" className="absolute inset-0">
                 <circle cx="150" cy="150" r="140" fill="url(#col-core)" />
               </svg>
@@ -150,11 +150,11 @@ function Field() {
                 transition={{ duration: 60, repeat: Infinity, ease: "linear" }}
                 style={{ borderStyle: "dashed" }}
               />
-              <div className="absolute inset-14 rounded-full bg-white/70 shadow-[inset_0_0_40px_rgba(124,58,237,0.15),0_20px_60px_-20px_rgba(124,58,237,0.5)] backdrop-blur-sm" />
+              <div className="absolute inset-14 rounded-full bg-white/70 shadow-[inset_0_0_40px_rgba(235,80,39,0.15),0_20px_60px_-20px_rgba(235,80,39,0.5)] backdrop-blur-sm" />
             </div>
           </motion.div>
           <div className="absolute w-[200px] -translate-x-1/2 -translate-y-1/2 text-center">
-            <MonoTag className="text-lx-violet">Converged</MonoTag>
+            <MonoTag className="text-lx-accent-ink">Converged</MonoTag>
             <p className="mt-2 text-[26px] leading-[1] font-semibold tracking-[-0.04em] text-lx-ink">
               Shared
               <br />
@@ -174,8 +174,8 @@ function Field() {
             viewport={{ once: true }}
             transition={{ duration: 0.8, ease: EASE, delay: 0.8 + i * 0.1 }}
           >
-            <div className="flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-full bg-white/90 py-2 pr-4 pl-2.5 shadow-[0_0_0_1px_rgba(233,227,243,1),0_14px_30px_-16px_rgba(76,45,150,0.35)] backdrop-blur">
-              <span className="size-2 rounded-full bg-lx-violet" />
+            <div className="flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-full bg-white/90 py-2 pr-4 pl-2.5 shadow-[0_0_0_1px_rgba(240,230,210,1),0_14px_30px_-16px_rgba(120,56,20,0.35)] backdrop-blur">
+              <span className="size-2 rounded-full bg-lx-accent" />
               <span className="text-[14px] font-medium tracking-[-0.01em] text-lx-ink">{c.label}</span>
             </div>
           </motion.div>
@@ -252,16 +252,16 @@ function MobileFlow() {
       <FlowLine reduce={reduce} />
       <div className="flex flex-wrap justify-center gap-2">
         {CONCEPTS.map((c) => (
-          <span key={c.id} className="flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[13px] shadow-[0_0_0_1px_rgba(233,227,243,1)]">
-            <span className="size-1.5 rounded-full bg-lx-violet" />
+          <span key={c.id} className="flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[13px] shadow-[0_0_0_1px_rgba(240,230,210,1)]">
+            <span className="size-1.5 rounded-full bg-lx-accent" />
             {c.label}
           </span>
         ))}
       </div>
       <FlowLine reduce={reduce} />
       <div className="relative mx-auto grid size-56 place-items-center">
-        <div className="absolute inset-0 rounded-full bg-[conic-gradient(from_200deg,#F5B6E6,#B9A2FF,#DCEEFF,#D8F8E8,#FFE7D6,#F5B6E6)] opacity-60 blur-2xl" />
-        <div className="absolute inset-8 rounded-full bg-white/75 shadow-[0_20px_60px_-20px_rgba(124,58,237,0.5)]" />
+        <div className="absolute inset-0 rounded-full bg-[conic-gradient(from_200deg,#FFD9CC,#F6A98E,#FFE9A8,#FFF4D9,#FFE7D6,#FFD9CC)] opacity-60 blur-2xl" />
+        <div className="absolute inset-8 rounded-full bg-white/75 shadow-[0_20px_60px_-20px_rgba(235,80,39,0.5)]" />
         <p className="relative text-center text-xl leading-tight font-semibold tracking-[-0.03em]">
           Shared
           <br />
@@ -277,7 +277,7 @@ function FlowLine({ reduce }: { reduce: boolean }) {
     <svg viewBox="0 0 40 64" className="mx-auto my-3 h-16 w-10" fill="none">
       <motion.path
         d="M20 0 C 6 20, 34 40, 20 64"
-        stroke="#8B5CF6"
+        stroke="#FF6A3D"
         strokeOpacity=".6"
         strokeWidth="1.4"
         initial={reduce ? false : { pathLength: 0 }}

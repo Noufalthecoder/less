@@ -1,14 +1,13 @@
 "use client";
 
-import { useReducedMotion } from "motion/react";
-
 import { cn } from "@/lib/utils";
 
 import { LessLogo } from "./brand/LessMark";
 import { NAV_LINKS, scrollToHash } from "./brand/nav";
+import { useReduceMotion } from "./motion";
 
 const ring =
-  "rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-lx-violet focus-visible:ring-offset-2 focus-visible:ring-offset-lx-canvas";
+  "rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-lx-accent focus-visible:ring-offset-2 focus-visible:ring-offset-lx-canvas";
 
 const PLATFORM = NAV_LINKS.filter((l) => l.label !== "Use Cases");
 const COMPANY = [
@@ -20,15 +19,15 @@ const COMPANY = [
 
 function FooterLink({ href, children, onNav }: { href: string; children: string; onNav?: (e: React.MouseEvent<HTMLAnchorElement>) => void }) {
   return (
-    <a href={href} onClick={onNav} className={cn("group inline-flex items-center gap-2 text-[0.95rem] text-lx-ink/80 transition-colors hover:text-lx-violet", ring)}>
-      <span aria-hidden className="h-px w-0 bg-lx-violet transition-all duration-300 group-hover:w-3" />
+    <a href={href} onClick={onNav} className={cn("group inline-flex items-center gap-2 text-[0.95rem] text-lx-ink/80 transition-colors hover:text-lx-accent-ink", ring)}>
+      <span aria-hidden className="h-px w-0 bg-lx-accent transition-all duration-300 group-hover:w-3" />
       {children}
     </a>
   );
 }
 
 export function Footer() {
-  const reduce = useReducedMotion() ?? false;
+  const reduce = useReduceMotion();
   return (
     <footer className="relative overflow-hidden border-t border-lx-line bg-lx-canvas">
       <div className="mx-auto max-w-[1320px] px-6 pt-20 md:px-10 md:pt-24">
@@ -70,14 +69,14 @@ export function Footer() {
         <div className="mt-20 flex flex-col gap-3 border-t border-lx-line py-6 font-mono text-[11px] tracking-[0.16em] text-lx-muted uppercase sm:flex-row sm:items-center sm:justify-between">
           <span>© 2026 LESS.</span>
           <span className="flex items-center gap-2">
-            <span className="size-1.5 rounded-full bg-lx-violet" /> One source. Every audience.
+            <span className="size-1.5 rounded-full bg-lx-accent" /> One source. Every audience.
           </span>
         </div>
       </div>
 
       {/* oversized wordmark, cropped by the page edge */}
       <div aria-hidden className="pointer-events-none mx-auto max-w-[1320px] overflow-hidden px-6 select-none md:px-10">
-        <p className="-mb-[0.1em] bg-gradient-to-b from-lx-lilac/60 via-lx-lavender to-lx-canvas bg-clip-text pt-6 text-[32vw] leading-[0.78] font-semibold tracking-[-0.075em] text-transparent xl:text-[29rem]">
+        <p className="-mb-[0.1em] bg-gradient-to-b from-lx-coral/60 via-lx-cream to-lx-canvas bg-clip-text pt-6 text-[32vw] leading-[0.78] font-semibold tracking-[-0.075em] text-transparent xl:text-[29rem]">
           LESS.
         </p>
       </div>

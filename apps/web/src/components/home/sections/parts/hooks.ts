@@ -1,27 +1,11 @@
 "use client";
 
 import { useInView } from "motion/react";
-import { type RefObject, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { type RefObject, useEffect, useRef, useState } from "react";
 
-const QUERY = "(prefers-reduced-motion: reduce)";
-const subscribe = (cb: () => void) => {
-  if (typeof window === "undefined" || !window.matchMedia) return () => {};
-  const mq = window.matchMedia(QUERY);
-  mq.addEventListener("change", cb);
-  return () => mq.removeEventListener("change", cb);
-};
+import { useReduceMotion } from "../../motion";
 
-/**
- * Hydration-safe reduced-motion preference: false on the server and during hydration,
- * then the real user preference (avoids SSR/client markup mismatches).
- */
-export function useReduceMotion(): boolean {
-  return useSyncExternalStore(
-    subscribe,
-    () => (typeof window !== "undefined" && !!window.matchMedia && window.matchMedia(QUERY).matches),
-    () => false,
-  );
-}
+export { useReduceMotion };
 
 /** True while the element is on screen and the user allows motion — use to run/pause loops. */
 export function useLiveLoop<T extends Element>(margin = "0px"): [RefObject<T | null>, boolean, boolean] {

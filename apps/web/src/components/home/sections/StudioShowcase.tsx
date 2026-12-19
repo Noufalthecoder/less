@@ -31,9 +31,9 @@ export function StudioShowcase() {
     <section
       id="studio"
       aria-labelledby="studio-title"
-      className="relative bg-gradient-to-b from-lx-lavender/50 via-white to-lx-canvas pt-28 pb-20 md:pt-40 md:pb-28"
+      className="relative bg-gradient-to-b from-lx-cream/50 via-white to-lx-canvas pt-28 pb-20 md:pt-40 md:pb-28"
     >
-      <Glow className="top-[30%] left-1/2 h-[700px] w-[900px] -translate-x-1/2" color="rgba(185,162,255,0.35)" />
+      <Glow className="top-[30%] left-1/2 h-[700px] w-[900px] -translate-x-1/2" color="rgba(255,214,140,0.35)" />
       <div className={CONTAINER}>
         <div className="grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-7 lg:col-start-1">
@@ -67,9 +67,9 @@ export function StudioShowcase() {
               ["Grounded AI", "Rewrite for any reader — every figure is checked and preserved."],
             ].map(([label, text], i) => (
               <Reveal as="li" key={label} delay={i * 0.08} className="relative pl-5">
-                <span aria-hidden className="absolute top-0 left-0 h-full w-px bg-gradient-to-b from-lx-violet/60 to-lx-violet/0" />
-                <span aria-hidden className="absolute -top-1 -left-[3px] size-[7px] rounded-full bg-lx-violet" />
-                <MonoTag className="text-lx-violet">{String(i + 1).padStart(2, "0")} · {label}</MonoTag>
+                <span aria-hidden className="absolute top-0 left-0 h-full w-px bg-gradient-to-b from-lx-accent/60 to-lx-accent/0" />
+                <span aria-hidden className="absolute -top-1 -left-[3px] size-[7px] rounded-full bg-lx-accent" />
+                <MonoTag className="text-lx-accent-ink">{String(i + 1).padStart(2, "0")} · {label}</MonoTag>
                 <p className="mt-2.5 max-w-xs text-[15px] leading-relaxed text-lx-muted">{text}</p>
               </Reveal>
             ))}
@@ -89,15 +89,15 @@ function EditorOutline() {
           const active = p.page === "03";
           return (
             <li key={p.page}>
-              <div className={cn("flex items-center gap-2 rounded-lg px-2 py-1.5 text-[12.5px]", active ? "bg-white text-lx-ink shadow-[0_0_0_1px_rgba(233,227,243,1)]" : "text-lx-muted")}>
-                <span className="font-mono text-[10px] text-lx-lilac">{p.page}</span>
+              <div className={cn("flex items-center gap-2 rounded-lg px-2 py-1.5 text-[12.5px]", active ? "bg-white text-lx-ink shadow-[0_0_0_1px_rgba(240,230,210,1)]" : "text-lx-muted")}>
+                <span className="font-mono text-[10px] text-lx-coral">{p.page}</span>
                 <span className="truncate">{p.title}</span>
-                {active && <ChevronRight className="ml-auto size-3 text-lx-violet" aria-hidden />}
+                {active && <ChevronRight className="ml-auto size-3 text-lx-accent" aria-hidden />}
               </div>
               {p.sections.length > 0 && (
                 <ul className="mt-1 ml-5 space-y-0.5 border-l border-lx-line pl-3">
                   {p.sections.map((s, i) => (
-                    <li key={s} className={cn("py-1 text-[11.5px]", i === 0 ? "font-medium text-lx-violet" : "text-lx-muted")}>
+                    <li key={s} className={cn("py-1 text-[11.5px]", i === 0 ? "font-medium text-lx-accent-ink" : "text-lx-muted")}>
                       {s}
                     </li>
                   ))}
@@ -107,13 +107,13 @@ function EditorOutline() {
           );
         })}
       </ol>
-      <div className="mt-8 rounded-xl bg-white p-3 shadow-[0_0_0_1px_rgba(233,227,243,1)]">
+      <div className="mt-8 rounded-xl bg-white p-3 shadow-[0_0_0_1px_rgba(240,230,210,1)]">
         <MonoTag>Source</MonoTag>
         <div className="mt-2 flex items-center gap-2 text-[11.5px] text-lx-ink">
-          <FileText className="size-3.5 text-lx-violet" aria-hidden />
+          <FileText className="size-3.5 text-lx-accent" aria-hidden />
           proposal_v3.pdf
         </div>
-        <p className="mt-1 font-mono text-[10px] text-[#1F7A52]">in sync · 14 pages</p>
+        <p className="mt-1 font-mono text-[10px] text-[#B23A12]">in sync · 14 pages</p>
       </div>
     </nav>
   );
@@ -121,19 +121,19 @@ function EditorOutline() {
 
 function EditorCanvas({ live, reduce }: { live: boolean; reduce: boolean }) {
   return (
-    <div className="relative bg-[radial-gradient(circle_at_1px_1px,rgba(33,26,53,0.07)_1px,transparent_0)] [background-size:18px_18px] p-5 sm:p-8 md:p-10">
+    <div className="relative bg-[radial-gradient(circle_at_1px_1px,rgba(30,25,20,0.07)_1px,transparent_0)] [background-size:18px_18px] p-5 sm:p-8 md:p-10">
       <div className="mx-auto max-w-[560px] space-y-4">
         {/* selected heading block */}
-        <div className="relative rounded-xl p-3 ring-[1.5px] ring-lx-violet-bright">
+        <div className="relative rounded-xl p-3 ring-[1.5px] ring-lx-accent-bright">
           {[["-top-1 -left-1"], ["-top-1 -right-1"], ["-bottom-1 -left-1"], ["-bottom-1 -right-1"]].map(([c]) => (
-            <span key={c} aria-hidden className={cn("absolute size-2 rounded-[2px] border border-lx-violet-bright bg-white", c)} />
+            <span key={c} aria-hidden className={cn("absolute size-2 rounded-[2px] border border-lx-accent-bright bg-white", c)} />
           ))}
-          <span className="absolute -top-6 left-0 rounded-md bg-lx-violet px-1.5 py-0.5 font-mono text-[9.5px] text-white">Heading · editing</span>
+          <span className="absolute -top-6 left-0 rounded-md bg-lx-accent px-1.5 py-0.5 font-mono text-[9.5px] text-white">Heading · editing</span>
           <p className="text-2xl leading-tight font-semibold tracking-[-0.03em] text-lx-ink sm:text-[28px]">
             What you invest, and what it returns
             <motion.span
               aria-hidden
-              className="ml-0.5 inline-block h-[0.9em] w-[2px] translate-y-[0.12em] bg-lx-violet"
+              className="ml-0.5 inline-block h-[0.9em] w-[2px] translate-y-[0.12em] bg-lx-accent"
               animate={live ? { opacity: [1, 1, 0, 0] } : { opacity: 1 }}
               transition={{ duration: 1.1, repeat: Infinity, times: [0, 0.5, 0.5, 1] }}
             />
@@ -142,7 +142,7 @@ function EditorCanvas({ live, reduce }: { live: boolean; reduce: boolean }) {
 
         <div className="grid gap-4 sm:grid-cols-[1.3fr_1fr]">
           {/* chart block */}
-          <div className="rounded-xl bg-white p-4 shadow-[0_0_0_1px_rgba(233,227,243,1)]">
+          <div className="rounded-xl bg-white p-4 shadow-[0_0_0_1px_rgba(240,230,210,1)]">
             <div className="flex items-center justify-between">
               <MonoTag>Chart</MonoTag>
               <BarChart3 className="size-3.5 text-lx-muted" aria-hidden />
@@ -150,24 +150,24 @@ function EditorCanvas({ live, reduce }: { live: boolean; reduce: boolean }) {
             <ChartBars reduce={reduce} />
           </div>
           {/* image block (drawn) */}
-          <div className="relative overflow-hidden rounded-xl shadow-[0_0_0_1px_rgba(233,227,243,1)]">
-            <div className="absolute inset-0 bg-[linear-gradient(135deg,#F1ECFF_0%,#F5B6E6_55%,#FFE7D6_100%)]" />
+          <div className="relative overflow-hidden rounded-xl shadow-[0_0_0_1px_rgba(240,230,210,1)]">
+            <div className="absolute inset-0 bg-[linear-gradient(135deg,#FFF4D9_0%,#FFD9CC_55%,#FFE7D6_100%)]" />
             <div className="absolute -bottom-10 -left-6 size-36 rounded-full bg-white/50 blur-xl" />
             <div className="absolute top-5 right-6 size-10 rounded-full bg-white/80" />
             <svg viewBox="0 0 160 110" className="relative h-full min-h-[120px] w-full" aria-hidden preserveAspectRatio="none">
-              <path d="M0 90 C 40 60, 70 80, 100 58 S 150 50, 160 44 L160 110 L0 110Z" fill="#8B5CF6" fillOpacity=".35" />
-              <path d="M0 100 C 50 82, 90 96, 160 74 L160 110 L0 110Z" fill="#7C3AED" fillOpacity=".45" />
+              <path d="M0 90 C 40 60, 70 80, 100 58 S 150 50, 160 44 L160 110 L0 110Z" fill="#FF6A3D" fillOpacity=".35" />
+              <path d="M0 100 C 50 82, 90 96, 160 74 L160 110 L0 110Z" fill="#EB5027" fillOpacity=".45" />
             </svg>
             <MonoTag className="absolute bottom-2 left-3 text-white">Image</MonoTag>
           </div>
         </div>
 
         {/* locked pricing block */}
-        <div className="relative rounded-xl bg-lx-lavender/60 p-4 shadow-[0_0_0_1px_rgba(124,58,237,0.15)]">
+        <div className="relative rounded-xl bg-lx-cream/60 p-4 shadow-[0_0_0_1px_rgba(235,80,39,0.15)]">
           <div className="flex items-center justify-between">
             <span className="flex items-center gap-2">
-              <Lock className="size-3.5 text-lx-violet" aria-hidden />
-              <MonoTag className="text-lx-violet">Pricing · locked to source</MonoTag>
+              <Lock className="size-3.5 text-lx-accent" aria-hidden />
+              <MonoTag className="text-lx-accent-ink">Pricing · locked to source</MonoTag>
             </span>
             <span className="rounded-full bg-white px-2 py-0.5 font-mono text-[9.5px] text-lx-muted">p.7</span>
           </div>
@@ -180,21 +180,21 @@ function EditorCanvas({ live, reduce }: { live: boolean; reduce: boolean }) {
         {/* draggable text block (looping) */}
         <div className="relative">
           <motion.div
-            className="relative z-10 flex gap-3 rounded-xl bg-white p-4 shadow-[0_0_0_1px_rgba(233,227,243,1)]"
-            animate={live ? { y: [0, 0, -10, -10, 0, 0], rotate: [0, 0, -1.2, -1.2, 0, 0], boxShadow: ["0 0 0 1px rgba(233,227,243,1)", "0 0 0 1px rgba(233,227,243,1)", "0 30px 50px -20px rgba(76,45,150,0.35)", "0 30px 50px -20px rgba(76,45,150,0.35)", "0 0 0 1px rgba(233,227,243,1)", "0 0 0 1px rgba(233,227,243,1)"] } : undefined}
+            className="relative z-10 flex gap-3 rounded-xl bg-white p-4 shadow-[0_0_0_1px_rgba(240,230,210,1)]"
+            animate={live ? { y: [0, 0, -10, -10, 0, 0], rotate: [0, 0, -1.2, -1.2, 0, 0], boxShadow: ["0 0 0 1px rgba(240,230,210,1)", "0 0 0 1px rgba(240,230,210,1)", "0 30px 50px -20px rgba(120,56,20,0.35)", "0 30px 50px -20px rgba(120,56,20,0.35)", "0 0 0 1px rgba(240,230,210,1)", "0 0 0 1px rgba(240,230,210,1)"] } : undefined}
             transition={{ duration: 6, repeat: Infinity, times: [0, 0.35, 0.45, 0.7, 0.8, 1], ease: "easeInOut" }}
           >
-            <GripVertical className="mt-0.5 size-4 shrink-0 text-lx-lilac" aria-hidden />
+            <GripVertical className="mt-0.5 size-4 shrink-0 text-lx-coral" aria-hidden />
             <div className="flex-1">
               <SkeletonLines widths={[92, 100, 64]} />
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {["Evidence · p.8", "Case data · p.12"].map((c) => (
-                  <span key={c} className="rounded-full bg-lx-mint px-2 py-0.5 font-mono text-[9.5px] text-[#1F7A52]">{c}</span>
+                  <span key={c} className="rounded-full bg-lx-butter px-2 py-0.5 font-mono text-[9.5px] text-[#B23A12]">{c}</span>
                 ))}
               </div>
             </div>
           </motion.div>
-          <div aria-hidden className="absolute inset-x-6 -bottom-2 h-1 rounded-full bg-lx-violet-bright/0" />
+          <div aria-hidden className="absolute inset-x-6 -bottom-2 h-1 rounded-full bg-lx-accent-bright/0" />
         </div>
       </div>
     </div>
@@ -214,7 +214,7 @@ function ChartBars({ reduce }: { reduce: boolean }) {
           width="22"
           height={h}
           rx="5"
-          fill={i === 5 ? "#7C3AED" : "#B9A2FF"}
+          fill={i === 5 ? "#EB5027" : "#F6A98E"}
           fillOpacity={i === 5 ? 1 : 0.45}
           style={{ transformBox: "fill-box", originY: 1 }}
           initial={reduce ? false : { scaleY: 0 }}
@@ -240,15 +240,15 @@ function AiPanel({ live, reduce }: { live: boolean; reduce: boolean }) {
   return (
     <aside aria-label="AI assistant (illustration)" className="border-t border-lx-line/80 bg-white/70 p-5 md:border-t-0 md:border-l">
       <div className="flex items-center gap-2">
-        <span className="grid size-6 place-items-center rounded-lg bg-lx-violet">
+        <span className="grid size-6 place-items-center rounded-lg bg-lx-accent">
           <Sparkles className="size-3.5 text-white" aria-hidden />
         </span>
         <span className="text-[13px] font-semibold">Assistant</span>
         <MonoTag className="ml-auto">Grounded</MonoTag>
       </div>
 
-      <div className="mt-5 flex items-center gap-2 rounded-xl bg-lx-canvas px-3 py-2.5 text-[12.5px] text-lx-ink shadow-[0_0_0_1px_rgba(233,227,243,1)]">
-        <Wand2 className="size-3.5 shrink-0 text-lx-violet" aria-hidden />
+      <div className="mt-5 flex items-center gap-2 rounded-xl bg-lx-canvas px-3 py-2.5 text-[12.5px] text-lx-ink shadow-[0_0_0_1px_rgba(240,230,210,1)]">
+        <Wand2 className="size-3.5 shrink-0 text-lx-accent" aria-hidden />
         Simplify this for a CFO
       </div>
 
@@ -258,21 +258,21 @@ function AiPanel({ live, reduce }: { live: boolean; reduce: boolean }) {
             initial={reduce ? false : { opacity: 0, x: 24 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8, ease: EASE }}
-            className="mt-4 rounded-xl bg-white p-3.5 shadow-[0_0_0_1px_rgba(233,227,243,1),0_20px_40px_-24px_rgba(76,45,150,0.35)]"
+            className="mt-4 rounded-xl bg-white p-3.5 shadow-[0_0_0_1px_rgba(240,230,210,1),0_20px_40px_-24px_rgba(120,56,20,0.35)]"
           >
             <MonoTag>Suggestion</MonoTag>
-            <p className="mt-2.5 rounded-md bg-[#FDE8F7] px-2 py-1.5 text-[12px] leading-snug text-[#7A2A60] line-through decoration-[#A3367F]/40">
+            <p className="mt-2.5 rounded-md bg-[#FDE3DE] px-2 py-1.5 text-[12px] leading-snug text-[#8E1F18] line-through decoration-[#D7261E]/40">
               Total cost of ownership is optimised via a hybrid licensing construct.
             </p>
-            <p className="mt-1.5 rounded-md bg-lx-mint px-2 py-1.5 text-[12px] leading-snug text-[#17573B]">
+            <p className="mt-1.5 rounded-md bg-lx-butter px-2 py-1.5 text-[12px] leading-snug text-[#7A2E10]">
               You pay {SAMPLE_FACTS.licence.value.replace(" licence", "")}, plus a one-time ₹1,20,000 to set up.
             </p>
-            <p className="mt-2.5 flex items-center gap-1.5 font-mono text-[10px] text-[#1F7A52]">
+            <p className="mt-2.5 flex items-center gap-1.5 font-mono text-[10px] text-[#B23A12]">
               <Check className="size-3" strokeWidth={3} aria-hidden /> numbers preserved
             </p>
             <div className="mt-3 flex gap-2">
-              <span className="rounded-lg bg-lx-violet px-2.5 py-1 text-[11px] font-medium text-white">Apply</span>
-              <span className="rounded-lg px-2.5 py-1 text-[11px] text-lx-muted shadow-[0_0_0_1px_rgba(233,227,243,1)]">Discard</span>
+              <span className="rounded-lg bg-lx-accent px-2.5 py-1 text-[11px] font-medium text-white">Apply</span>
+              <span className="rounded-lg px-2.5 py-1 text-[11px] text-lx-muted shadow-[0_0_0_1px_rgba(240,230,210,1)]">Discard</span>
             </div>
           </motion.div>
         )}
@@ -291,8 +291,8 @@ function AiPanel({ live, reduce }: { live: boolean; reduce: boolean }) {
               aria-pressed={preview === r}
               onClick={() => setPreview(r)}
               className={cn(
-                "rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-lx-violet focus-visible:outline-none",
-                preview === r ? "bg-lx-ink text-white" : "bg-lx-canvas text-lx-muted shadow-[0_0_0_1px_rgba(233,227,243,1)] hover:text-lx-ink",
+                "rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-lx-accent focus-visible:outline-none",
+                preview === r ? "bg-lx-ink text-white" : "bg-lx-canvas text-lx-muted shadow-[0_0_0_1px_rgba(240,230,210,1)] hover:text-lx-ink",
               )}
             >
               {r}

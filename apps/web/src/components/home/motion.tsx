@@ -1,11 +1,32 @@
 "use client";
 
-import { motion, useReducedMotion, type Variants } from "motion/react";
-import type { ReactNode } from "react";
+import { motion, type Variants } from "motion/react";
+import { type ReactNode, useSyncExternalStore } from "react";
 
 import { cn } from "@/lib/utils";
 
 export const EASE = [0.22, 1, 0.36, 1] as const;
+
+const REDUCE_QUERY = "(prefers-reduced-motion: reduce)";
+const subscribeReduce = (cb: () => void) => {
+  if (typeof window === "undefined" || !window.matchMedia) return () => {};
+  const mq = window.matchMedia(REDUCE_QUERY);
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+};
+
+/**
+ * Hydration-safe reduced-motion preference: false on the server and during hydration,
+ * then the real user preference (avoids SSR/client markup mismatches that motion's
+ * `useReducedMotion` causes, since it reads matchMedia during the first client render).
+ */
+export function useReduceMotion(): boolean {
+  return useSyncExternalStore(
+    subscribeReduce,
+    () => typeof window !== "undefined" && !!window.matchMedia && window.matchMedia(REDUCE_QUERY).matches,
+    () => false,
+  );
+}
 
 /** Fade + rise when scrolled into view. Static when reduced motion is requested. */
 export function Reveal({
@@ -21,7 +42,7 @@ export function Reveal({
   className?: string;
   as?: "div" | "section" | "li" | "span";
 }) {
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const Comp = motion[as];
   return (
     <Comp
@@ -58,7 +79,7 @@ export function SplitHeadline({
   /** true: animate on scroll into view; false: animate on mount (hero). */
   inView?: boolean;
 }) {
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const trigger = inView
     ? { whileInView: "show" as const, viewport: { once: true, margin: "-60px" } }
     : { animate: "show" as const };
@@ -85,17 +106,17 @@ export function SplitHeadline({
 /** Small mono eyebrow label above section headlines, e.g. "01 — Understand". */
 export function Eyebrow({ index, children, className }: { index: string; children: ReactNode; className?: string }) {
   return (
-    <p className={cn("mb-6 flex items-center gap-3 font-mono text-xs tracking-[0.18em] text-lx-violet uppercase", className)}>
-      <span className="text-lx-lilac">{index}</span>
-      <span aria-hidden className="h-px w-8 bg-lx-lilac/60" />
+    <p className={cn("mb-6 flex items-center gap-3 font-mono text-xs tracking-[0.18em] text-lx-accent-ink uppercase", className)}>
+      <span className="text-lx-coral">{index}</span>
+      <span aria-hidden className="h-px w-8 bg-lx-coral/60" />
       {children}
     </p>
   );
 }
 
-/** Soft ambient lavender glow, absolutely positioned. Slowly drifts unless reduced motion. */
-export function Glow({ className, color = "rgba(185,162,255,0.45)" }: { className?: string; color?: string }) {
-  const reduce = useReducedMotion();
+/** Soft ambient warm glow, absolutely positioned. Slowly drifts unless reduced motion. */
+export function Glow({ className, color = "rgba(255,214,140,0.45)" }: { className?: string; color?: string }) {
+  const reduce = useReduceMotion();
   return (
     <motion.div
       aria-hidden

@@ -35,7 +35,7 @@ export function Paper({ children, className }: { children?: ReactNode; className
   return (
     <div
       className={cn(
-        "relative rounded-[18px] bg-white shadow-[0_1px_0_0_rgba(233,227,243,1),0_0_0_1px_rgba(233,227,243,0.9),0_40px_80px_-36px_rgba(76,45,150,0.28),0_12px_24px_-16px_rgba(76,45,150,0.12)]",
+        "relative rounded-[18px] bg-white shadow-[0_1px_0_0_rgba(240,230,210,1),0_0_0_1px_rgba(240,230,210,0.9),0_40px_80px_-36px_rgba(120,56,20,0.28),0_12px_24px_-16px_rgba(120,56,20,0.12)]",
         className,
       )}
     >
@@ -59,18 +59,18 @@ export function WindowFrame({
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-[22px] bg-white/90 shadow-[0_0_0_1px_rgba(233,227,243,1),0_60px_120px_-50px_rgba(76,45,150,0.35),0_20px_40px_-24px_rgba(76,45,150,0.18)] backdrop-blur",
+        "overflow-hidden rounded-[22px] bg-white/90 shadow-[0_0_0_1px_rgba(240,230,210,1),0_60px_120px_-50px_rgba(120,56,20,0.35),0_20px_40px_-24px_rgba(120,56,20,0.18)] backdrop-blur",
         className,
       )}
     >
       <div className="flex items-center gap-3 border-b border-lx-line/80 bg-lx-canvas/80 px-4 py-3">
         <div aria-hidden className="flex gap-1.5">
-          <span className="size-2.5 rounded-full bg-[#F5B6E6]" />
-          <span className="size-2.5 rounded-full bg-[#FFD9BF]" />
-          <span className="size-2.5 rounded-full bg-[#BFEFD6]" />
+          <span className="size-2.5 rounded-full bg-[#FFD9CC]" />
+          <span className="size-2.5 rounded-full bg-[#FFE9A8]" />
+          <span className="size-2.5 rounded-full bg-[#FFD9CC]" />
         </div>
-        <div className="mx-auto flex min-w-0 items-center gap-2 rounded-full bg-white px-3 py-1 font-mono text-[10.5px] text-lx-muted shadow-[0_0_0_1px_rgba(233,227,243,1)]">
-          <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-lx-violet-bright" />
+        <div className="mx-auto flex min-w-0 items-center gap-2 rounded-full bg-white px-3 py-1 font-mono text-[10.5px] text-lx-muted shadow-[0_0_0_1px_rgba(240,230,210,1)]">
+          <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-lx-accent-bright" />
           <span className="truncate">{url}</span>
         </div>
         <div aria-hidden className="w-[42px]" />
@@ -84,4 +84,4 @@ export function WindowFrame({
 export const HEADLINE = "text-[2.75rem] sm:text-6xl md:text-7xl font-semibold tracking-[-0.045em] leading-[0.95]";
 export const CONTAINER = "relative mx-auto max-w-[1320px] px-6 md:px-10";
 export const FOCUS =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-violet focus-visible:ring-offset-2 focus-visible:ring-offset-white";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent focus-visible:ring-offset-2 focus-visible:ring-offset-white";

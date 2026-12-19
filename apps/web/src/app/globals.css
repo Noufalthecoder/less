@@ -91,11 +91,11 @@ body {
 }
 
 :root {
-  --lx-ink: #0b0d12;
-  --lx-paper: #fafaf9;
-  --lx-accent: #4338ca;        /* indigo 700 — 7.6:1 on white */
-  --lx-accent-strong: #312e81; /* indigo 900 */
-  --lx-accent-soft: #eef2ff;   /* indigo 50 */
+  --lx-ink: #1e1914;
+  --lx-paper: #fffbf0;
+  --lx-accent: #c23a14;        /* deep orange-red — 5.3:1 on white (text-safe) */
+  --lx-accent-strong: #8e2a0c; /* darker orange-red for hover / active text */
+  --lx-accent-soft: #fff4d9;   /* cream */
 }
 
 body {
@@ -138,19 +138,28 @@ h1, h2, h3, h4 {
   .lx-reveal { opacity: 1; transform: none; transition: none; }
 }
 
-/* ---------------------------------------------------------------- LESS. landing palette */
+/* ---------------------------------------------------------------- LESS. landing palette (warm) */
+/* Mostly light yellow-white + white; orange-red is a sparing accent; red only in small doses. */
 @theme {
-  --color-lx-canvas: #fcfbff;
+  --color-lx-canvas: #fffbf0;       /* light yellow-white page background */
   --color-lx-white: #ffffff;
-  --color-lx-lavender: #f1ecff;
-  --color-lx-violet: #7c3aed;
-  --color-lx-violet-bright: #8b5cf6;
-  --color-lx-lilac: #b9a2ff;
-  --color-lx-pink: #f5b6e6;
+  --color-lx-cream: #fff4d9;        /* soft section / surface tint */
+  --color-lx-butter: #ffe9a8;       /* light yellow accent */
+  --color-lx-accent: #eb5027;       /* orange-red primary (fills, large text, lines) */
+  --color-lx-accent-bright: #ff6a3d;
+  --color-lx-accent-ink: #c23a14;   /* accent for small text: 5.3:1 on white, AA */
+  --color-lx-red: #d7261e;
+  --color-lx-coral: #f6a98e;        /* soft lines / rules */
+  --color-lx-blush: #ffd9cc;
   --color-lx-peach: #ffe7d6;
-  --color-lx-mint: #d8f8e8;
-  --color-lx-sky: #dceeff;
-  --color-lx-ink: #211a35;
-  --color-lx-muted: #716b82;
-  --color-lx-line: #e9e3f3;
+  --color-lx-rose: #fde3de;         /* pale red tint */
+  --color-lx-ink: #1e1914;          /* warm near-black text */
+  --color-lx-muted: #6e665c;
+  --color-lx-line: #f0e6d2;
+}
+
+/* Landing page selection */
+::selection {
+  background: #ffe9a8;
+  color: #1e1914;
 }

@@ -6,7 +6,6 @@ import {
   type MotionValue,
   useInView,
   useMotionValue,
-  useReducedMotion,
   useSpring,
   useTransform,
 } from "motion/react";
@@ -14,7 +13,7 @@ import { type CSSProperties, useCallback, useEffect, useId, useMemo, useRef, use
 
 import { cn } from "@/lib/utils";
 
-import { EASE, Glow } from "../motion";
+import { EASE, Glow, useReduceMotion } from "../motion";
 import { type Role, roleById, TINT } from "../roles";
 import { FloatingDocument } from "./FloatingDocument";
 import { curve, DESKTOP, MOBILE, type NodePlacement, type NodeSize, type StageLayout } from "./networkLayout";
@@ -40,7 +39,7 @@ const SIZE: Record<NodeSize, string> = {
  * Hover / focus / tap a stakeholder to see what they read first.
  */
 export function StakeholderNetwork({ className }: { className?: string }) {
-  const reduce = useReducedMotion() ?? false;
+  const reduce = useReduceMotion();
   const stageRef = useRef<HTMLDivElement>(null);
   const inView = useInView(stageRef, { margin: "120px" });
   const [active, setActive] = useState<string | null>(null);
@@ -112,10 +111,10 @@ export function StakeholderNetwork({ className }: { className?: string }) {
       >
         {/* ambient */}
         <motion.div aria-hidden className="pointer-events-none absolute inset-0" style={{ x: glowX, y: glowY }}>
-          <Glow className="top-[18%] left-[30%] h-[60%] w-[42%]" color="rgba(185,162,255,0.5)" />
-          <Glow className="top-[4%] left-[58%] h-[45%] w-[30%]" color="rgba(245,182,230,0.38)" />
-          <Glow className="top-[52%] left-[10%] h-[40%] w-[30%]" color="rgba(220,238,255,0.9)" />
-          <Glow className="top-[55%] left-[62%] h-[40%] w-[28%]" color="rgba(216,248,232,0.8)" />
+          <Glow className="top-[18%] left-[30%] h-[60%] w-[42%]" color="rgba(255,214,140,0.5)" />
+          <Glow className="top-[4%] left-[58%] h-[45%] w-[30%]" color="rgba(246,169,142,0.38)" />
+          <Glow className="top-[52%] left-[10%] h-[40%] w-[30%]" color="rgba(255,233,168,0.9)" />
+          <Glow className="top-[55%] left-[62%] h-[40%] w-[28%]" color="rgba(255,217,204,0.8)" />
         </motion.div>
 
         <Links layout={DESKTOP} uid={`${uid}d`} active={active} reduce={reduce} className="hidden sm:block" />
@@ -215,14 +214,14 @@ function Links({
             x2={n.x}
             y2={n.y}
           >
-            <stop offset="0" stopColor="#9F7BFA" />
-            <stop offset="0.55" stopColor="#C4A6F7" />
-            <stop offset="1" stopColor="#F0A8DD" />
+            <stop offset="0" stopColor="#F6A98E" />
+            <stop offset="0.6" stopColor="#F6A98E" />
+            <stop offset="1" stopColor="#EB5027" />
           </linearGradient>
         ))}
         <radialGradient id={`${uid}-p`}>
-          <stop offset="0" stopColor="#8B5CF6" stopOpacity="0.55" />
-          <stop offset="1" stopColor="#8B5CF6" stopOpacity="0" />
+          <stop offset="0" stopColor="#FF6A3D" stopOpacity="0.55" />
+          <stop offset="1" stopColor="#FF6A3D" stopOpacity="0" />
         </radialGradient>
       </defs>
 
@@ -236,7 +235,7 @@ function Links({
             key={`${a}-${b}`}
             d={curve(A, B, bend)}
             fill="none"
-            stroke="#B9A2FF"
+            stroke="#F6A98E"
             strokeWidth={1}
             strokeDasharray="2 6"
             vectorEffect="non-scaling-stroke"
@@ -258,7 +257,7 @@ function Links({
               <path
                 d={d}
                 fill="none"
-                stroke="#8B5CF6"
+                stroke="#FF6A3D"
                 strokeOpacity={0.16}
                 strokeWidth={10}
                 strokeLinecap="round"
@@ -285,7 +284,7 @@ function Links({
                 <circle r={mobile ? 18 : 9} fill={`url(#${uid}-p)`} opacity="0">
                   <Travel pid={pid} i={i} />
                 </circle>
-                <circle r={mobile ? 6.5 : 3.2} fill="#7C3AED" opacity="0">
+                <circle r={mobile ? 6.5 : 3.2} fill="#EB5027" opacity="0">
                   <Travel pid={pid} i={i} />
                 </circle>
               </g>
@@ -394,15 +393,15 @@ function StakeholderNode({
               transition={{ duration: 0.45, ease: EASE }}
               className={cn(
                 "relative flex cursor-pointer items-center gap-[0.55em] rounded-full border border-white/90 py-[0.42em] pr-[1.05em] pl-[0.42em] whitespace-nowrap transition-shadow duration-500 outline-none",
-                "focus-visible:ring-2 focus-visible:ring-lx-violet focus-visible:ring-offset-2 focus-visible:ring-offset-lx-canvas",
+                "focus-visible:ring-2 focus-visible:ring-lx-accent focus-visible:ring-offset-2 focus-visible:ring-offset-lx-canvas",
                 tint.bg,
-                on ? tint.glow : "shadow-[0_8px_26px_-12px_rgba(76,29,149,0.28)]",
+                on ? tint.glow : "shadow-[0_8px_26px_-12px_rgba(120,56,20,0.28)]",
                 SIZE[place.size],
               )}
             >
               <span
                 className={cn(
-                  "grid size-[2.2em] place-items-center rounded-full bg-white/90 shadow-[0_1px_2px_rgba(33,26,53,0.06)]",
+                  "grid size-[2.2em] place-items-center rounded-full bg-white/90 shadow-[0_1px_2px_rgba(30,25,20,0.06)]",
                   tint.ink,
                 )}
               >
@@ -452,7 +451,7 @@ function StakeholderNode({
 function PanelBody({ role }: { role: Role }) {
   const tint = TINT[role.tint];
   return (
-    <div className="w-[15.5em] rounded-[1.1em] border border-white bg-white/90 p-[1em] text-left shadow-[0_24px_60px_-24px_rgba(76,29,149,0.4)] backdrop-blur-xl">
+    <div className="w-[15.5em] rounded-[1.1em] border border-white bg-white/90 p-[1em] text-left shadow-[0_24px_60px_-24px_rgba(120,56,20,0.4)] backdrop-blur-xl">
       <div className="flex items-center justify-between">
         <span className="font-mono text-[0.62em] tracking-[0.16em] text-lx-muted uppercase">{role.title} reads first</span>
         <span className="size-[0.55em] rounded-full" style={{ background: tint.hex }} />
@@ -460,13 +459,13 @@ function PanelBody({ role }: { role: Role }) {
       <ul className="mt-[0.7em] space-y-[0.35em]">
         {role.focus.map((f, i) => (
           <li key={f} className="flex items-center gap-[0.55em] text-[0.92em] font-medium tracking-[-0.01em] text-lx-ink">
-            <span className="font-mono text-[0.7em] text-lx-violet/70">0{i + 1}</span>
+            <span className="font-mono text-[0.7em] text-lx-accent-ink/70">0{i + 1}</span>
             {f}
           </li>
         ))}
       </ul>
-      <div className="mt-[0.85em] flex items-center gap-[0.45em] border-t border-lx-line pt-[0.65em] font-mono text-[0.6em] tracking-[0.12em] text-lx-violet uppercase">
-        <span className="size-[0.55em] rounded-full bg-lx-violet" />
+      <div className="mt-[0.85em] flex items-center gap-[0.45em] border-t border-lx-line pt-[0.65em] font-mono text-[0.6em] tracking-[0.12em] text-lx-accent-ink uppercase">
+        <span className="size-[0.55em] rounded-full bg-lx-accent" />
         Same source · 0 facts changed
       </div>
     </div>

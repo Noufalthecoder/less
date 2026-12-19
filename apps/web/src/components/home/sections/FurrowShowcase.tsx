@@ -12,15 +12,15 @@ import { CONTAINER, FOCUS, HEADLINE, MonoTag, Paper } from "./parts/primitives";
 
 type Kind = "confusing" | "term" | "evidence" | "assumption";
 
-const NOTES: { id: Kind; n: string; label: string; text: string; tone: "lavender" | "peach" }[] = [
-  { id: "confusing", n: "01", label: "Confusing", text: "Four abstract claims in one sentence. Readers outside IT will skip it.", tone: "lavender" },
+const NOTES: { id: Kind; n: string; label: string; text: string; tone: "butter" | "peach" }[] = [
+  { id: "confusing", n: "01", label: "Confusing", text: "Four abstract claims in one sentence. Readers outside IT will skip it.", tone: "butter" },
   { id: "term", n: "02", label: "Undefined term", text: "“RAG pipeline” is never explained. Add a one-line definition.", tone: "peach" },
   { id: "evidence", n: "03", label: "Missing evidence", text: "ROI is claimed, but no figure or source backs it.", tone: "peach" },
-  { id: "assumption", n: "04", label: "Unclear assumption", text: "“Standard usage” isn’t defined — what changes the price?", tone: "lavender" },
+  { id: "assumption", n: "04", label: "Unclear assumption", text: "“Standard usage” isn’t defined — what changes the price?", tone: "butter" },
 ];
 
 const TONE = {
-  lavender: { hex: "#EDE5FF", strong: "#DCCBFF", dot: "bg-lx-violet-bright" },
+  butter: { hex: "#FFF4D9", strong: "#FFE9A8", dot: "bg-lx-accent-bright" },
   peach: { hex: "#FFE3CF", strong: "#FFCFAE", dot: "bg-[#E59A68]" },
 };
 
@@ -54,7 +54,7 @@ function Mark({
       transition={{ duration: 1.1, ease: EASE, delay: reduce ? 0 : delay }}
     >
       {children}
-      <sup className="ml-0.5 font-mono text-[9px] font-semibold text-lx-violet">{note.n}</sup>
+      <sup className="ml-0.5 font-mono text-[9px] font-semibold text-lx-accent-ink">{note.n}</sup>
     </motion.span>
   );
 }
@@ -70,7 +70,7 @@ export function FurrowShowcase() {
   return (
     <section id="furrow" aria-labelledby="furrow-title" className="relative overflow-hidden pt-20 pb-36 md:pt-28 md:pb-48">
       <Glow className="top-1/4 -left-40 h-[560px] w-[560px]" color="rgba(255,231,214,0.9)" />
-      <Glow className="right-0 bottom-0 h-[480px] w-[620px]" color="rgba(241,236,255,0.9)" />
+      <Glow className="right-0 bottom-0 h-[480px] w-[620px]" color="rgba(255,244,217,0.9)" />
       <div className={CONTAINER}>
         <div className="grid gap-16 lg:grid-cols-12 lg:gap-10">
           {/* copy column */}
@@ -99,9 +99,9 @@ export function FurrowShowcase() {
                       className={cn("group flex w-full items-center gap-4 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-white/80", FOCUS)}
                     >
                       <span className={cn("size-2 shrink-0 rounded-full", TONE[n.tone].dot)} aria-hidden />
-                      <span className="font-mono text-[11px] text-lx-lilac">{n.n}</span>
+                      <span className="font-mono text-[11px] text-lx-coral">{n.n}</span>
                       <span className="text-[15px] font-medium text-lx-ink">{n.label}</span>
-                      <span aria-hidden className="ml-auto h-px w-0 bg-lx-violet/50 transition-all duration-500 group-hover:w-10" />
+                      <span aria-hidden className="ml-auto h-px w-0 bg-lx-accent/50 transition-all duration-500 group-hover:w-10" />
                     </button>
                   </li>
                 ))}
@@ -117,19 +117,19 @@ export function FurrowShowcase() {
                 {!reduce && (
                   <motion.div
                     aria-hidden
-                    className="pointer-events-none absolute inset-x-0 z-10 h-24 bg-gradient-to-b from-transparent via-lx-violet/[0.07] to-transparent"
+                    className="pointer-events-none absolute inset-x-0 z-10 h-24 bg-gradient-to-b from-transparent via-lx-accent/[0.07] to-transparent"
                     initial={{ top: "-15%", opacity: 0 }}
                     animate={inView ? { top: ["-15%", "105%"], opacity: [0, 1, 1, 0] } : undefined}
                     transition={{ duration: 2.6, ease: "easeInOut" }}
                   >
-                    <div className="absolute inset-x-0 top-1/2 h-px bg-gradient-to-r from-transparent via-lx-violet/70 to-transparent" />
+                    <div className="absolute inset-x-0 top-1/2 h-px bg-gradient-to-r from-transparent via-lx-accent/70 to-transparent" />
                   </motion.div>
                 )}
 
                 <div className="grid md:grid-cols-[1fr_220px]">
                   <article className="relative isolate px-6 pt-8 pb-12 sm:px-10 sm:pt-12 sm:pb-16" aria-label="Sample proposal page under review">
                     <div className="flex items-center justify-between">
-                      <MonoTag className="text-lx-violet">Enterprise SaaS Proposal · p.3</MonoTag>
+                      <MonoTag className="text-lx-accent-ink">Enterprise SaaS Proposal · p.3</MonoTag>
                       <MonoTag className="hidden sm:inline">Draft</MonoTag>
                     </div>
                     <h3 className="mt-6 text-2xl font-semibold tracking-[-0.03em] text-lx-ink">3. Solution approach</h3>
@@ -145,7 +145,7 @@ export function FurrowShowcase() {
                           className="text-[15px] leading-[1.75] text-lx-ink/85"
                         >
                           {applied ? (
-                            <span className="rounded-md bg-lx-mint px-1 py-0.5">{REWRITE}</span>
+                            <span className="rounded-md bg-lx-butter px-1 py-0.5">{REWRITE}</span>
                           ) : (
                             <Mark kind="confusing" delay={0.5} active={focus === "confusing"} reduce={reduce} revealed={revealed}>
                               {ORIGINAL}
@@ -185,7 +185,7 @@ export function FurrowShowcase() {
                         initial={reduce ? false : { opacity: 0, x: 12 }}
                         animate={revealed ? { opacity: 1, x: 0 } : undefined}
                         transition={{ duration: 0.7, ease: EASE, delay: reduce ? 0 : 0.7 + i * 0.4 }}
-                        className={cn("rounded-lg p-2 transition-colors", focus === n.id && "bg-white shadow-[0_0_0_1px_rgba(233,227,243,1)]")}
+                        className={cn("rounded-lg p-2 transition-colors", focus === n.id && "bg-white shadow-[0_0_0_1px_rgba(240,230,210,1)]")}
                       >
                         <span className="flex items-center gap-2">
                           <span className={cn("size-1.5 rounded-full", TONE[n.tone].dot)} aria-hidden />
@@ -207,12 +207,12 @@ export function FurrowShowcase() {
                 transition={{ duration: 0.9, ease: EASE, delay: reduce ? 0 : 2.4 }}
                 className="relative z-20 mx-4 -mt-6 sm:mx-0 sm:-mt-8 sm:-ml-8 sm:w-[400px] lg:-ml-16"
               >
-                <div className="rounded-[20px] bg-white/90 p-5 shadow-[0_0_0_1px_rgba(233,227,243,1),0_40px_80px_-30px_rgba(76,45,150,0.45)] backdrop-blur-md">
+                <div className="rounded-[20px] bg-white/90 p-5 shadow-[0_0_0_1px_rgba(240,230,210,1),0_40px_80px_-30px_rgba(120,56,20,0.45)] backdrop-blur-md">
                   <div className="flex items-center gap-2">
-                    <span className="grid size-6 place-items-center rounded-full bg-gradient-to-br from-lx-violet-bright to-lx-pink">
+                    <span className="grid size-6 place-items-center rounded-full bg-gradient-to-br from-lx-accent-bright to-lx-blush">
                       <Sparkles className="size-3 text-white" aria-hidden />
                     </span>
-                    <MonoTag className="text-lx-violet">Furrow · 01</MonoTag>
+                    <MonoTag className="text-lx-accent-ink">Furrow · 01</MonoTag>
                   </div>
                   <p className="mt-3 text-[17px] leading-snug font-semibold tracking-[-0.02em] text-lx-ink">Consider simplifying this explanation.</p>
                   <p className="mt-2 text-[13px] leading-relaxed text-lx-muted">
@@ -225,7 +225,7 @@ export function FurrowShowcase() {
                     className={cn(
                       "mt-4 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12.5px] font-medium transition-colors",
                       FOCUS,
-                      applied ? "bg-lx-lavender text-lx-violet" : "bg-lx-ink text-white hover:bg-lx-violet",
+                      applied ? "bg-lx-cream text-lx-accent-ink" : "bg-lx-ink text-white hover:bg-lx-accent",
                     )}
                   >
                     {applied ? (
