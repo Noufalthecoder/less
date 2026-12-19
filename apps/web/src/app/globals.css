@@ -3,7 +3,7 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: var(--font-brand-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
@@ -82,7 +82,7 @@ body {
 /* ------------------------------------------------------------------ */
 
 @theme inline {
-  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
   --color-ink: var(--lx-ink);
   --color-paper: var(--lx-paper);
   --color-lx: var(--lx-accent);
@@ -136,4 +136,21 @@ h1, h2, h3, h4 {
 @media (prefers-reduced-motion: reduce) {
   .lx-word { animation: none; opacity: 1; transform: none; filter: none; }
   .lx-reveal { opacity: 1; transform: none; transition: none; }
+}
+
+/* ---------------------------------------------------------------- LESS. landing palette */
+@theme {
+  --color-lx-canvas: #fcfbff;
+  --color-lx-white: #ffffff;
+  --color-lx-lavender: #f1ecff;
+  --color-lx-violet: #7c3aed;
+  --color-lx-violet-bright: #8b5cf6;
+  --color-lx-lilac: #b9a2ff;
+  --color-lx-pink: #f5b6e6;
+  --color-lx-peach: #ffe7d6;
+  --color-lx-mint: #d8f8e8;
+  --color-lx-sky: #dceeff;
+  --color-lx-ink: #211a35;
+  --color-lx-muted: #716b82;
+  --color-lx-line: #e9e3f3;
 }

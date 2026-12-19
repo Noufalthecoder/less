@@ -1,10 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { JetBrains_Mono, Outfit } from "next/font/google";
+import { GeistMono } from "geist/font/mono";
+import { GeistSans } from "geist/font/sans";
 import "./globals.css";
 
-// Primary sans. Swap this one definition for a licensed Gilroy (next/font/local) later.
-const sans = Outfit({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-brand-sans", display: "swap" });
-const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
+// Geist Sans + Geist Mono (OFL) everywhere.
 
 export const metadata: Metadata = {
   title: { default: "LESS. — Less content to navigate. More clarity to decide.", template: "%s · LESS." },
@@ -26,7 +25,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
+    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`}>
       <body className="min-h-dvh bg-background text-foreground">{children}</body>
     </html>
   );
