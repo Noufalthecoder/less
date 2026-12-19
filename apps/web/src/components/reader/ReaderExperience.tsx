@@ -134,7 +134,7 @@ export function ReaderExperience({ share, shareToken, backend, banner }: Props) 
 
   return (
     <TooltipProvider delayDuration={200}>
-      <div className="flex h-dvh flex-col" style={{ "--brand": brochure.theme.primary } as React.CSSProperties}>
+      <div className="flex h-[var(--reader-h,100dvh)] flex-col" style={{ "--brand": brochure.theme.primary } as React.CSSProperties}>
         {banner}
         <header className="flex items-center gap-3 border-b px-4 py-3 md:px-6">
           <Button

@@ -3,7 +3,7 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  --font-sans: var(--font-brand-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
@@ -75,4 +75,65 @@ body {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* Marketing + app shell (additive)                                    */
+/* ------------------------------------------------------------------ */
+
+@theme inline {
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-ink: var(--lx-ink);
+  --color-paper: var(--lx-paper);
+  --color-lx: var(--lx-accent);
+  --color-lx-soft: var(--lx-accent-soft);
+  --color-lx-strong: var(--lx-accent-strong);
+}
+
+:root {
+  --lx-ink: #0b0d12;
+  --lx-paper: #fafaf9;
+  --lx-accent: #4338ca;        /* indigo 700 — 7.6:1 on white */
+  --lx-accent-strong: #312e81; /* indigo 900 */
+  --lx-accent-soft: #eef2ff;   /* indigo 50 */
+}
+
+body {
+  font-family: var(--font-sans);
+  line-height: 1.6;
+}
+h1, h2, h3, h4 {
+  letter-spacing: -0.015em;
+}
+
+/* Word-by-word hero reveal */
+@keyframes lx-word-in {
+  from { opacity: 0; transform: translateY(0.4em); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+.lx-word {
+  display: inline-block;
+  animation: lx-word-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* Scroll reveal (toggled by <Reveal>) */
+.lx-reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.lx-reveal[data-visible="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Subtle dotted grid behind product mocks */
+.lx-grid-bg {
+  background-image: radial-gradient(circle at 1px 1px, rgb(11 13 18 / 0.07) 1px, transparent 0);
+  background-size: 20px 20px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lx-word { animation: none; opacity: 1; transform: none; filter: none; }
+  .lx-reveal { opacity: 1; transform: none; transition: none; }
 }

@@ -153,7 +153,7 @@ export function Studio({ brochureId }: { brochureId: string }) {
         title="Couldn't open the studio"
         message={load.kind === "error" ? load.message : "Unknown error"}
         action={
-          <Link href="/" className="text-sm underline underline-offset-4">
+          <Link href="/documents" className="text-sm underline underline-offset-4">
             Back to documents
           </Link>
         }
@@ -164,7 +164,7 @@ export function Studio({ brochureId }: { brochureId: string }) {
   const shareHref = shareToken ? (shareToken === DEMO_ID ? "/demo" : `/b/${encodeURIComponent(shareToken)}`) : null;
 
   return (
-    <div className="flex h-dvh flex-col">
+    <div className="flex h-[calc(100dvh-3.5rem)] flex-col">
       <header className="flex flex-wrap items-center gap-3 border-b px-4 py-3">
         <Link href="/" className="text-sm font-semibold tracking-tight">
           LESS.
