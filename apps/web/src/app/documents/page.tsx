@@ -1,8 +1,6 @@
-import type { Metadata } from "next";
-import { DocumentsHome } from "@/components/documents/DocumentsHome";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Documents" };
-
-export default function DocumentsPage() {
-  return <DocumentsHome />;
+/** Legacy route — the product now lives under /app. */
+export default function DocumentsRedirect() {
+  redirect("/app/documents");
 }

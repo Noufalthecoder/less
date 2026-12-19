@@ -1,0 +1,144 @@
+"use client";
+
+import { ArrowUpRight, Info, RotateCcw } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import * as React from "react";
+import { LessMark } from "@/components/home/brand/LessMark";
+import { Dialog, SimButton } from "@/components/sim/ui";
+import { SHARE_PATH, WORKSPACE } from "@/lib/sim/seed";
+import { useSimStore } from "@/lib/sim/store";
+import { cn } from "@/lib/utils";
+import { NAV } from "./nav";
+
+export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
+  const pathname = usePathname() ?? "/app";
+  const resetDemo = useSimStore((s) => s.resetDemo);
+  const [confirm, setConfirm] = React.useState(false);
+  const [info, setInfo] = React.useState(false);
+
+  return (
+    <div className="flex h-full flex-col">
+      <div className="flex h-14 shrink-0 items-center px-4">
+        <Link href="/app" onClick={onNavigate} className="inline-flex items-center gap-2 rounded-md text-[17px] font-semibold tracking-[-0.04em] text-lx-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent/40">
+          <LessMark className="text-[1.45em]" />
+          <span>
+            LESS<span className="text-lx-accent">.</span>
+          </span>
+        </Link>
+      </div>
+
+      <div className="px-3 pb-3">
+        <div className="flex items-center gap-2.5 rounded-lg border border-lx-line bg-white px-2.5 py-2">
+          <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-md bg-lx-ink text-[11px] font-semibold text-white">
+            LS
+          </span>
+          <span className="min-w-0 leading-tight">
+            <span className="block text-[11px] text-lx-muted">Workspace</span>
+            <span className="block truncate text-[13px] font-medium text-lx-ink">{WORKSPACE.name}</span>
+          </span>
+        </div>
+      </div>
+
+      <nav aria-label="Product" className="flex-1 overflow-y-auto px-3">
+        <ul className="space-y-0.5">
+          {NAV.map((item) => {
+            const active = item.match(pathname);
+            const Icon = item.icon;
+            return (
+              <li key={item.label}>
+                <Link
+                  href={item.href}
+                  onClick={onNavigate}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13.5px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent/40",
+                    active ? "bg-white text-lx-ink shadow-[0_1px_2px_rgba(30,25,20,0.06)] ring-1 ring-lx-line" : "text-lx-muted hover:bg-white/70 hover:text-lx-ink",
+                  )}
+                >
+                  <Icon aria-hidden className={cn("size-4", active ? "text-lx-accent-ink" : "text-lx-muted")} />
+                  {item.label}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+
+      <div className="space-y-1 border-t border-lx-line p-3">
+        <button
+          type="button"
+          onClick={() => setInfo(true)}
+          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] text-lx-muted hover:bg-white/70 hover:text-lx-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent/40"
+        >
+          <span aria-hidden className="size-1.5 rounded-full bg-lx-accent" />
+          <span className="flex-1">Demo workspace</span>
+          <Info aria-hidden className="size-3.5" />
+        </button>
+        <button
+          type="button"
+          onClick={() => setConfirm(true)}
+          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] text-lx-muted hover:bg-white/70 hover:text-lx-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent/40"
+        >
+          <RotateCcw aria-hidden className="size-3.5" />
+          Reset demo
+        </button>
+        <a
+          href={SHARE_PATH}
+          target="_blank"
+          rel="noreferrer"
+          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-[12.5px] font-medium text-lx-accent-ink hover:bg-white/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent/40"
+        >
+          <ArrowUpRight aria-hidden className="size-3.5" />
+          Open live reader
+          <span className="sr-only">(opens in a new tab)</span>
+        </a>
+      </div>
+
+      <Dialog
+        open={info}
+        onOpenChange={setInfo}
+        title="About this demo workspace"
+        description="A product simulation of LESS. for one use case. What is real and what is simulated:"
+        footer={<SimButton variant="primary" onClick={() => setInfo(false)}>Got it</SimButton>}
+      >
+        <ul className="space-y-2.5 text-[13px] leading-relaxed text-lx-ink">
+          <li>
+            <strong className="font-medium">Fictional companies.</strong> Lumen Support AI (seller) and Northwind Logistics (buyer) are invented. All people, numbers and documents are illustrative.
+          </li>
+          <li>
+            <strong className="font-medium">Demo data.</strong> Reader sessions, analytics and insights are simulated and marked with a <span className="rounded-full border border-dashed border-lx-muted/40 px-1.5 text-[10px] uppercase tracking-wide text-lx-muted">Demo data</span> label.
+          </li>
+          <li>
+            <strong className="font-medium">Connectors.</strong> Paperflite, Google Drive and Salesforce are simulated connections. File upload works locally in your browser.
+          </li>
+          <li>
+            <strong className="font-medium">Your changes.</strong> Edits, uploads and questions you ask in the live reader are saved in this browser only. Use Reset demo to start over.
+          </li>
+        </ul>
+      </Dialog>
+
+      <Dialog
+        open={confirm}
+        onOpenChange={setConfirm}
+        size="sm"
+        title="Reset the demo?"
+        description="This removes uploads, Studio edits, saved versions and live reader questions from this browser, and restores the Northwind seed data."
+        footer={
+          <>
+            <SimButton onClick={() => setConfirm(false)}>Cancel</SimButton>
+            <SimButton
+              variant="primary"
+              onClick={() => {
+                resetDemo();
+                setConfirm(false);
+              }}
+            >
+              Reset demo
+            </SimButton>
+          </>
+        }
+      />
+    </div>
+  );
+}

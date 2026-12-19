@@ -45,8 +45,10 @@
   --brand: #2563eb;
 }
 
-* {
-  border-color: var(--border);
+@layer base {
+  * {
+    border-color: var(--border);
+  }
 }
 
 body {
