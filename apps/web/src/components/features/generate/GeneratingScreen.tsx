@@ -15,16 +15,17 @@ import { ZH_PAGES } from "@/lib/sim/zenohosp/brochures";
 import { ZH_COMPANY, ZH_GENERATION_MS, ZH_PAGE_COUNT, ZH_ROLE_BY_ID, ZH_ROUTES, type ZhRole, type ZhRoleId } from "@/lib/sim/zenohosp/constants";
 import { cn } from "@/lib/utils";
 
+import { SwarmStage } from "./SwarmStage";
 import { parseGenerating } from "./params";
 
 /**
  * Beat sheet (from the 13 s product Short, compressed to ZH_GENERATION_MS = 10 s):
- *   0–2 s    Result first — a finished cover, "17 pages. 3 brochures."
- *   2–4 s    Input — the chosen stakeholders and keywords arrive
- *   4–8.5 s  Process — one card per reader builds page by page, checklist ticking
+ *   0–1.5 s  Result first — a finished cover, "17 pages. 3 brochures."
+ *   1.5–3 s  Input — the chosen stakeholders and keywords arrive
+ *   3–8.5 s  Process — an agent swarm (SwarmStage): ten agent cursors fix, write, cite and lay out in parallel
  *   8.5–10 s Payoff + CTA — "Ready", Open folder
  */
-const T = { input: 2000, process: 4000, ready: 8500, end: ZH_GENERATION_MS } as const;
+const T = { input: 1500, process: 3000, ready: 8500, end: ZH_GENERATION_MS } as const;
 const PHASES = [
   { id: "result", label: "Result", at: 0 },
   { id: "input", label: "Input", at: T.input },
@@ -84,13 +85,13 @@ export function GeneratingScreen({ roles, keywords }: { roles: ZhRoleId[]; keywo
   const headline = [
     `${ZH_PAGE_COUNT} pages. ${brochures}.`,
     `For: ${picked.map((r) => r.label).join(" · ")}`,
-    n > 1 ? "Writing for each reader" : `Writing for the ${picked[0]!.label}`,
+    "The swarm is writing",
     `Ready — ${brochures} in the ${ZH_COMPANY} folder`,
   ][phase]!;
   const sub = [
     `${ZH_COMPANY} product brochure → ${n > 1 ? "one interactive brochure per stakeholder" : "an interactive brochure"}`,
     `${keywords.length} keyword${keywords.length === 1 ? "" : "s"} to emphasise`,
-    "Every block keeps a link to the page it came from",
+    `Fixing what Furrow found while writing for ${n > 1 ? "each reader" : `the ${picked[0]!.label}`} — every fix linked to its page`,
     "Saved as v1 drafts. Preview, edit and release from the folder.",
   ][phase]!;
 
@@ -104,7 +105,7 @@ export function GeneratingScreen({ roles, keywords }: { roles: ZhRoleId[]; keywo
         };
 
   return (
-    <div className="mx-auto flex min-h-[calc(100dvh-9rem)] max-w-[1040px] flex-col overflow-x-clip" data-testid="generating" data-phase={PHASES[phase]!.id}>
+    <div className="mx-auto flex min-h-[calc(100dvh-9rem)] max-w-[1280px] flex-col overflow-x-clip" data-testid="generating" data-phase={PHASES[phase]!.id}>
       {/* Header: phase stepper + skip */}
       <div className="flex items-center justify-between gap-4">
         <ol className="flex items-center gap-1.5 text-[11.5px]" aria-label="Generation progress">
@@ -124,17 +125,17 @@ export function GeneratingScreen({ roles, keywords }: { roles: ZhRoleId[]; keywo
       </div>
 
       {/* Headline */}
-      <div className="mt-10 min-h-[92px] text-center sm:mt-14" aria-live="polite">
+      <div className={cn("text-center transition-[margin] duration-500", phase >= 2 ? "mt-5 min-h-[52px] sm:mt-6" : "mt-10 min-h-[92px] sm:mt-14")} aria-live="polite">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={phase} {...fade()}>
-            <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.03em] text-balance text-lx-ink sm:text-[36px]">{headline}</h1>
-            <p className="mt-2 text-[13.5px] text-lx-muted sm:text-[14.5px]">{sub}</p>
+            <h1 className={cn("leading-tight font-semibold tracking-[-0.03em] text-balance text-lx-ink", phase >= 2 ? "text-[22px] sm:text-[24px]" : "text-[26px] sm:text-[36px]")}>{headline}</h1>
+            <p className={cn("text-lx-muted", phase >= 2 ? "mt-1 text-[13px]" : "mt-2 text-[13.5px] sm:text-[14.5px]")}>{sub}</p>
           </motion.div>
         </AnimatePresence>
       </div>
 
       {/* Stage */}
-      <div className="mt-8 flex flex-1 flex-col items-center sm:mt-10">
+      <div className={cn("flex flex-1 flex-col items-center", phase >= 2 ? "mt-4" : "mt-8 sm:mt-10")}>
         <AnimatePresence mode="wait" initial={false}>
           {phase === 0 && (
             <motion.div key="result" {...fade(0.1)} className="w-full">
@@ -147,24 +148,36 @@ export function GeneratingScreen({ roles, keywords }: { roles: ZhRoleId[]; keywo
             </motion.div>
           )}
           {phase >= 2 && (
-            <motion.div key="process" {...fade()} className="w-full">
-              <div className={cn("grid gap-3 sm:gap-4", n === 1 ? "mx-auto max-w-sm" : n === 2 ? "mx-auto max-w-2xl sm:grid-cols-2" : "md:grid-cols-3")}>
-                {picked.map((r, i) => (
-                  <BuildCard key={r.id} role={r} keywords={keywords} t={t - T.process - i * CARD_STAGGER} reduce={reduce} />
-                ))}
-              </div>
-              <div className="mt-8 flex min-h-[44px] justify-center">
-                <AnimatePresence>
-                  {phase === 3 && (
-                    <motion.div {...fade(0.05)} className="flex flex-col items-center gap-2">
+            <motion.div key="process" {...fade()} className="relative w-full">
+              <SwarmStage
+                t={t - T.process}
+                roles={picked}
+                keywords={keywords}
+                reduce={reduce}
+                outputs={picked.map((r, i) => ({ id: r.id, node: <RoleProgress role={r} t={t - T.process - i * CARD_STAGGER} reduce={reduce} /> }))}
+              />
+              <AnimatePresence>
+                {phase === 3 && (
+                  <motion.div
+                    initial={reduce ? false : { opacity: 0, y: 16, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1, transition: { duration: 0.45, ease: EASE } }}
+                    className="pointer-events-none absolute inset-x-0 bottom-8 z-30 flex justify-center"
+                  >
+                    <div className="pointer-events-auto flex items-center gap-4 rounded-2xl border border-lx-line bg-white/95 py-3 pr-3 pl-5 shadow-[0_24px_60px_-20px_rgba(120,56,20,0.45)] backdrop-blur">
+                      <span className="grid size-9 place-items-center rounded-full bg-emerald-50 text-emerald-700">
+                        <Check className="size-4" aria-hidden />
+                      </span>
+                      <span className="text-left">
+                        <span className="block text-[14px] font-semibold text-lx-ink">{brochures} ready</span>
+                        <span className="block text-[12px] text-lx-muted">Opening the {ZH_COMPANY} folder…</span>
+                      </span>
                       <SimButton variant="accent" size="lg" onClick={finish}>
                         <FolderOpen aria-hidden /> Open folder <ArrowRight aria-hidden />
                       </SimButton>
-                      <span className="text-[11.5px] text-lx-muted">Opening automatically…</span>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </motion.div>
           )}
         </AnimatePresence>
@@ -280,18 +293,15 @@ function InputBeat({ roles, keywords, t, reduce }: { roles: ZhRole[]; keywords: 
 
 // ------------------------------------------------------------------ 4–8.5 s: process
 
-function BuildCard({ role, keywords, t, reduce }: { role: ZhRole; keywords: string[]; t: number; reduce: boolean }) {
+function RoleProgress({ role, t, reduce }: { role: ZhRole; t: number; reduce: boolean }) {
   const pages = pageTitles(role.id);
-  const steps = ["Selecting passages", `Writing for ${role.label}`, "Linking evidence", "Fact check (numbers, claims)"];
+  const steps = ["Selecting passages", `Writing for ${role.label}`, "Linking evidence", "Fact check"];
   const p = Math.max(0, Math.min(1, t / CARD_SPAN));
   const built = Math.min(pages.length, Math.floor(p * 0.9 * (pages.length + 1)));
-  const ticked = Math.min(steps.length, Math.floor(p * steps.length + 0.0001));
   const done = p >= 1;
-  // This role's suggestions first, then any custom keywords; max three.
-  const mine = [...keywords.filter((k) => role.keywords.includes(k)), ...keywords.filter((k) => !role.keywords.some((x) => x === k) && !isSuggested(k))].slice(0, 3);
-
+  const step = steps[Math.min(steps.length - 1, Math.floor(p * steps.length))]!;
   return (
-    <article className={cn("flex flex-col rounded-xl border bg-white p-4 transition-colors", done ? "border-emerald-200" : "border-lx-line")} aria-label={`${ZH_COMPANY} for the ${role.label}`}>
+    <article className={cn("rounded-lg border bg-white p-2.5 transition-colors", done ? "border-emerald-200" : "border-lx-line")} aria-label={`${ZH_COMPANY} for the ${role.label}`}>
       <div className="flex items-center justify-between gap-2">
         <RoleTag role={role} />
         {done ? (
@@ -304,61 +314,24 @@ function BuildCard({ role, keywords, t, reduce }: { role: ZhRole; keywords: stri
           </span>
         )}
       </div>
-      <p className="mt-3 text-[14px] leading-snug font-semibold text-lx-ink">
-        {ZH_COMPANY} for the {role.label}
-      </p>
-
-      {/* Pages building */}
-      <ol className="mt-3 grid gap-1.5" style={{ gridTemplateColumns: `repeat(${pages.length}, minmax(0, 1fr))` }} aria-hidden>
+      <div className="mt-2.5 flex gap-1" aria-hidden>
         {pages.map((title, i) => (
-          <li key={`${i}-${title}`} className="aspect-[3/4] overflow-hidden rounded-[5px] border border-lx-line bg-lx-canvas/60">
-            {i < built && (
-              <motion.div
-                initial={reduce ? false : { opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0, transition: { duration: 0.3, ease: EASE } }}
-                className="flex h-full flex-col gap-[3px] bg-white p-1.5"
-              >
-                <span className="h-[3px] w-3/4 rounded-full bg-[#C23A14]/50" />
-                <span className="h-[2px] w-full rounded-full bg-lx-line" />
-                <span className="h-[2px] w-5/6 rounded-full bg-lx-line" />
-                <span className="h-[2px] w-2/3 rounded-full bg-lx-line" />
-              </motion.div>
-            )}
-          </li>
+          <span key={`${i}-${title}`} className={cn("h-1.5 flex-1 rounded-full transition-colors duration-300", i < built ? "bg-[#C23A14]/60" : "bg-lx-line")} />
         ))}
-      </ol>
-      <p className="mt-1.5 h-4 truncate text-[11px] text-lx-muted">{done ? `${pages.length} pages · every block cited` : built > 0 ? pages[built - 1] : "Reading the source…"}</p>
-
-      {/* Checklist */}
-      <ul className="mt-3 space-y-1.5 border-t border-lx-line pt-3">
-        {steps.map((s, i) => {
-          const state = i < ticked ? "done" : i === ticked && t > 0 ? "active" : "pending";
-          return (
-            <li key={s} className="flex items-center gap-2 text-[12.5px]">
-              <span
-                aria-hidden
-                className={cn(
-                  "grid size-4 shrink-0 place-items-center rounded-full",
-                  state === "done" ? "bg-emerald-600 text-white" : state === "active" ? "text-lx-accent-ink" : "border border-lx-line",
-                )}
-              >
-                {state === "done" ? <Check className="size-2.5" strokeWidth={3} /> : state === "active" ? <Loader2 className={cn("size-3.5", !reduce && "animate-spin")} /> : null}
-              </span>
-              <span className={cn(state === "pending" ? "text-lx-muted" : "text-lx-ink")}>{s}</span>
-              <span className="sr-only">{state === "done" ? "done" : state === "active" ? "in progress" : "waiting"}</span>
-            </li>
-          );
-        })}
-      </ul>
-
-      {mine.length > 0 && (
-        <p className="mt-3 truncate text-[11px] text-lx-muted">
-          Emphasising <span className="text-lx-ink/80">{mine.join(" · ")}</span>
-        </p>
-      )}
+      </div>
+      <p className="mt-2 flex items-center gap-1.5 truncate text-[11.5px] text-lx-muted">
+        {done ? (
+          `${pages.length} pages · every block cited`
+        ) : (
+          <>
+            <Loader2 className={cn("size-3 shrink-0 text-lx-accent-ink", !reduce && "animate-spin")} aria-hidden />
+            {step}
+            {built > 0 && <span className="truncate text-lx-ink/70">· {pages[built - 1]}</span>}
+          </>
+        )}
+      </p>
     </article>
   );
 }
 
-const SUGGESTED = new Set(Object.values(ZH_ROLE_BY_ID).flatMap((r) => r.keywords));
-const isSuggested = (k: string) => SUGGESTED.has(k);
+
