@@ -18,12 +18,12 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { useShallow } from "zustand/react/shallow";
 import type { Page } from "@/lib/types";
+import { FOLDERS, defaultPublishSettings, seedVersionsFor, simBrochureFor, type BrochureFolder } from "./registry";
 import {
   BROCHURE_ID,
   PUBLISH_SETTINGS,
   QUESTIONS,
   REWRITE_PROPOSALS,
-  SEED_VERSIONS,
   SOURCE_DOCUMENT,
 } from "./seed";
 import type {
@@ -38,12 +38,15 @@ import type {
   ReaderQuestion,
   RewriteProposal,
   RewriteStatus,
+  SimBrochure,
   UploadedDocumentMeta,
 } from "./types";
+import { ZH_FOLDER_ID, ZH_ROLES, type ZhRoleId } from "./zenohosp/constants";
+import { ZH_SOURCE_DOCUMENT } from "./zenohosp/source";
 
 export const SIM_STORAGE_KEY = "less-sim-v1";
 /** Bump when the persisted shape changes; older persisted state is discarded. */
-export const SIM_STORE_VERSION = 1;
+export const SIM_STORE_VERSION = 2;
 
 // ------------------------------------------------------------------ state
 
@@ -63,6 +66,22 @@ export interface TourState {
   cardOpen: boolean;
 }
 
+/** Progress through the ZenoHosp flow (upload → Furrow run → generate). */
+export interface ZenoHospState {
+  /** Set when zenohosp-brochure.pdf is uploaded (the document then appears in Documents). */
+  uploadedAt?: string;
+  /** Set when the simulated Furrow agent run finishes. */
+  analysedAt?: string;
+  /** Set when the author generates brochures; only these roles' brochures appear in the folder. */
+  generation?: { roles: ZhRoleId[]; keywords: string[]; at: string };
+}
+
+export interface PublishEvent {
+  brochureId: string;
+  version: number;
+  at: string;
+}
+
 export interface SimData {
   /** Documents added during the demo (upload or simulated connector import). Seed doc is not here. */
   uploads: UploadedDocumentMeta[];
@@ -80,6 +99,9 @@ export interface SimData {
   rewriteStatus: Record<string, RewriteStatus>;
   findingStatus: Record<string, FindingStatus>;
   tour: TourState;
+  zenohosp: ZenoHospState;
+  /** Every publish during the demo, newest last (for "Published 2 min ago"). */
+  publishLog: PublishEvent[];
 }
 
 export interface SimActions {
@@ -112,6 +134,11 @@ export interface SimActions {
   stopTour(): void;
   setTourStep(step: number): void;
   setTourCardOpen(open: boolean): void;
+  // zenohosp flow
+  zhMarkUploaded(): void;
+  zhMarkAnalysed(): void;
+  /** Record the Generate choices; the selected roles' brochures appear in the ZenoHosp folder. */
+  zhGenerate(input: { roles: ZhRoleId[]; keywords: string[] }): void;
   // reset
   resetDemo(): void;
 }
@@ -130,6 +157,8 @@ export function initialSimData(): SimData {
     rewriteStatus: {},
     findingStatus: {},
     tour: { active: false, step: 0, cardOpen: true },
+    zenohosp: {},
+    publishLog: [],
   };
 }
 
@@ -138,8 +167,8 @@ const uid = (p: string) => `${p}_${Date.now().toString(36)}${Math.random().toStr
 
 /** All versions (seed + user) for a brochure, sorted ascending. Pure. */
 export function allVersions(s: Pick<SimData, "userVersions" | "publish">, brochureId: string): BrochureVersion[] {
-  const seed = brochureId === BROCHURE_ID ? SEED_VERSIONS : [];
-  const live = s.publish[brochureId]?.liveVersion;
+  const seed = seedVersionsFor(brochureId);
+  const live = s.publish[brochureId]?.liveVersion ?? defaultPublishSettings(brochureId).liveVersion;
   return [...seed, ...(s.userVersions[brochureId] ?? [])]
     .map((v) => ({
       ...v,
@@ -229,7 +258,7 @@ export const useSimStore = create<SimState>()(
           status: "draft",
           createdAt: now(),
           author: "You",
-          documentId: base?.documentId ?? SOURCE_DOCUMENT.id,
+          documentId: base?.documentId ?? simBrochureFor(brochureId)?.documentId ?? SOURCE_DOCUMENT.id,
           changeSummary: d.edits.length ? d.edits.map((e) => e.summary) : ["No changes recorded"],
           pages: structuredClone(d.pages),
         };
@@ -243,13 +272,17 @@ export const useSimStore = create<SimState>()(
       publishVersion(brochureId, version) {
         set((s) => {
           const list = (s.userVersions[brochureId] ?? []).map((v) => (v.version === version ? { ...v, status: "published" as const, publishedAt: v.publishedAt ?? now() } : v));
-          const current = s.publish[brochureId] ?? { ...structuredClone(PUBLISH_SETTINGS), brochureId };
-          return { userVersions: { ...s.userVersions, [brochureId]: list }, publish: { ...s.publish, [brochureId]: { ...current, liveVersion: version } } };
+          const current = s.publish[brochureId] ?? structuredClone(defaultPublishSettings(brochureId));
+          return {
+            userVersions: { ...s.userVersions, [brochureId]: list },
+            publish: { ...s.publish, [brochureId]: { ...current, liveVersion: version } },
+            publishLog: [...s.publishLog, { brochureId, version, at: now() }],
+          };
         });
       },
       updatePublishSettings(brochureId, patch) {
         set((s) => {
-          const current = s.publish[brochureId] ?? { ...structuredClone(PUBLISH_SETTINGS), brochureId };
+          const current = s.publish[brochureId] ?? structuredClone(defaultPublishSettings(brochureId));
           return { publish: { ...s.publish, [brochureId]: { ...current, ...patch } } };
         });
       },
@@ -308,6 +341,16 @@ export const useSimStore = create<SimState>()(
         set((s) => ({ tour: { ...s.tour, cardOpen: open } }));
       },
 
+      zhMarkUploaded() {
+        set((s) => ({ zenohosp: { ...s.zenohosp, uploadedAt: s.zenohosp.uploadedAt ?? now() } }));
+      },
+      zhMarkAnalysed() {
+        set((s) => ({ zenohosp: { ...s.zenohosp, uploadedAt: s.zenohosp.uploadedAt ?? now(), analysedAt: now() } }));
+      },
+      zhGenerate({ roles, keywords }) {
+        set((s) => ({ zenohosp: { ...s.zenohosp, generation: { roles: [...new Set(roles)], keywords, at: now() } } }));
+      },
+
       resetDemo() {
         set((s) => ({ ...initialSimData(), tour: s.tour }));
       },
@@ -328,6 +371,8 @@ export const useSimStore = create<SimState>()(
         rewriteStatus: s.rewriteStatus,
         findingStatus: s.findingStatus,
         tour: s.tour,
+        zenohosp: s.zenohosp,
+        publishLog: s.publishLog,
       }),
       // Different version → start fresh from the seed.
       migrate: () => initialSimData() as unknown as SimState,
@@ -381,8 +426,25 @@ export interface DocumentListItem {
 /** Seed document + demo uploads, newest first. */
 export function useDocuments(): DocumentListItem[] {
   const uploads = useSimStore((s) => s.uploads);
+  const zhUploadedAt = useSimStore((s) => s.zenohosp.uploadedAt);
+  const zhAnalysedAt = useSimStore((s) => s.zenohosp.analysedAt);
   return React.useMemo(
     () => [
+      ...(zhUploadedAt
+        ? [
+            {
+              id: ZH_SOURCE_DOCUMENT.id,
+              title: ZH_SOURCE_DOCUMENT.title,
+              filename: ZH_SOURCE_DOCUMENT.filename,
+              origin: ZH_SOURCE_DOCUMENT.origin,
+              status: (zhAnalysedAt ? "analysed" : "processing") as DocumentStatus,
+              uploadedAt: zhUploadedAt,
+              pageCount: ZH_SOURCE_DOCUMENT.pageCount,
+              sizeBytes: ZH_SOURCE_DOCUMENT.sizeBytes,
+              isSeed: true,
+            },
+          ]
+        : []),
       ...uploads.map((u) => ({ ...u, pageCount: null, isSeed: false })),
       {
         id: SOURCE_DOCUMENT.id,
@@ -396,7 +458,7 @@ export function useDocuments(): DocumentListItem[] {
         isSeed: true,
       },
     ],
-    [uploads],
+    [uploads, zhUploadedAt, zhAnalysedAt],
   );
 }
 
@@ -426,7 +488,7 @@ export function useStudioPages(brochureId: string = BROCHURE_ID): { pages: Page[
 
 export function usePublishSettings(brochureId: string = BROCHURE_ID): PublishSettings {
   const p = useSimStore((s) => s.publish[brochureId]);
-  return p ?? PUBLISH_SETTINGS;
+  return React.useMemo(() => p ?? defaultPublishSettings(brochureId), [p, brochureId]);
 }
 
 /** Seed questions (with feedback overrides) + live questions. Optionally filter by version. */
@@ -451,4 +513,62 @@ export function useRewriteProposals(brochureId: string = BROCHURE_ID): RewritePr
 export function useFindingStatus(): (findingId: string) => FindingStatus {
   const status = useSimStore((s) => s.findingStatus);
   return React.useCallback((id: string) => status[id] ?? "open", [status]);
+}
+
+// ------------------------------------------------------------------ folders & ZenoHosp
+
+export function useZenoHosp(): ZenoHospState {
+  return useSimStore((s) => s.zenohosp);
+}
+
+export interface FolderBrochure {
+  brochure: SimBrochure;
+  versions: BrochureVersion[];
+  /** Latest version (draft or published). */
+  latest: BrochureVersion | undefined;
+  /** Version at the share link, 0 = not published yet. */
+  liveVersion: number;
+  hasDraft: boolean;
+}
+
+export interface FolderView extends BrochureFolder {
+  brochures: FolderBrochure[];
+  updatedAt: string | undefined;
+}
+
+/**
+ * Brochure folders with the brochures currently visible in each. ZenoHosp brochures only appear
+ * for the roles chosen in `zhGenerate`; an empty folder is omitted.
+ */
+export function useFolders(): FolderView[] {
+  const { userVersions, publish, drafts, generation } = useSimStore(
+    useShallow((s) => ({ userVersions: s.userVersions, publish: s.publish, drafts: s.drafts, generation: s.zenohosp.generation })),
+  );
+  return React.useMemo(() => {
+    const visible = (id: string) => {
+      const role = ZH_ROLES.find((r) => r.brochureId === id);
+      return !role || !!generation?.roles.includes(role.id);
+    };
+    return FOLDERS.map((f) => {
+      const brochures = f.brochureIds.filter(visible).map((id): FolderBrochure => {
+        const versions = allVersions({ userVersions, publish }, id);
+        return {
+          brochure: simBrochureFor(id)!,
+          versions,
+          latest: versions[versions.length - 1],
+          liveVersion: publish[id]?.liveVersion ?? defaultPublishSettings(id).liveVersion,
+          hasDraft: !!drafts[id],
+        };
+      });
+      const dates = brochures.flatMap((b) => b.versions.map((v) => v.publishedAt ?? v.createdAt));
+      if (f.id === ZH_FOLDER_ID && generation) dates.push(generation.at);
+      return { ...f, brochures, updatedAt: dates.sort().at(-1) };
+    }).filter((f) => f.brochures.length > 0);
+  }, [userVersions, publish, drafts, generation]);
+}
+
+
+// Dev-only handle for screenshot/e2e scripts: window.__lessSim.getState().zhGenerate({...}).
+if (typeof window !== "undefined" && process.env.NODE_ENV !== "production") {
+  (window as unknown as { __lessSim?: typeof useSimStore }).__lessSim = useSimStore;
 }
