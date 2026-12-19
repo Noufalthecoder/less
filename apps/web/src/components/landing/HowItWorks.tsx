@@ -12,7 +12,7 @@ const STEPS = [
   { n: "01", t: "Upload", d: "Bring a proposal, product brief, presentation or knowledge document.", pv: ["proposal.pdf", "product-brief.docx", "deck.pptx"] },
   { n: "02", t: "Understand", d: "LESS. extracts important information and maps it to stakeholder needs.", pv: ["CEO → ROI, investment", "Product → fit, adoption", "Engineering → APIs, security"] },
   { n: "03", t: "Generate", d: "Create a tailored interactive experience for each audience.", pv: ["CEO brochure · 6 pages", "Product brochure · 7 pages", "Engineering brochure · 8 pages"] },
-  { n: "04", t: "Refine", d: "Edit pages manually or use prompts to rewrite, reorganise and improve sections.", pv: ["“Make this section shorter”", "“Lead with the risk”", "Locked: pricing table"] },
+  { n: "04", t: "Refine", d: "Edit pages manually or use prompts to rewrite, reorganise, and improve individual sections.", pv: ["“Make this section shorter”", "“Lead with the risk”", "Locked: pricing table"] },
   { n: "05", t: "Validate", d: "Furrow checks for ambiguity, missing evidence, conflicting claims and content friction.", pv: ["Ambiguous term · p.3", "Evidence missing · p.5", "Conflict · p.2 vs p.7"] },
   { n: "06", t: "Publish", d: "Share a live experience. Each reader follows a relevant path.", pv: ["One share link", "Role entry links", "Version pinned or latest"] },
 ] as const;

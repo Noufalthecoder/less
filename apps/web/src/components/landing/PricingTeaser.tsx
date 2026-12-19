@@ -14,7 +14,7 @@ export function PricingTeaser() {
         <SectionHead
           eyebrow="Simple, usage-aware pricing"
           title="Pay for creating better experiences. Not for every person who reads them."
-          lead="Readers open a shared experience without a paid seat. Plans are based on active brochures, editors, uploads and AI usage."
+          lead="Readers should be able to open a shared experience without needing a paid seat. Workspace plans can be based on active brochures, editors, source uploads and AI usage."
         />
         <div className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-lp-line bg-lp-line sm:grid-cols-2 lg:grid-cols-5">
           {PRICING_TIERS.map((t, i) => (
@@ -26,6 +26,7 @@ export function PricingTeaser() {
             </Rise>
           ))}
         </div>
+        <p className="mt-4 text-xs text-lp-muted">Illustrative pricing. Readers never need a paid seat.</p>
         <Link href="/pricing" className={cn("mt-6 inline-flex rounded-full border border-lp-line px-5 py-2.5 text-sm text-lp-ink transition-colors hover:bg-lp-surface", FOCUS)}>
           See full pricing
         </Link>

@@ -149,3 +149,27 @@ export const STAKEHOLDERS = [
   { id: "product", label: "Product", need: "Customer and roadmap fit" },
   { id: "eng", label: "Engineering", need: "Architecture, integrations, risk" },
 ] as const;
+
+/** Crop-mark corners around a panel. */
+export function Crop({ children, className, markClassName }: { children: React.ReactNode; className?: string; markClassName?: string }) {
+  const m = cn("pointer-events-none absolute size-2.5 border-current opacity-70", markClassName);
+  return (
+    <div className={cn("relative", className)}>
+      {children}
+      <span aria-hidden className={cn(m, "-top-px -left-px border-t border-l")} />
+      <span aria-hidden className={cn(m, "-top-px -right-px border-t border-r")} />
+      <span aria-hidden className={cn(m, "-bottom-px -left-px border-b border-l")} />
+      <span aria-hidden className={cn(m, "-right-px -bottom-px border-r border-b")} />
+    </div>
+  );
+}
+
+/** Accent dot with an expanding ring. */
+export function PulseDot({ className }: { className?: string }) {
+  return (
+    <span aria-hidden className={cn("relative inline-block size-2", className)}>
+      <span className="lp-pulse absolute inset-0 rounded-full bg-lp-accent" />
+      <span className="absolute inset-0 rounded-full bg-lp-accent" />
+    </span>
+  );
+}

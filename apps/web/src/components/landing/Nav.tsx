@@ -58,7 +58,7 @@ export function Nav() {
     <header
       className={cn(
         "fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-500",
-        scrolled || open ? "border-b border-lp-line bg-lp-canvas/90 backdrop-blur-md" : "border-b border-transparent bg-transparent",
+        scrolled || open ? "border-b border-lp-line bg-lp-canvas/90 backdrop-blur-md" : "border-b border-lp-line/60 bg-transparent",
       )}
     >
       <nav aria-label="Primary" className="mx-auto flex h-16 max-w-[1320px] items-center justify-between px-6 md:px-10">
@@ -102,7 +102,7 @@ export function Nav() {
               FOCUS,
             )}
           >
-            Request access
+            Request access <span aria-hidden>→</span>
           </a>
           <button
             type="button"

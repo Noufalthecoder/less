@@ -43,8 +43,35 @@ export function Versions() {
         <SectionHead
           eyebrow="Content that keeps up"
           title="Your product evolves. Your content should too."
-          lead="Add a changelog or release note. LESS. compares it with the previous source, finds the affected claims and stakeholder pages, and prepares an updated version for review."
+          lead={
+            <>
+              <p>When the product changes, the brochure should not become another outdated document.</p>
+              <p className="mt-4">
+                Add a changelog, release note or new feature description. LESS. compares it with the previous source, identifies affected claims and stakeholder
+                pages, and prepares an updated version.
+              </p>
+            </>
+          }
         />
+
+        <Rise className="mt-10">
+          <p className="font-mono text-[11px] tracking-[0.18em] text-lp-muted uppercase">The update loop</p>
+          <ol className="mt-4 grid gap-px overflow-hidden rounded-xl border border-lp-line bg-lp-line sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              "Add the new product information.",
+              "Identify new, changed and deprecated capabilities.",
+              "See which stakeholder pages are affected.",
+              "Generate updates only where needed.",
+              "Review the changes and source evidence.",
+              "Publish the approved version while preserving version history.",
+            ].map((x, i) => (
+              <li key={x} className="flex gap-3 bg-lp-canvas p-4 text-sm text-lp-ink">
+                <span className="font-mono text-xs text-lp-accent-ink">0{i + 1}</span>
+                {x}
+              </li>
+            ))}
+          </ol>
+        </Rise>
 
         <Rise className="mt-12">
           <div className="mb-4 flex justify-end md:hidden">
@@ -67,7 +94,7 @@ export function Versions() {
               <p className="mt-1 text-lp-muted">CEO · Product · Engineering — only where the change applies. Unchanged sections stay as approved.</p>
             </div>
             <fieldset className="rounded-xl border border-lp-line bg-white p-4 text-sm">
-              <legend className="px-1 font-medium text-lp-ink">Existing share links open…</legend>
+              <legend className="px-1 font-medium text-lp-ink">Authors choose what an existing share link opens</legend>
               {(
                 [
                   ["latest", "The latest approved version"],

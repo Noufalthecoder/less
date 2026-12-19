@@ -25,8 +25,35 @@ export function Furrow() {
         <SectionHead
           eyebrow="Beyond engagement analytics"
           title="Analytics tell you who opened it. Furrow helps reveal where the story stopped making sense."
-          lead="A long dwell, a revisit, a back-and-forth through a page — these are possible friction signals, not proof of what a reader is thinking. Furrow combines source analysis with reader signals to help authors fix confusing content."
+          lead={
+            <>
+              <p>
+                A reader may spend a long time on a section, revisit a paragraph, or move back and forth through a page. These are possible friction signals — not
+                proof of what the reader is thinking.
+              </p>
+              <p className="mt-4">Furrow combines source analysis with reader interaction signals to help authors find and fix confusing content.</p>
+            </>
+          }
         />
+
+        <Rise className="mt-10">
+          <p className="font-mono text-[11px] tracking-[0.18em] text-lp-muted uppercase">It can surface</p>
+          <ul className="mt-4 grid gap-x-8 gap-y-2 text-[0.95rem] text-lp-ink sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              "Ambiguous or undefined language",
+              "Claims without supporting evidence",
+              "Conflicting statements",
+              "Dense passages, tables and explanations",
+              "Sections readers repeatedly revisit",
+              "Questions the source does not answer",
+            ].map((x) => (
+              <li key={x} className="flex gap-2.5 border-t border-lp-line py-2.5">
+                <span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-lp-accent" />
+                {x}
+              </li>
+            ))}
+          </ul>
+        </Rise>
 
         <div className="mt-12 grid gap-6 lg:grid-cols-12">
           <Rise className="lg:col-span-7">

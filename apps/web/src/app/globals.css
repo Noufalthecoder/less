@@ -182,3 +182,23 @@ h1, h2, h3, h4 {
   --color-lp-dark-line: #34372f;
   --color-lp-heat: #c9a24b;
 }
+
+/* Landing: curtain preloader, pulse and caret (timings measured from the reference analysis, re-implemented) */
+@keyframes lp-pre-l { to { transform: translateX(-101%); } }
+@keyframes lp-pre-r { to { transform: translateX(101%); } }
+@keyframes lp-pre-line { 55% { height: 100%; opacity: 1; } 100% { height: 100%; opacity: 0; } }
+@keyframes lp-pre-dot { 55% { top: 100%; opacity: 1; } 100% { top: 100%; opacity: 0; } }
+@keyframes lp-pre-off { to { visibility: hidden; } }
+@keyframes lp-pulse { 0% { transform: scale(1); opacity: 0.7; } 100% { transform: scale(3.4); opacity: 0; } }
+@keyframes lp-blink { 50% { opacity: 0; } }
+.lp-pre { position: fixed; inset: 0; z-index: 60; pointer-events: none; animation: lp-pre-off 0s 1s forwards; }
+.lp-pre-half { position: absolute; top: 0; bottom: 0; width: 50%; background: #191b18; animation: 0.7s cubic-bezier(0.7, 0, 0.2, 1) 0.25s forwards; }
+.lp-pre-l { left: 0; animation-name: lp-pre-l; }
+.lp-pre-r { right: 0; animation-name: lp-pre-r; }
+.lp-pre-line { position: absolute; left: 50%; top: 0; width: 1px; height: 0; background: #657765; animation: lp-pre-line 0.55s cubic-bezier(0.5, 0, 0.2, 1) forwards; }
+.lp-pre-dot { position: absolute; left: 50%; top: 0; width: 7px; height: 7px; margin-left: -3px; border-radius: 9999px; background: #e2e9e0; animation: lp-pre-dot 0.55s cubic-bezier(0.5, 0, 0.2, 1) forwards; }
+@keyframes lp-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.lp-draw { stroke-dasharray: 1; animation: lp-draw 1.1s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.lp-pulse { animation: lp-pulse 1.8s cubic-bezier(0.2, 0.6, 0.3, 1) infinite; }
+.lp-caret { animation: lp-blink 1s steps(1) infinite; }
+@media (prefers-reduced-motion: reduce) { .lp-pre { display: none; } .lp-pulse, .lp-caret, .lp-draw { animation: none; } }

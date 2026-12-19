@@ -5,7 +5,10 @@ import { motion } from "motion/react";
 import { EASE, useReduceMotion } from "@/components/home/motion";
 import { cn } from "@/lib/utils";
 
-import { Eyebrow, FOCUS, RiseLines, WRAP, useGoTo } from "./parts";
+import { Eyebrow, FOCUS, PulseDot, RiseLines, WRAP, useGoTo } from "./parts";
+
+/** The curtain preloader clears at ~1s; hero motion starts just after it. */
+const PRE = 0.9;
 
 /** One source document branching into three stakeholder experiences. Pure SVG; strokes draw once, then stay. */
 function Branching() {
@@ -15,16 +18,13 @@ function Branching() {
     { y: 150, label: "PRODUCT", line: "Customer fit · roadmap" },
     { y: 260, label: "ENGINEERING", line: "Architecture · risk" },
   ];
-  const draw = (delay: number) =>
-    reduce
-      ? {}
-      : {
-          initial: { pathLength: 0, opacity: 0 },
-          animate: { pathLength: 1, opacity: 1 },
-          transition: { duration: 1.1, ease: EASE, delay },
-        };
-  const pop = (delay: number) =>
-    reduce ? {} : { initial: { opacity: 0, x: 12 }, animate: { opacity: 1, x: 0 }, transition: { duration: 0.7, ease: EASE, delay } };
+  // Always animate to the final state: if reduced motion is detected after hydration the elements still end up visible.
+  const t = (delay: number, duration: number) => (reduce ? { duration: 0 } : { duration, ease: EASE, delay: delay + PRE });
+  const pop = (delay: number) => ({
+    initial: reduce ? false : { opacity: 0, x: 12 },
+    animate: { opacity: 1, x: 0 },
+    transition: t(delay, 0.7),
+  });
   return (
     <svg
       viewBox="0 0 900 340"
@@ -32,7 +32,7 @@ function Branching() {
       aria-label="One source document branches into three stakeholder experiences: CEO, Product and Engineering. Every claim stays linked to the same source."
       className="h-auto w-full"
     >
-      <motion.g {...(reduce ? {} : { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { duration: 0.6, delay: 0.5 } })}>
+      <motion.g initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={t(0.5, 0.6)}>
         <rect x="8" y="100" width="170" height="140" rx="6" fill="#fff" stroke="#d9d8d0" />
         <text x="24" y="126" fontSize="10" fontFamily="monospace" fill="#666860" letterSpacing="1.6">
           SOURCE · 40 PAGES
@@ -44,13 +44,15 @@ function Branching() {
       </motion.g>
 
       {targets.map((t, i) => (
-        <motion.path
+        <path
           key={t.label}
           d={`M178 170 C 330 170, 360 ${t.y + 30}, 520 ${t.y + 30}`}
+          pathLength={1}
           fill="none"
           stroke="#657765"
           strokeWidth="1.4"
-          {...draw(0.9 + i * 0.18)}
+          className="lp-draw"
+          style={{ animationDelay: `${0.9 + PRE + i * 0.18}s` }}
         />
       ))}
 
@@ -74,7 +76,7 @@ function Branching() {
           <circle key={`dot-${t.label}`} r="3" fill="#657765" opacity="0.9">
             <animateMotion
               dur="3.2s"
-              begin={`${2.6 + i * 0.5}s`}
+              begin={`${2.6 + PRE + i * 0.5}s`}
               repeatCount="2"
               path={`M178 170 C 330 170, 360 ${t.y + 30}, 520 ${t.y + 30}`}
               fill="freeze"
@@ -96,7 +98,7 @@ export function Hero() {
           <h1 className="text-[clamp(3.2rem,9.2vw,8.25rem)] leading-[0.9] font-medium tracking-[-0.06em] text-lp-ink lg:col-span-9">
             <RiseLines
               immediate
-              delay={0.15}
+              delay={0.15 + PRE}
               lines={[
                 { text: "Less", className: "" },
                 { text: "content.", className: "lg:pl-[7vw]" },
@@ -110,7 +112,7 @@ export function Hero() {
             className="self-start border-l border-lp-accent pl-5 lg:col-span-3 lg:mt-6"
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: EASE, delay: 0.9 }}
+            transition={{ duration: 0.8, ease: EASE, delay: 0.9 + PRE }}
           >
             <p className="text-[1.05rem] leading-7 font-medium text-lp-ink">
               Turn one business document into clear, evidence-backed experiences for every person involved in the decision.
@@ -142,9 +144,9 @@ export function Hero() {
           <Branching />
           <div className="mt-4 flex items-center justify-between font-mono text-[11px] tracking-[0.18em] text-lp-muted uppercase">
             <span>IN / One source document</span>
-            <span className="hidden sm:block">One source of truth · every claim traceable</span>
+            <span className="hidden xl:block">One source of truth. Multiple decision journeys. Every claim traceable.</span>
             <span className="flex items-center gap-2">
-              OUT / Three decision journeys <span aria-hidden className="size-2 rounded-full bg-lp-accent" />
+              OUT / Three decision journeys <PulseDot />
             </span>
           </div>
         </div>

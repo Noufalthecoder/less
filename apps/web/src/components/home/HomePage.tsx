@@ -7,6 +7,7 @@ import { Furrow } from "@/components/landing/Furrow";
 import { Hero } from "@/components/landing/Hero";
 import { HowItWorks } from "@/components/landing/HowItWorks";
 import { Nav } from "@/components/landing/Nav";
+import { Preloader } from "@/components/landing/Preloader";
 import { PricingTeaser } from "@/components/landing/PricingTeaser";
 import { Problem } from "@/components/landing/Problem";
 import { Product } from "@/components/landing/Product";
@@ -20,6 +21,7 @@ import { Versions } from "@/components/landing/Versions";
 export function HomePage() {
   return (
     <div className="min-h-dvh overflow-x-clip bg-lp-canvas text-lp-ink antialiased">
+      <Preloader />
       <Nav />
       <main id="main">
         <Hero />

@@ -24,13 +24,15 @@ const CONTENT: Record<Role, { title: string; cards: Card[] }> = {
       { h: "Expected business impact", p: "Projected 31% lower cost per resolved ticket in year one.", src: "p.4 · Commercials", quote: "…we project a 31% reduction in cost per resolved ticket within the first twelve months of operation…" },
       { h: "ROI and investment", p: "Payback in month 9 on a platform licence plus a one-time rollout fee.", src: "p.5 · Investment", quote: "Platform licence is billed annually; the rollout fee is one-time. Break-even is reached in month nine…" },
       { h: "Operational risk", p: "A 12-store pilot before any full rollout.", src: "p.8 · Rollout", quote: "A pilot across twelve stores precedes the network-wide rollout, with a go/no-go review at week six…" },
+      { h: "Strategic fit", p: "Supports the goal of faster first replies without growing headcount.", src: "p.2 · Context", quote: "Support volume has doubled while headcount is flat; the programme aims to hold response times without new hires…" },
     ],
   },
   product: {
     title: "Customer and roadmap fit",
     cards: [
-      { h: "Customer problem", p: "Customers wait 14 hours for a first reply; 38% repeat contacts.", src: "p.2 · Problem", quote: "Median first-reply time is 14 hours and 38% of contacts are repeats about the same issue…" },
-      { h: "Adoption plan", p: "Agents start in suggest-only mode, then move to auto-resolve for simple intents.", src: "p.6 · Adoption", quote: "Phase one runs in suggest-only mode. Auto-resolve is enabled per intent once accuracy passes the agreed threshold…" },
+      { h: "Customer problem", p: "Customers wait 14 hours for a first reply; 38% are repeat contacts.", src: "p.2 · Problem", quote: "Median first-reply time is 14 hours and 38% of contacts are repeats about the same issue…" },
+      { h: "Product and roadmap fit", p: "Plugs into the existing helpdesk; no replacement of current tools.", src: "p.6 · Fit", quote: "The service sits alongside the existing helpdesk and does not replace agent tooling on the current roadmap…" },
+      { h: "Adoption plan", p: "Starts in suggest-only mode, then auto-resolves simple intents.", src: "p.7 · Adoption", quote: "Phase one runs in suggest-only mode. Auto-resolve is enabled per intent once accuracy passes the agreed threshold…" },
       { h: "Success metrics", p: "First-reply time, resolution rate, repeat-contact rate.", src: "p.9 · Metrics", quote: "Success is measured by first-reply time, resolution rate and repeat-contact rate, reviewed monthly…" },
     ],
   },
@@ -40,6 +42,7 @@ const CONTENT: Record<Role, { title: string; cards: Card[] }> = {
       { h: "Architecture", p: "Event-driven service behind your existing helpdesk; no migration needed.", src: "p.11 · Architecture", quote: "The service subscribes to helpdesk events and writes replies through the existing API; no data migration is required…" },
       { h: "APIs and integrations", p: "REST and webhooks; CRM sync via a documented connector.", src: "p.12 · Integrations", quote: "A REST API and webhooks are provided. CRM sync uses the documented connector with field mapping…" },
       { h: "Security", p: "Data hosted in-region; not used to train shared models.", src: "p.14 · Security", quote: "Customer data is hosted in the contracted region and is not used to train models shared with other customers…" },
+      { h: "Implementation effort", p: "Ten weeks from discovery to all stores live.", src: "p.8 · Rollout", quote: "Discovery runs in weeks one and two, a pilot by week six, and the network is live by week ten…" },
     ],
   },
 };
@@ -71,7 +74,7 @@ export function Demo() {
         <SectionHead
           eyebrow="Same source. Different perspectives."
           title="See the same proposal through three different lenses."
-          lead="Sample proposal: an AI customer-support platform. Switch perspective — the page stays put, the content changes, and every key claim keeps its source."
+          lead="One sample proposal for an AI customer-support platform. Switch perspective: the page frame stays put, the content changes, and every key claim keeps a “From the source” citation."
         />
 
         <div className="mt-12 overflow-hidden rounded-2xl border border-lp-line bg-white">
@@ -121,7 +124,7 @@ export function Demo() {
                 <p className="font-mono text-[11px] tracking-[0.18em] text-lp-muted uppercase">
                   {STAKEHOLDERS.find((s) => s.id === role)?.label} view · {data.title}
                 </p>
-                <div className="mt-6 grid gap-4 md:grid-cols-3">
+                <div className="mt-6 grid gap-4 md:grid-cols-2">
                   {data.cards.map((c) => {
                     const isOpen = open === c.h;
                     return (
