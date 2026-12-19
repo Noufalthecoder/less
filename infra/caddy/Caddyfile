@@ -1,0 +1,58 @@
+# LESS. reverse proxy. Domain comes from DOMAIN in ../.env (default: localhost, internal TLS).
+# Upstreams default to the compose service names; override for a native setup, e.g.
+#   WEB_UPSTREAM=127.0.0.1:3000 API_UPSTREAM=127.0.0.1:8000 caddy run --config infra/caddy/Caddyfile
+{
+	email {$ACME_EMAIL:admin@localhost}
+	servers {
+		trusted_proxies static private_ranges
+	}
+}
+
+(security_headers) {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), geolocation=(), microphone=(self)"
+		Cross-Origin-Opener-Policy "same-origin"
+		-Server
+		-X-Powered-By
+	}
+}
+
+{$DOMAIN:localhost} {
+	import security_headers
+	encode zstd gzip
+
+	request_body {
+		max_size 60MB
+	}
+
+	log {
+		output stdout
+		format json
+	}
+
+	# FastAPI serves under /api/v1 — keep the prefix (no strip).
+	handle /api/* {
+		reverse_proxy {$API_UPSTREAM:api:8000} {
+			header_up X-Request-ID {http.request.uuid}
+			transport http {
+				read_timeout 300s
+				write_timeout 300s
+			}
+		}
+	}
+
+	handle {
+		reverse_proxy {$WEB_UPSTREAM:web:3000}
+	}
+}
+
+# GlitchTip error tracking (optional): set GLITCHTIP_HOST, e.g. errors.example.com
+{$GLITCHTIP_HOST:errors.localhost} {
+	import security_headers
+	encode zstd gzip
+	reverse_proxy {$GLITCHTIP_UPSTREAM:glitchtip:8000}
+}

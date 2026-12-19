@@ -1,0 +1,19 @@
+# Build context is the repo root; keep it small and secret-free.
+**/.git
+**/node_modules
+**/.next
+**/.turbo
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+**/.env
+**/.env.*
+!**/.env.example
+data/
+docs/
+services/
+infra/
+**/*.log
+**/.DS_Store
