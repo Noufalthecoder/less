@@ -9,7 +9,7 @@
  */
 import { streamChat, type ReaderBackend } from "@/lib/api";
 import { blockPlainText, pagePlainText } from "@/lib/block-text";
-import type { Brochure, ChatRequest, ChatStreamEvent, ShareResponse } from "@/lib/types";
+import type { Brochure, ChatRequest, ChatStreamEvent, Citation, ShareResponse } from "@/lib/types";
 import { DEFAULT_LANGUAGES } from "@/lib/types";
 import {
   ANNUAL_SAVINGS_V2,
@@ -31,8 +31,11 @@ import {
   roleFromLabel,
   toReaderBrochure,
 } from "./seed";
+import { simBrochureFor } from "./registry";
 import { ensureSimHydrated, useSimStore } from "./store";
-import type { BrochureVersion } from "./types";
+import type { BrochureVersion, SourceChunk } from "./types";
+import { ZH_COMPANY, ZH_DOC_ID, ZH_ROLES, type ZhRole } from "./zenohosp/constants";
+import { ZH_CHUNKS_BY_ID } from "./zenohosp/source";
 
 export const SIM_DEMO_LIVE = process.env.NEXT_PUBLIC_DEMO_LIVE === "1";
 
@@ -62,7 +65,7 @@ export const isSimToken = (token: string) => token === SHARE_TOKEN || token === 
 
 // ------------------------------------------------------------------ canned answers (v2 facts)
 
-interface Canned {
+export interface Canned {
   match: RegExp;
   text: string;
   chunks: string[];
@@ -105,12 +108,19 @@ function sleep(ms: number, signal?: AbortSignal) {
 }
 
 /** Grounding for the live model: selected block (or page) text plus the source chunks it links to. */
-export function simGroundingText(brochure: Brochure, req: ChatRequest): string {
+export function simGroundingText(
+  brochure: Brochure,
+  req: ChatRequest,
+  chunks: Record<string, SourceChunk> = CHUNKS_BY_ID,
+  /** Also include every chunk the brochure cites (small sources), after the page's own. */
+  wholeBrochure = false,
+): string {
   const page = brochure.pages.find((p) => p.id === req.page_id);
   const block = page?.blocks.find((b) => b.id === req.block_id);
   const base = block ? blockPlainText(block) : page ? pagePlainText(page) : "";
-  const chunkIds = block ? block.source_chunk_ids : (page?.blocks.flatMap((b) => b.source_chunk_ids) ?? []);
-  const sources = [...new Set(chunkIds)].map((id) => CHUNKS_BY_ID[id]).filter(Boolean).map((c) => `[${c!.section}] ${c!.text}`).join("\n");
+  const local = block ? block.source_chunk_ids : (page?.blocks.flatMap((b) => b.source_chunk_ids) ?? []);
+  const chunkIds = wholeBrochure ? [...local, ...brochure.pages.flatMap((p) => p.blocks.flatMap((b) => b.source_chunk_ids))] : local;
+  const sources = [...new Set(chunkIds)].map((id) => chunks[id]).filter(Boolean).map((c) => `[${c!.section}] ${c!.text}`).join("\n");
   return [req.selected_text?.trim(), base, sources && `Source passages:\n${sources}`].filter(Boolean).join("\n\n");
 }
 
@@ -120,8 +130,30 @@ let seq = 0;
  * ReaderBackend for simulated shares. Records sessions' questions + feedback into the sim store.
  * `live` defaults to NEXT_PUBLIC_DEMO_LIVE; when true, chat streams from the FastAPI /chat endpoint.
  */
-export function createSimReaderBackend(opts: { share?: ShareResponse; live?: boolean; tokenDelayMs?: number } = {}): ReaderBackend {
+export function createSimReaderBackend(
+  opts: {
+    share?: ShareResponse;
+    live?: boolean;
+    tokenDelayMs?: number;
+    /** Brochure the questions are recorded against (default: Northwind). */
+    brochureId?: string;
+    /** Source chunks for grounding and citations (default: Northwind proposal). */
+    chunks?: Record<string, SourceChunk>;
+    /** Canned answers when not live (default: Northwind). */
+    canned?: Canned[];
+    /** Citations for canned answers. */
+    citations?: (ids: string[]) => Citation[];
+    /** Answer when nothing matches (not live). */
+    fallbackText?: string;
+    /** Ground live answers on every chunk the brochure cites, not just the page's. */
+    groundWholeBrochure?: boolean;
+  } = {},
+): ReaderBackend {
   const share = opts.share ?? northwindShare;
+  const brochureId = opts.brochureId ?? BROCHURE_ID;
+  const chunkMap = opts.chunks ?? CHUNKS_BY_ID;
+  const answers = opts.canned ?? CANNED;
+  const cite = opts.citations ?? citationsFor;
   const live = opts.live ?? SIM_DEMO_LIVE;
   const delay = opts.tokenDelayMs ?? 22;
   const sessions = new Map<string, { role: string | undefined; language: string }>();
@@ -130,14 +162,14 @@ export function createSimReaderBackend(opts: { share?: ShareResponse; live?: boo
   async function* canned(req: ChatRequest, signal?: AbortSignal): AsyncGenerator<ChatStreamEvent> {
     seq += 1;
     yield { event: "meta", data: { conversation_id: req.conversation_id ?? `sim_conv_${Date.now().toString(36)}`, message_id: `sim_msg_${Date.now().toString(36)}_${seq}` } };
-    const a = CANNED.find((c) => c.match.test(req.question)) ?? FALLBACK;
+    const a = answers.find((c) => c.match.test(req.question)) ?? (opts.fallbackText ? { ...FALLBACK, text: opts.fallbackText } : FALLBACK);
     await sleep(300, signal);
     for (const w of a.text.split(/(\s+)/)) {
       if (!w) continue;
       await sleep(delay, signal);
       yield { event: "token", data: { text: w } };
     }
-    const items = citationsFor(a.chunks);
+    const items = cite(a.chunks);
     if (items.length) yield { event: "citations", data: { items } };
     yield { event: "done", data: { grounded: !a.unsupported, unsupported: !!a.unsupported } };
   }
@@ -149,7 +181,7 @@ export function createSimReaderBackend(opts: { share?: ShareResponse; live?: boo
       return { session_id: id };
     },
     async *chat(req, signal) {
-      const source = live ? streamChat({ ...req, selected_text: simGroundingText(share.brochure, req) }, signal) : canned(req, signal);
+      const source = live ? streamChat({ ...req, selected_text: simGroundingText(share.brochure, req, chunkMap, opts.groundWholeBrochure) }, signal) : canned(req, signal);
       let answer = "";
       let messageId = "";
       let chunkIds: string[] = [];
@@ -165,7 +197,7 @@ export function createSimReaderBackend(opts: { share?: ShareResponse; live?: boo
       await ensureSimHydrated();
       const q = useSimStore.getState().recordQuestion({
         sessionId: req.session_id,
-        brochureId: BROCHURE_ID,
+        brochureId,
         version: share.brochure.version,
         pageId: req.page_id,
         blockId: req.block_id ?? null,
@@ -174,7 +206,7 @@ export function createSimReaderBackend(opts: { share?: ShareResponse; live?: boo
         language: req.language,
         text: req.question,
         answer: answer.trim(),
-        citations: chunkIds.filter((id) => !!CHUNKS_BY_ID[id]),
+        citations: chunkIds.filter((id) => !!chunkMap[id]),
         feedback: null,
         unresolved: unsupported,
       });
@@ -188,3 +220,46 @@ export function createSimReaderBackend(opts: { share?: ShareResponse; live?: boo
     async events() {},
   };
 }
+
+// ------------------------------------------------------------------ ZenoHosp stakeholder brochures
+
+/** ZenoHosp share token → role (`/b/zenohosp-ceo`, `/b/zenohosp-pm`, `/b/zenohosp-dev`). */
+export const zhRoleForToken = (token: string): ZhRole | undefined => ZH_ROLES.find((r) => r.shareToken === token);
+export const isZhToken = (token: string) => !!zhRoleForToken(token);
+
+/** Share response for a published ZenoHosp brochure version. */
+export function buildZhShare(role: ZhRole, version: BrochureVersion): ShareResponse {
+  const sim = simBrochureFor(role.brochureId);
+  return {
+    brochure: {
+      id: role.brochureId,
+      title: sim?.title ?? `${ZH_COMPANY} for the ${role.label}`,
+      version: version.version,
+      status: "published",
+      theme: sim?.theme ?? { primary: "#C23A14", font: "Geist" },
+      pages: [...version.pages].sort((a, b) => a.order - b.order),
+    },
+    roles: [role.label],
+    priorities: [],
+    languages: DEFAULT_LANGUAGES,
+  };
+}
+
+export function zhCitationsFor(ids: string[]): Citation[] {
+  return ids
+    .map((id) => ZH_CHUNKS_BY_ID[id])
+    .filter((c): c is SourceChunk => !!c)
+    .map((c) => ({ chunk_id: c.id, document_id: ZH_DOC_ID, page_number: c.page, section: c.section, quote: c.text }));
+}
+
+/** Answers quoted from the ZenoHosp brochure (used when the live model is off). */
+export const ZH_CANNED: Canned[] = [
+  { match: /price|pricing|cost|licen|quote|how much/i, text: "The ZenoHosp brochure doesn’t state pricing. It invites you to request a live demo at hi@zenohosp.com.", chunks: ["zh_17_01"], unsupported: true },
+  { match: /host|cloud|security|encrypt|api|migrat|certif/i, text: "The brochure doesn’t cover hosting, security, APIs or data migration. Those are questions for ZenoHosp’s technical demo.", chunks: ["zh_17_01"], unsupported: true },
+  { match: /gst|gstr|tax/i, text: "Finance covers GSTR-1 (outward supplies), GSTR-2B (input tax credit), GSTR-3B (monthly summary) and GSTR-9 (annual return), and Pharmacy issues GST-compliant invoices.", chunks: ["zh_05_06", "zh_05_04"] },
+  { match: /login|sso|sign|directory|subdomain/i, text: "Directory (directory.zenohosp.com) provides centralised user management, a centralised login and app enable/disable. Each module has its own subdomain.", chunks: ["zh_05_07"] },
+  { match: /ot|surgery|theatre|billing|missed/i, text: "OT cases move Requested → Confirmed → In Progress → Sanitation → Completed. Consumables are logged during the procedure and deducted from inventory; on completion, charges are calculated and the invoice goes to billing.", chunks: ["zh_10_02", "zh_10_03"] },
+  { match: /fefo|expir|inventory|stock|routing/i, text: "Inventory runs one store per department with real-time stock and low-stock alerts. Expiry is handled FEFO, and a product tagged Pharmacy or Asset is routed to that module automatically.", chunks: ["zh_07_02", "zh_07_03", "zh_07_04", "zh_04_02"] },
+  { match: /payroll|pf|esi|staff|attendance/i, text: "ZenoPeople handles staff, attendance and leave, and runs monthly payroll compliant with PF, ESI and PT.", chunks: ["zh_16_01", "zh_16_02"] },
+  { match: /module|what does|overview/i, text: "ZenoHosp connects HMS, Lab, Pharmacy, OT, Inventory, Assets, Finance, People and Directory on one login.", chunks: ["zh_04_01", "zh_05_07"] },
+];

@@ -1,5 +1,7 @@
 import { BarChart3, FileText, Home, LayoutTemplate, type LucideIcon, Settings } from "lucide-react";
 import { BROCHURE_ID, DOC_ID } from "@/lib/sim/constants";
+import { FOLDERS } from "@/lib/sim/registry";
+import { ZH_DOC_ID, ZH_ROLES } from "@/lib/sim/zenohosp/constants";
 
 export interface NavItem {
   label: string;
@@ -14,7 +16,7 @@ const isAnalytics = (p: string) => /^\/app\/brochures\/[^/]+\/(analytics|collect
 export const NAV: NavItem[] = [
   { label: "Home", href: "/app", icon: Home, match: (p) => p === "/app" },
   { label: "Documents", href: "/app/documents", icon: FileText, match: (p) => p.startsWith("/app/documents") },
-  { label: "Brochures", href: `/app/brochures/${BROCHURE_ID}/studio`, icon: LayoutTemplate, match: (p) => p.startsWith("/app/brochures") && !isAnalytics(p) },
+  { label: "Brochures", href: "/app/brochures", icon: LayoutTemplate, match: (p) => p.startsWith("/app/brochures") && !isAnalytics(p) },
   { label: "Analytics", href: `/app/brochures/${BROCHURE_ID}/analytics`, icon: BarChart3, match: isAnalytics },
   { label: "Settings", href: "/app/settings", icon: Settings, match: (p) => p.startsWith("/app/settings") },
 ];
@@ -24,6 +26,8 @@ const SEGMENT_LABEL: Record<string, string> = {
   brochures: "Brochures",
   intelligence: "Intelligence",
   friction: "Furrow friction",
+  furrow: "Furrow analysis",
+  generating: "Generating",
   studio: "Studio",
   publish: "Publish",
   versions: "Versions",
@@ -48,11 +52,16 @@ export function breadcrumbFor(pathname: string): Crumb[] {
     href += `/${parts[i]}`;
     const prev = parts[i - 1];
     let label = SEGMENT_LABEL[seg] ?? seg;
-    if (prev === "documents") label = seg === DOC_ID ? "Northwind proposal (PDF)" : "Document";
-    if (prev === "brochures") label = seg === BROCHURE_ID ? "Northwind proposal" : "Brochure";
-    // /app/brochures/[id] has no page of its own → link the brochure crumb to its studio.
-    if (prev === "brochures") crumbs.push({ label, href: `${href}/studio` });
-    else crumbs.push({ label, href });
+    if (seg === "folder" && prev === "brochures") continue; // /app/brochures/folder/[id] → "Brochures / ZenoHosp"
+    if (prev === "documents") label = seg === DOC_ID ? "Northwind proposal (PDF)" : seg === ZH_DOC_ID ? "ZenoHosp brochure (PDF)" : "Document";
+    if (prev === "folder") label = FOLDERS.find((f) => f.id === seg)?.name ?? "Folder";
+    if (prev === "brochures" && seg !== "generating") {
+      const zh = ZH_ROLES.find((r) => r.brochureId === seg);
+      const folder = zh ? FOLDERS.find((f) => f.brochureIds.includes(seg)) : undefined;
+      if (folder) crumbs.push({ label: folder.name, href: `/app/brochures/folder/${folder.id}` });
+      label = seg === BROCHURE_ID ? "Northwind proposal" : zh ? `For the ${zh.label}` : "Brochure";
+    }
+    crumbs.push({ label, href });
   }
   return crumbs;
 }

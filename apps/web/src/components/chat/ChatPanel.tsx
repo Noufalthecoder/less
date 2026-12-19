@@ -301,7 +301,7 @@ export function ChatPanel({
               </span>
             )}
           </h2>
-          <p className="text-xs text-lx-muted">Answers come only from the proposal, with sources.</p>
+          <p className="text-xs text-lx-muted">Answers come only from the source document, with citations.</p>
         </div>
         {onClose && (
           <button

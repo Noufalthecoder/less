@@ -2,9 +2,11 @@
 
 import { AlertTriangle, FileText, Link2, Plus, Search, Unlink } from "lucide-react";
 import * as React from "react";
-import { CHUNKS_BY_ID, SOURCE_CHUNKS, SOURCE_DOCUMENT } from "@/lib/sim/seed";
+import { SOURCE_CHUNKS, SOURCE_DOCUMENT } from "@/lib/sim/seed";
+import type { SourceChunk } from "@/lib/sim/types";
 import type { Block } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { ALL_CHUNKS_BY_ID } from "./lib/brochure-meta";
 import { Btn, SectionLabel } from "./ui";
 
 /** Headings and images don't make claims; everything else should cite the source. */
@@ -13,36 +15,41 @@ export function needsEvidence(block: Block): boolean {
 }
 
 export function isUnsupported(block: Block): boolean {
-  return needsEvidence(block) && block.source_chunk_ids.filter((id) => CHUNKS_BY_ID[id]).length === 0;
+  return needsEvidence(block) && block.source_chunk_ids.filter((id) => ALL_CHUNKS_BY_ID[id]).length === 0;
 }
 
 export function EvidencePanel({
   block,
   onChange,
   readOnly,
+  sourceChunks = SOURCE_CHUNKS,
+  sourceFilename = SOURCE_DOCUMENT.filename,
 }: {
   block: Block;
   onChange: (chunkIds: string[]) => void;
   readOnly?: boolean;
+  /** Passages the author can link (defaults to the Northwind proposal). */
+  sourceChunks?: SourceChunk[];
+  sourceFilename?: string;
 }) {
   const [picking, setPicking] = React.useState(false);
   const [q, setQ] = React.useState("");
-  const chunks = block.source_chunk_ids.map((id) => CHUNKS_BY_ID[id]).filter((c) => c !== undefined);
+  const chunks = block.source_chunk_ids.map((id) => ALL_CHUNKS_BY_ID[id]).filter((c) => c !== undefined);
   const unsupported = isUnsupported(block);
 
   const results = React.useMemo(() => {
     const needle = q.trim().toLowerCase();
-    return SOURCE_CHUNKS.filter((c) => !block.source_chunk_ids.includes(c.id))
+    return sourceChunks.filter((c) => !block.source_chunk_ids.includes(c.id))
       .filter((c) => !needle || c.text.toLowerCase().includes(needle) || c.section.toLowerCase().includes(needle))
       .slice(0, 8);
-  }, [q, block.source_chunk_ids]);
+  }, [q, block.source_chunk_ids, sourceChunks]);
 
   return (
     <div className="space-y-4 p-4">
       <div>
         <h2 className="text-[14px] font-semibold text-lx-ink">Evidence</h2>
         <p className="mt-1 text-[12.5px] leading-5 text-lx-muted">
-          Source passages this block relies on, from <span className="text-lx-ink">{SOURCE_DOCUMENT.filename}</span>.
+          Source passages this block relies on, from <span className="text-lx-ink">{sourceFilename}</span>.
         </p>
       </div>
 

@@ -1,66 +1,112 @@
 "use client";
 
-import { ArrowUpRight, BarChart3, History, PencilLine, Rocket } from "lucide-react";
+import { ArrowRight, FileText, Folder, Loader2, Sparkles } from "lucide-react";
 import Link from "next/link";
-import { PageHeader, Pill, Section } from "@/components/sim/ui";
-import { BROCHURE_ID, PROPOSAL_SHORT_TITLE, SIM_BROCHURE, SOURCE_DOCUMENT, fmtDateTime } from "@/lib/sim/seed";
-import { useBrochureVersions, useLiveVersion, usePublishSettings, useSimHydrated, useStudioPages } from "@/lib/sim/store";
+import { PageHeader, Pill } from "@/components/sim/ui";
+import { FOLDERS } from "@/lib/sim/registry";
+import { SOURCE_DOCUMENT } from "@/lib/sim/seed";
+import { type FolderView, useFolders, useSimHydrated } from "@/lib/sim/store";
+import { ZH_FILENAME, ZH_FOLDER_ID, ZH_ROUTES } from "@/lib/sim/zenohosp/constants";
+import { brochureMeta, folderHref } from "./lib/brochure-meta";
+import { timeAgo } from "./lib/status";
+import { StakeholderChip } from "./StakeholderChip";
 
-const linkCls =
-  "inline-flex h-8 items-center gap-1.5 rounded-md border border-lx-line bg-white px-3 text-[13px] font-medium text-lx-ink hover:bg-lx-canvas [&_svg]:size-3.5";
+const sourceName = (folderId: string) => (folderId === ZH_FOLDER_ID ? ZH_FILENAME : SOURCE_DOCUMENT.filename);
 
-/** /app/brochures — the brochures in this workspace (one for the Northwind use case). */
+/** /app/brochures — one folder per source document; each holds its stakeholder brochures. */
 export function BrochuresList() {
-  useSimHydrated();
-  const versions = useBrochureVersions(BROCHURE_ID);
-  const live = useLiveVersion(BROCHURE_ID);
-  const { isDraft, pages } = useStudioPages(BROCHURE_ID);
-  const settings = usePublishSettings(BROCHURE_ID);
-  const base = `/app/brochures/${BROCHURE_ID}`;
+  const hydrated = useSimHydrated();
+  const folders = useFolders();
+  const zhVisible = folders.some((f) => f.id === ZH_FOLDER_ID);
+  const zhFolder = FOLDERS.find((f) => f.id === ZH_FOLDER_ID)!;
 
   return (
     <div>
-      <PageHeader eyebrow="Brochures" title="Brochures" description="Interactive brochures generated from your source documents. One live link per brochure, with role-specific entry paths." />
-      <Section flush>
-        <article className="flex flex-col gap-4 p-5 md:flex-row md:items-center">
-          <div
-            aria-hidden
-            className="grid h-24 w-full shrink-0 place-items-center rounded-lg border border-lx-line bg-lx-canvas md:w-36"
-            style={{ backgroundImage: `linear-gradient(135deg, ${SIM_BROCHURE.theme.primary}14, transparent 60%)` }}
-          >
-            <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-lx-muted">{pages.length} pages</span>
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-[15px] font-semibold text-lx-ink">{PROPOSAL_SHORT_TITLE}</h2>
-              {live && <Pill tone="success">Live · v{live.version}</Pill>}
-              {isDraft && <Pill>Draft in progress</Pill>}
-            </div>
-            <p className="mt-0.5 truncate text-[13px] text-lx-muted">
-              From {SOURCE_DOCUMENT.filename} · {versions.length} versions
-              {live?.publishedAt ? ` · published ${fmtDateTime(live.publishedAt)}` : ""}
-            </p>
-            <p className="mt-1 font-mono text-[12px] text-lx-ink/80">{settings.sharePath}</p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Link href={`${base}/studio`} className={linkCls}>
-              <PencilLine aria-hidden /> Studio
-            </Link>
-            <Link href={`${base}/publish`} className={linkCls}>
-              <Rocket aria-hidden /> Publish
-            </Link>
-            <Link href={`${base}/versions`} className={linkCls}>
-              <History aria-hidden /> Versions
-            </Link>
-            <Link href={`${base}/analytics`} className={linkCls}>
-              <BarChart3 aria-hidden /> Analytics
-            </Link>
-            <a href={settings.sharePath} target="_blank" rel="noopener" className={linkCls}>
-              Reader <ArrowUpRight aria-hidden />
-            </a>
-          </div>
-        </article>
-      </Section>
+      <PageHeader
+        eyebrow="Brochures"
+        title="Brochures"
+        description="Interactive brochures, grouped by the document they were generated from. Open a folder to preview, edit and publish each version."
+      />
+      {!hydrated ? (
+        <div className="flex h-40 items-center justify-center text-[13px] text-lx-muted">
+          <Loader2 className="mr-2 size-4 animate-spin" aria-hidden /> Loading…
+        </div>
+      ) : (
+        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {folders.map((f) => (
+            <FolderCard key={f.id} folder={f} />
+          ))}
+          {!zhVisible && (
+            <li className="flex flex-col rounded-xl border border-dashed border-[#e6d6b8] bg-white/70 p-5">
+              <div className="flex items-center gap-2.5">
+                <span className="grid size-9 place-items-center rounded-lg bg-lx-cream text-lx-accent-ink">
+                  <Sparkles className="size-4" aria-hidden />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[15px] font-semibold text-lx-ink">{zhFolder.name}</p>
+                  <p className="text-[12px] text-lx-muted">No brochures yet</p>
+                </div>
+              </div>
+              <p className="mt-3 flex-1 text-[13px] leading-5 text-lx-muted">
+                Generate one brochure per stakeholder from <span className="text-lx-ink">{ZH_FILENAME}</span>.
+              </p>
+              <Link
+                href={ZH_ROUTES.furrow}
+                className="mt-4 inline-flex items-center gap-1 text-[13px] font-medium text-lx-accent-ink hover:underline"
+              >
+                Open Furrow analysis <ArrowRight className="size-3.5" aria-hidden />
+              </Link>
+            </li>
+          )}
+        </ul>
+      )}
     </div>
+  );
+}
+
+function FolderCard({ folder }: { folder: FolderView }) {
+  const n = folder.brochures.length;
+  const live = folder.brochures.filter((b) => b.liveVersion > 0).length;
+  return (
+    <li className="group relative flex flex-col rounded-xl border border-lx-line bg-white p-5 transition-colors hover:border-[#e6d6b8]">
+      <div className="flex items-start gap-2.5">
+        <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-lx-butter/50 text-[#7A4A06]">
+          <Folder className="size-4" aria-hidden />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h2 className="text-[15px] font-semibold text-lx-ink">
+            <Link
+              href={folderHref(folder.id)}
+              className="after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-lx-accent/40"
+            >
+              {folder.name}
+            </Link>
+          </h2>
+          <p className="text-[12px] text-lx-muted">
+            {n} brochure{n === 1 ? "" : "s"} · updated {timeAgo(folder.updatedAt)}
+          </p>
+        </div>
+        {live > 0 ? <Pill tone="success">{live} live</Pill> : <Pill>Draft</Pill>}
+      </div>
+      <p className="mt-3 text-[13px] leading-5 text-lx-muted">{folder.description}</p>
+      <div className="mt-3 flex flex-wrap gap-1.5">
+        {folder.brochures.map((b) => {
+          const m = brochureMeta(b.brochure.id);
+          return <StakeholderChip key={b.brochure.id} roleId={m?.zhRole?.id} label={m?.zhRole?.label} size="xs" />;
+        })}
+      </div>
+      <div className="mt-4 flex items-center justify-between gap-2 border-t border-lx-line pt-3">
+        <Link
+          href={`/app/documents/${folder.documentId}`}
+          className="relative z-10 inline-flex min-w-0 items-center gap-1 text-[12px] text-lx-muted hover:text-lx-ink"
+        >
+          <FileText className="size-3.5 shrink-0" aria-hidden />
+          <span className="truncate">{sourceName(folder.id)}</span>
+        </Link>
+        <span className="inline-flex shrink-0 items-center gap-1 text-[12.5px] font-medium text-lx-ink">
+          Open <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden />
+        </span>
+      </div>
+    </li>
   );
 }

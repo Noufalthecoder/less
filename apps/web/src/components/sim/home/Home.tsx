@@ -56,8 +56,8 @@ const ACTIVITY_ICON: Record<ActivityKind, LucideIcon> = {
 };
 
 const QUICK_LINKS: { href: string; title: string; text: string; icon: LucideIcon }[] = [
-  { href: `/app/documents/${DOC_ID}/intelligence`, title: "Document intelligence", text: "Requirements, gaps and evidence for 6 stakeholders", icon: FileSearch },
-  { href: `/app/documents/${DOC_ID}/friction`, title: "Furrow source friction", text: "Where readers are likely to stall, and why", icon: Waves },
+  { href: `/app/documents/${DOC_ID}`, title: "Document understanding", text: "Sections, key facts and source passages", icon: FileSearch },
+  { href: `/app/documents/${DOC_ID}/furrow`, title: "Furrow analysis", text: "Where readers are likely to stall, and why", icon: Waves },
   { href: `/app/brochures/${BROCHURE_ID}/studio`, title: "Studio", text: "Edit pages by hand or with a prompt", icon: LayoutTemplate },
   { href: `/app/brochures/${BROCHURE_ID}/publish`, title: "Publish & share", text: "One link with role entry paths", icon: Send },
   { href: `/app/brochures/${BROCHURE_ID}/analytics`, title: "Analytics", text: "Engagement, questions and reader friction", icon: BarChart3 },
@@ -144,7 +144,7 @@ export function SimHome() {
           </div>
           <div className="flex shrink-0 flex-wrap gap-2">
             <SimButton asChild size="sm">
-              <Link href={`/app/documents/${DOC_ID}/intelligence`}>Intelligence</Link>
+              <Link href={`/app/documents/${DOC_ID}/furrow`}>Furrow analysis</Link>
             </SimButton>
             <SimButton asChild size="sm">
               <Link href={`/app/brochures/${BROCHURE_ID}/analytics`}>Analytics</Link>

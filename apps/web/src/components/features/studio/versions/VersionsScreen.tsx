@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import * as React from "react";
 import { BLOCK_TYPE_LABEL } from "@/components/brochure/blocks";
 import { EvidenceList, PageHeader, Pill, Section } from "@/components/sim/ui";
-import { fmtDateTime } from "@/lib/sim/seed";
+import { BROCHURE_ID, fmtDateTime } from "@/lib/sim/seed";
 import { useBrochureVersions, useLiveVersion, useSimHydrated, useSimStore, useStudioPages } from "@/lib/sim/store";
 import type { BrochureVersion } from "@/lib/sim/types";
 import type { Page } from "@/lib/types";
@@ -117,7 +117,10 @@ export function VersionsScreen({ brochureId }: { brochureId: string }) {
   const hydrated = useSimHydrated();
   const router = useRouter();
   const versions = useBrochureVersions(brochureId);
-  const live = useLiveVersion(brochureId);
+  const liveOrLatest = useLiveVersion(brochureId);
+  const liveNumber = useSimStore((st) => st.publish[brochureId]?.liveVersion);
+  // Unpublished brochures (ZenoHosp before release) have no live version.
+  const live = liveNumber === 0 || (liveNumber === undefined && brochureId !== BROCHURE_ID) ? undefined : liveOrLatest;
   const { pages: draftPages, isDraft, basedOnVersion } = useStudioPages(brochureId);
   const draft = useSimStore((s) => s.drafts[brochureId]);
   const discardDraft = useSimStore((s) => s.discardDraft);

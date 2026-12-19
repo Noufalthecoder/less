@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  ArrowLeft,
   ArrowUpRight,
   Check,
   Eye,
@@ -21,11 +22,13 @@ import { useSearchParams } from "next/navigation";
 import * as React from "react";
 import { BLOCK_TYPE_LABEL } from "@/components/brochure/blocks";
 import { TopBarActions } from "@/components/sim/ui";
-import { FINDINGS_BY_ID, PROPOSAL_SHORT_TITLE, ROLE_IDS, ROLE_LABEL, SHARE_PATH, SIM_BROCHURE, fmtDateTime } from "@/lib/sim/seed";
-import { useBrochureVersions, useSimHydrated, useSimStore, useStudioPages } from "@/lib/sim/store";
+import { FINDINGS_BY_ID, fmtDateTime } from "@/lib/sim/seed";
+import { useBrochureVersions, usePublishSettings, useSimHydrated, useSimStore, useStudioPages } from "@/lib/sim/store";
 import type { Block, BlockType, Page } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { type AppliedRewrite, AiEditPanel, type FindingContext } from "./AiEditPanel";
+import { type ChatAppliedEdit, ChatEditPanel } from "./ChatEditPanel";
+import { brochureMeta } from "./lib/brochure-meta";
 import { duplicateBlock, duplicatePage, newBlock, newPage } from "./blockTemplates";
 import { EvidencePanel, isUnsupported } from "./EvidencePanel";
 import { useUndoable } from "./lib/history";
@@ -35,8 +38,7 @@ import { PropertiesPanel } from "./PropertiesPanel";
 import { type Device, StudioCanvas } from "./StudioCanvas";
 import { Btn, ConfirmDialog, TabPanel, Tabs } from "./ui";
 
-type PanelTab = "properties" | "evidence" | "ai";
-const ROLE_OPTIONS = ROLE_IDS.map((r) => ROLE_LABEL[r]);
+type PanelTab = "chat" | "properties" | "evidence" | "ai";
 const AUTOSAVE_MS = 600;
 
 function Segmented<T extends string>({
@@ -73,15 +75,39 @@ function Segmented<T extends string>({
   );
 }
 
-export function StudioWorkspace({ brochureId }: { brochureId: string }) {
+export interface StudioWorkspaceProps {
+  brochureId: string;
+  /**
+   * "classic": the original Studio route (Properties / Evidence / AI edit, Furrow findings).
+   * "chat": edit mode inside the brochure preview (Chat edit / Properties / Evidence).
+   */
+  variant?: "classic" | "chat";
+  /** Page to select first (e.g. from "Edit this page"). */
+  initialPageId?: string | null;
+  /** Chat variant: back to the read-only preview. */
+  onExit?: () => void;
+  /** Chat variant: open the release dialog (the draft is saved first). */
+  onRelease?: () => void;
+  /** Called when the author selects another page. */
+  onPageChange?: (pageId: string) => void;
+}
+
+export function StudioWorkspace({ brochureId, variant = "classic", initialPageId, onExit, onRelease, onPageChange }: StudioWorkspaceProps) {
   const hydrated = useSimHydrated();
+  const meta = brochureMeta(brochureId);
+  const brochureTitle = meta?.title ?? brochureId;
+  const theme = meta?.theme ?? { primary: "#C23A14", font: "Geist" };
+  const roleOptions = meta?.roleOptions ?? [];
+  const chat = variant === "chat";
+  const publish = usePublishSettings(brochureId);
+  const sharePath = publish.liveVersion > 0 ? publish.sharePath : null;
   const { pages: storePages, isDraft, basedOnVersion } = useStudioPages(brochureId);
   const versions = useBrochureVersions(brochureId);
   const setDraftPages = useSimStore((s) => s.setDraftPages);
   const discardDraft = useSimStore((s) => s.discardDraft);
   const setFindingStatus = useSimStore((s) => s.setFindingStatus);
   const params = useSearchParams();
-  const findingId = params.get("finding");
+  const findingId = meta?.isNorthwind ? params.get("finding") : null;
 
   const history = useUndoable<Page[]>(storePages);
   const pages = history.value;
@@ -89,7 +115,7 @@ export function StudioWorkspace({ brochureId }: { brochureId: string }) {
   const [initialized, setInitialized] = React.useState(false);
   const [activePageId, setActivePageId] = React.useState<string | null>(null);
   const [selectedBlockId, setSelectedBlockId] = React.useState<string | null>(null);
-  const [tab, setTab] = React.useState<PanelTab>("properties");
+  const [tab, setTab] = React.useState<PanelTab>(chat ? "chat" : "properties");
   const [mode, setMode] = React.useState<"edit" | "preview">("edit");
   const [device, setDevice] = React.useState<Device>("desktop");
   const [previewRole, setPreviewRole] = React.useState<string | null>(null);
@@ -107,7 +133,7 @@ export function StudioWorkspace({ brochureId }: { brochureId: string }) {
   if (hydrated && !initialized) {
     setInitialized(true);
     history.reset(storePages);
-    let pageId = storePages[0]?.id ?? null;
+    let pageId = (initialPageId && storePages.some((p) => p.id === initialPageId) ? initialPageId : storePages[0]?.id) ?? null;
     let blockId: string | null = null;
     const f = findingId ? FINDINGS_BY_ID[findingId] : undefined;
     if (f) {
@@ -162,7 +188,7 @@ export function StudioWorkspace({ brochureId }: { brochureId: string }) {
       pendingSummaries.current.push(summary);
       setDirty(true);
     },
-    [history],
+    [history, setDirty],
   );
 
   const undo = React.useCallback(() => {
@@ -170,13 +196,13 @@ export function StudioWorkspace({ brochureId }: { brochureId: string }) {
     history.undo();
     pendingSummaries.current.push("Undid an edit");
     setDirty(true);
-  }, [history]);
+  }, [history, setDirty]);
   const redo = React.useCallback(() => {
     if (!history.canRedo) return;
     history.redo();
     pendingSummaries.current.push("Redid an edit");
     setDirty(true);
-  }, [history]);
+  }, [history, setDirty]);
 
   // ⌘Z / ⌘⇧Z outside text fields (TipTap and inputs keep their native undo).
   React.useEffect(() => {
@@ -291,6 +317,41 @@ export function StudioWorkspace({ brochureId }: { brochureId: string }) {
     setToast("Rewrite applied with author approval. Undo with ⌘Z.");
   };
 
+  const onChatApply = (e: ChatAppliedEdit) => {
+    const target = pages.find((p) => p.id === e.pageId);
+    if (!target) return;
+    const g = guardBlockChanges(
+      target.blocks,
+      target.blocks.map((x) => (x.id === e.block.id ? e.block : x)),
+      unlocked,
+    );
+    if (!g.ok) return setToast("Locked blocks can't be changed. Unlock (author) first.");
+    updatePage(
+      target.id,
+      (p) => ({ ...p, blocks: g.blocks }),
+      `Chat edit (qwen2.5): “${e.instruction}” on ${target.title}${e.checksPassed ? " — checks passed" : " — values reviewed by author"}`,
+    );
+    setToast(`Applied to “${target.title}”. Undo with ⌘Z.`);
+  };
+
+  const findBlock = React.useCallback((pageId: string, blockId: string) => pages.find((p) => p.id === pageId)?.blocks.find((b) => b.id === blockId), [pages]);
+
+  /** Save pending edits now (skip the autosave debounce), e.g. before releasing. */
+  const flushDraft = () => {
+    if (!dirty) return;
+    const summaries = [...new Set(pendingSummaries.current)];
+    pendingSummaries.current = [];
+    setDraftPages(brochureId, pages, summaries.join("; ") || "Edited in Studio");
+    setDirty(false);
+    setSavedAt(new Date().toISOString());
+  };
+
+  const selectPage = (id: string) => {
+    setActivePageId(id);
+    setSelectedBlockId(null);
+    onPageChange?.(id);
+  };
+
   const confirmUnlock = () => {
     if (!unlockTarget) return;
     const next = new Set(unlocked);
@@ -308,7 +369,7 @@ export function StudioWorkspace({ brochureId }: { brochureId: string }) {
     ? "Loading…"
     : dirty
       ? "Saving…"
-      : savedAt
+      : savedAt && isDraft
         ? `Draft saved · ${fmtDateTime(savedAt)}`
         : isDraft
           ? `Draft from v${basedOnVersion}`
@@ -320,11 +381,13 @@ export function StudioWorkspace({ brochureId }: { brochureId: string }) {
 
   return (
     <>
-      <TopBarActions>
-        <Btn variant="outline" size="sm" onClick={() => window.open(SHARE_PATH, "_blank", "noopener")}>
-          Live reader <ArrowUpRight aria-hidden />
-        </Btn>
-      </TopBarActions>
+      {sharePath && (
+        <TopBarActions>
+          <Btn variant="outline" size="sm" onClick={() => window.open(sharePath, "_blank", "noopener")}>
+            Live reader <ArrowUpRight aria-hidden />
+          </Btn>
+        </TopBarActions>
+      )}
 
       {/* Below 1024px: polite notice; the editor needs room for three panes. */}
       <div className="mx-auto max-w-md py-10 text-center lg:hidden">
@@ -334,15 +397,22 @@ export function StudioWorkspace({ brochureId }: { brochureId: string }) {
           The editor needs at least 1024px for the page outline, canvas and context panel. Publishing and version history work on any screen.
         </p>
         <div className="mt-5 flex flex-wrap justify-center gap-2">
+          {onExit && (
+            <button type="button" onClick={onExit} className="rounded-md bg-lx-ink px-3 py-1.5 text-[13px] font-medium text-white">
+              Back to preview
+            </button>
+          )}
           <Link href={`/app/brochures/${brochureId}/publish`} className="rounded-md border border-lx-line bg-white px-3 py-1.5 text-[13px] font-medium text-lx-ink">
             Publish settings
           </Link>
           <Link href={`/app/brochures/${brochureId}/versions`} className="rounded-md border border-lx-line bg-white px-3 py-1.5 text-[13px] font-medium text-lx-ink">
             Versions
           </Link>
-          <Link href={SHARE_PATH} className="rounded-md border border-lx-line bg-white px-3 py-1.5 text-[13px] font-medium text-lx-ink">
-            Open reader
-          </Link>
+          {sharePath && (
+            <Link href={sharePath} className="rounded-md border border-lx-line bg-white px-3 py-1.5 text-[13px] font-medium text-lx-ink">
+              Open reader
+            </Link>
+          )}
         </div>
       </div>
 
@@ -352,10 +422,18 @@ export function StudioWorkspace({ brochureId }: { brochureId: string }) {
       >
         {/* ------------------------------------------------------------ toolbar */}
         <div className="flex h-12 shrink-0 items-center gap-3 border-b border-lx-line bg-white px-3">
+          {onExit && (
+            <>
+              <Btn variant="ghost" size="sm" onClick={onExit} title="Back to the read-only preview">
+                <ArrowLeft aria-hidden /> Preview
+              </Btn>
+              <span className="h-5 w-px bg-lx-line" aria-hidden />
+            </>
+          )}
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[13px] font-semibold text-lx-ink">{PROPOSAL_SHORT_TITLE}</p>
+            <p className="truncate text-[13px] font-semibold text-lx-ink">{brochureTitle}</p>
             <p className="flex items-center gap-1 text-[11.5px] text-lx-muted" aria-live="polite">
-              {dirty ? <Loader2 className="size-3 animate-spin" aria-hidden /> : savedAt ? <Check className="size-3 text-emerald-700" aria-hidden /> : null}
+              {dirty ? <Loader2 className="size-3 animate-spin" aria-hidden /> : savedAt && isDraft ? <Check className="size-3 text-emerald-700" aria-hidden /> : null}
               {statusText}
               {unsupportedTotal > 0 && <span className="ml-2 text-[#9c2a12]">· {unsupportedTotal} unsupported</span>}
             </p>
@@ -370,15 +448,17 @@ export function StudioWorkspace({ brochureId }: { brochureId: string }) {
             </Btn>
           </div>
           <span className="h-5 w-px bg-lx-line" aria-hidden />
-          <Segmented
-            label="Mode"
-            value={mode}
-            onChange={setMode}
-            items={[
-              { value: "edit", label: "Edit", icon: <><PencilLine aria-hidden /> Edit</> },
-              { value: "preview", label: "Preview", icon: <><Eye aria-hidden /> Preview</> },
-            ]}
-          />
+          {!chat && (
+            <Segmented
+              label="Mode"
+              value={mode}
+              onChange={setMode}
+              items={[
+                { value: "edit", label: "Edit", icon: <><PencilLine aria-hidden /> Edit</> },
+                { value: "preview", label: "Preview", icon: <><Eye aria-hidden /> Preview</> },
+              ]}
+            />
+          )}
           <Segmented
             label="Device preview"
             value={device}
@@ -389,6 +469,7 @@ export function StudioWorkspace({ brochureId }: { brochureId: string }) {
               { value: "mobile", label: "Mobile (390px)", icon: <Smartphone aria-hidden /> },
             ]}
           />
+          {roleOptions.length > 1 && (
           <label className="relative inline-flex items-center">
             <span className="sr-only">Stakeholder preview</span>
             <Users className="pointer-events-none absolute left-2 size-3.5 text-lx-muted" aria-hidden />
@@ -401,15 +482,16 @@ export function StudioWorkspace({ brochureId }: { brochureId: string }) {
               )}
             >
               <option value="">All readers</option>
-              {ROLE_OPTIONS.map((r) => (
+              {roleOptions.map((r) => (
                 <option key={r} value={r}>
                   Preview as {r}
                 </option>
               ))}
             </select>
           </label>
+          )}
           <span className="h-5 w-px bg-lx-line" aria-hidden />
-          {(isDraft || savedAt) && (
+          {isDraft && (
             <Btn variant="ghost" size="sm" onClick={() => setDiscardOpen(true)}>
               Discard draft
             </Btn>
@@ -417,12 +499,26 @@ export function StudioWorkspace({ brochureId }: { brochureId: string }) {
           <Link href={`/app/brochures/${brochureId}/versions`} className={cn("inline-flex h-7 items-center gap-1 rounded-md px-2 text-[12.5px] font-medium text-lx-ink hover:bg-lx-cream/70")}>
             <History className="size-3.5" aria-hidden /> Versions
           </Link>
-          <Link
-            href={`/app/brochures/${brochureId}/publish`}
-            className="inline-flex h-7 items-center gap-1.5 rounded-md bg-lx-accent-ink px-3 text-[12.5px] font-medium text-white hover:bg-[#a8320f]"
-          >
-            <Rocket className="size-3.5" aria-hidden /> Review &amp; publish
-          </Link>
+          {onRelease ? (
+            <button
+              type="button"
+              onClick={() => {
+                flushDraft();
+                onRelease();
+              }}
+              disabled={!initialized}
+              className="inline-flex h-7 items-center gap-1.5 rounded-md bg-lx-accent-ink px-3 text-[12.5px] font-medium text-white hover:bg-[#a8320f] disabled:opacity-50"
+            >
+              <Rocket className="size-3.5" aria-hidden /> Release &amp; publish
+            </button>
+          ) : (
+            <Link
+              href={`/app/brochures/${brochureId}/publish`}
+              className="inline-flex h-7 items-center gap-1.5 rounded-md bg-lx-accent-ink px-3 text-[12.5px] font-medium text-white hover:bg-[#a8320f]"
+            >
+              <Rocket className="size-3.5" aria-hidden /> Review &amp; publish
+            </Link>
+          )}
         </div>
 
         {/* ------------------------------------------------------------ three panes */}
@@ -433,10 +529,7 @@ export function StudioWorkspace({ brochureId }: { brochureId: string }) {
                 pages={pages}
                 activePageId={activePage?.id ?? null}
                 previewRole={previewRole}
-                onSelect={(id) => {
-                  setActivePageId(id);
-                  setSelectedBlockId(null);
-                }}
+                onSelect={selectPage}
                 onReorder={(next) => commit(next, "Reordered pages")}
                 onAdd={() => {
                   const p = newPage(pages.length + 1);
@@ -471,14 +564,14 @@ export function StudioWorkspace({ brochureId }: { brochureId: string }) {
             {pagesReady ? (
               <StudioCanvas
                 page={activePage}
-                theme={SIM_BROCHURE.theme}
-                title={PROPOSAL_SHORT_TITLE}
+                theme={theme}
+                title={brochureTitle}
                 mode={mode}
                 device={device}
                 previewRole={previewRole}
                 selectedBlockId={selectedBlockId}
                 unlocked={unlocked}
-                roleOptions={ROLE_OPTIONS}
+                roleOptions={roleOptions}
                 onSelectBlock={setSelectedBlockId}
                 onBlocksChange={onCanvasBlocksChange}
                 onTitleChange={(title) => updatePage(activePage.id, (p) => ({ ...p, title }), `Renamed page to ${title}`, `title:${activePage.id}`)}
@@ -494,7 +587,7 @@ export function StudioWorkspace({ brochureId }: { brochureId: string }) {
                 onDelete={deleteBlock}
                 onAiEdit={(id) => {
                   setSelectedBlockId(id);
-                  setTab("ai");
+                  setTab(chat ? "chat" : "ai");
                 }}
                 onAdd={insertBlock}
               />
@@ -512,6 +605,7 @@ export function StudioWorkspace({ brochureId }: { brochureId: string }) {
               value={tab}
               onChange={setTab}
               items={[
+                ...(chat ? [{ value: "chat" as const, label: "Chat edit" }] : []),
                 { value: "properties", label: "Properties" },
                 {
                   value: "evidence",
@@ -523,10 +617,28 @@ export function StudioWorkspace({ brochureId }: { brochureId: string }) {
                       <span className="text-[11px] tabular-nums text-lx-muted">{selectedBlock.source_chunk_ids.length}</span>
                     ) : undefined,
                 },
-                { value: "ai", label: "AI edit" },
+                ...(chat ? [] : [{ value: "ai" as const, label: "AI edit" }]),
               ]}
             />
-            <div className="min-h-0 flex-1 overflow-y-auto">
+            {chat && (
+              <div className={cn("min-h-0 flex-1", tab !== "chat" && "hidden")} role="tabpanel" id="studio-panel-panel-chat" aria-labelledby="studio-panel-tab-chat">
+                <ChatEditPanel
+                  page={initialized ? activePage : undefined}
+                  selectedBlock={selectedBlock}
+                  roleLabel={meta?.zhRole?.label}
+                  suggestions={meta?.chatSuggestions ?? []}
+                  canEdit={(b) => canEditBlock(b, unlocked)}
+                  findBlock={findBlock}
+                  onApply={onChatApply}
+                  onRequestUnlock={(b) => setUnlockTarget(b)}
+                  onFocusBlock={(pageId, blockId) => {
+                    if (pageId !== activePage?.id) selectPage(pageId);
+                    setSelectedBlockId(blockId);
+                  }}
+                />
+              </div>
+            )}
+            <div className={cn("min-h-0 flex-1 overflow-y-auto", chat && tab === "chat" && "hidden")}>
               {!selectedBlock || !activePage ? (
                 <div className="p-5">
                   <p className="text-[13.5px] font-medium text-lx-ink">{activePage?.title ?? "No page"}</p>
@@ -573,6 +685,8 @@ export function StudioWorkspace({ brochureId }: { brochureId: string }) {
                       <EvidencePanel
                         block={selectedBlock}
                         readOnly={!selectedEditable}
+                        sourceChunks={meta?.chunkList}
+                        sourceFilename={meta?.sourceFilename}
                         onChange={(ids) =>
                           // Evidence links are metadata: allowed on locked blocks only once unlocked.
                           updateBlock({ ...selectedBlock, source_chunk_ids: ids }, `Updated evidence on ${activePage.title}`)
@@ -580,7 +694,7 @@ export function StudioWorkspace({ brochureId }: { brochureId: string }) {
                       />
                     </TabPanel>
                   )}
-                  {tab === "ai" && (
+                  {tab === "ai" && !chat && (
                     <TabPanel idBase="studio-panel" value="ai">
                       <AiEditPanel
                         key={`${selectedBlock.id}:${finding?.id ?? ""}`}

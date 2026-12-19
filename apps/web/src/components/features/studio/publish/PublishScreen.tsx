@@ -22,11 +22,11 @@ import Link from "next/link";
 import * as React from "react";
 import { PageHeader, Pill, RoleChip, Section } from "@/components/sim/ui";
 import {
+  BROCHURE_ID,
   DATES,
   DOC_ID,
   FRICTION_FINDINGS,
   ROLE_LABEL,
-  SELLER,
   fmtDate,
   fmtDateTime,
 } from "@/lib/sim/seed";
@@ -35,6 +35,7 @@ import type { PublishSettings, StakeholderRoleId } from "@/lib/sim/types";
 import { DEFAULT_LANGUAGES } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useCopy, useOrigin } from "../hooks";
+import { brochureMeta } from "../lib/brochure-meta";
 import { factsAcrossVersions } from "../lib/diff";
 import { Btn, Switch } from "../ui";
 import { countLocked, lockedChanges, unsupportedBlocks } from "./checklist";
@@ -74,11 +75,11 @@ function CheckRow({
   );
 }
 
-const EXPIRY_OPTIONS = [
+const EXPIRY_OPTIONS: { value: "never" | "30d" | "quote"; label: string }[] = [
   { value: "never", label: "No expiry" },
   { value: "30d", label: "30 days from publishing" },
   { value: "quote", label: `When the quote expires (${fmtDate(DATES.linkExpires)})` },
-] as const;
+];
 
 const LANG_NATIVE: Record<string, string> = { en: "English", ml: "മലയാളം", ta: "தமிழ்", hi: "हिन्दी" };
 
@@ -93,7 +94,12 @@ export function PublishScreen({ brochureId }: { brochureId: string }) {
   const saveVersion = useSimStore((s) => s.saveVersion);
   const publishVersion = useSimStore((s) => s.publishVersion);
   const versions = useBrochureVersions(brochureId);
-  const live = useLiveVersion(brochureId);
+  const liveOrLatest = useLiveVersion(brochureId);
+  const meta = brochureMeta(brochureId);
+  const isNorthwind = brochureId === BROCHURE_ID;
+  // ZenoHosp brochures start unpublished (liveVersion 0): there is no live version yet.
+  const live = settings.liveVersion > 0 ? liveOrLatest : undefined;
+  const latestVersion = versions[versions.length - 1];
   const { pages: candidate, isDraft, basedOnVersion } = useStudioPages(brochureId);
   const findingStatus = useFindingStatus();
   const draftEdits = useSimStore((s) => s.drafts[brochureId]?.edits ?? null);
@@ -109,12 +115,14 @@ export function PublishScreen({ brochureId }: { brochureId: string }) {
   const unsupported = unsupportedBlocks(candidate);
   const locked = lockedChanges(livePages, candidate);
   const lockedTotal = countLocked(candidate);
-  const facts = factsAcrossVersions(livePages, candidate);
+  const facts = live ? factsAcrossVersions(livePages, candidate) : [];
   const openFindings = FRICTION_FINDINGS.filter(
-    (f) => findingStatus(f.id) === "open" && !(f.resolvedInVersion !== undefined && f.resolvedInVersion <= (basedOnVersion || live?.version || 0)),
+    (f) => isNorthwind && findingStatus(f.id) === "open" && !(f.resolvedInVersion !== undefined && f.resolvedInVersion <= (basedOnVersion || live?.version || 0)),
   );
   const aiEdits = (draftEdits ?? []).filter((e) => e.summary.startsWith("AI edit")).length;
   const hasChanges = isDraft && (draftEdits?.length ?? 0) > 0;
+  const releaseAsIs = !live && !hasChanges && !!latestVersion;
+  const target = releaseAsIs ? latestVersion!.version : nextVersion;
 
   const blocking = !authorApproved || (locked.length > 0 && !lockedApproved);
   const shareUrl = (path: string) => `${origin}${path}`;
@@ -130,6 +138,14 @@ export function PublishScreen({ brochureId }: { brochureId: string }) {
       setPhase({ kind: "publishing", step });
       await new Promise((r) => setTimeout(r, stepMs));
     }
+    // Never published and nothing edited: release the latest version as is.
+    if (releaseAsIs && latestVersion) {
+      publishVersion(brochureId, latestVersion.version);
+      setPhase({ kind: "done", version: latestVersion.version });
+      setAuthorApproved(false);
+      setLockedApproved(false);
+      return;
+    }
     ensureDraft(brochureId);
     const label = `v${nextVersion} — ${reason.trim() || (hasChanges ? "Edited in Studio" : "Republished")}`;
     const v = saveVersion(brochureId, label);
@@ -144,12 +160,12 @@ export function PublishScreen({ brochureId }: { brochureId: string }) {
     const blob = new Blob([qrSvgMarkup(shareUrl(qrPath))], { type: "image/svg+xml" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `less-northwind-${qrRole}.svg`;
+    a.download = `less-${brochureId}-${qrRole}.svg`;
     a.click();
     URL.revokeObjectURL(a.href);
   };
 
-  const STEPS = ["Validating facts and locked content", `Snapshotting v${nextVersion}`, `Pointing ${settings.sharePath} to v${nextVersion}`];
+  const STEPS = ["Validating facts and locked content", releaseAsIs ? `Freezing v${target}` : `Snapshotting v${target}`, `Pointing ${settings.sharePath} to v${target}`];
 
   return (
     <div>
@@ -158,7 +174,12 @@ export function PublishScreen({ brochureId }: { brochureId: string }) {
         title="Review & publish"
         description="One live link for every stakeholder. Check evidence and locked content, set access, then publish a new version. Readers on the old link get the new version on their next visit."
         meta={
-          hydrated && live ? (
+          hydrated && !live ? (
+            <>
+              <Pill>Not published yet</Pill>
+              <span>{isDraft ? `Draft based on v${basedOnVersion}` : `v${latestVersion?.version ?? 1} ready to release`}</span>
+            </>
+          ) : hydrated && live ? (
             <>
               <Pill tone="success">Live · v{live.version}</Pill>
               <span>Published {live.publishedAt ? fmtDateTime(live.publishedAt) : "—"}</span>
@@ -168,21 +189,23 @@ export function PublishScreen({ brochureId }: { brochureId: string }) {
           ) : null
         }
         actions={
-          <Btn variant="outline" size="md" onClick={() => window.open(settings.sharePath, "_blank", "noopener")}>
-            Open live reader <ArrowUpRight aria-hidden />
-          </Btn>
+          live ? (
+            <Btn variant="outline" size="md" onClick={() => window.open(settings.sharePath, "_blank", "noopener")}>
+              Open live reader <ArrowUpRight aria-hidden />
+            </Btn>
+          ) : null
         }
       />
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0 space-y-5">
           {/* ---------------------------------------------------------------- checklist */}
-          <Section title="Pre-publish checklist" description={`Comparing ${isDraft ? "your draft" : `v${basedOnVersion}`} with live v${live?.version ?? "—"}.`} flush>
+          <Section title="Pre-publish checklist" description={live ? `Comparing ${isDraft ? "your draft" : `v${basedOnVersion}`} with live v${live.version}.` : `First release: reviewing ${isDraft ? "your draft" : `v${basedOnVersion}`}.`} flush>
             <ul className="divide-y divide-lx-line">
               <CheckRow
                 state={unsupported.length ? "warn" : "ok"}
                 title={unsupported.length ? `${unsupported.length} claim${unsupported.length > 1 ? "s" : ""} without source evidence` : "Every claim links to source evidence"}
-                detail={unsupported.length ? "Readers will see these without citations. Link a source passage or rephrase as a recommendation." : "All factual blocks cite the proposal or the author addendum."}
+                detail={unsupported.length ? "Readers will see these without citations. Link a source passage or rephrase as a recommendation." : isNorthwind ? "All factual blocks cite the proposal or the author addendum." : `All factual blocks cite ${meta?.sourceFilename ?? "the source"}.`}
                 action={
                   unsupported.length ? (
                     <Link href={`/app/brochures/${brochureId}/studio`} className="text-[12.5px] font-medium text-lx-accent-ink hover:underline">
@@ -205,9 +228,11 @@ export function PublishScreen({ brochureId }: { brochureId: string }) {
 
               <CheckRow
                 state={locked.length === 0 ? "ok" : lockedApproved ? "warn" : "fail"}
-                title={locked.length === 0 ? `${lockedTotal} locked blocks intact` : `${locked.length} locked block${locked.length > 1 ? "s" : ""} changed`}
+                title={lockedTotal === 0 && locked.length === 0 ? "No locked blocks" : locked.length === 0 ? `${lockedTotal} locked blocks intact` : `${locked.length} locked block${locked.length > 1 ? "s" : ""} changed`}
                 detail={
-                  locked.length === 0
+                  lockedTotal === 0 && locked.length === 0
+                    ? "Nothing in this brochure is locked for approval."
+                    : locked.length === 0
                     ? "Pricing, terms and committed dates match the approved live version."
                     : "Approved pricing or terms were edited after an author unlock. Confirm Finance/Legal approval to publish."
                 }
@@ -236,8 +261,8 @@ export function PublishScreen({ brochureId }: { brochureId: string }) {
 
               <CheckRow
                 state={facts.length ? "warn" : "ok"}
-                title={facts.length ? `Facts changed vs v${live?.version}: ${facts.length}` : `No numbers changed vs v${live?.version ?? "—"}`}
-                detail={facts.length ? "Numbers, amounts or dates differ from the live version. Review them before readers see them." : "Prices, quantities and dates are identical to the live version."}
+                title={!live ? "First release: no live version to compare" : facts.length ? `Facts changed vs v${live.version}: ${facts.length}` : `No numbers changed vs v${live.version}`}
+                detail={!live ? "Every number in this version comes from the source document." : facts.length ? "Numbers, amounts or dates differ from the live version. Review them before readers see them." : "Prices, quantities and dates are identical to the live version."}
               >
                 {facts.length > 0 && (
                   <ul className="mt-2 space-y-1">
@@ -402,7 +427,7 @@ export function PublishScreen({ brochureId }: { brochureId: string }) {
                     }}
                     className="mt-1.5 h-9 w-full rounded-md border border-lx-line bg-white px-2.5 text-[13px] text-lx-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent-ink/25"
                   >
-                    {EXPIRY_OPTIONS.map((o) => (
+                    {EXPIRY_OPTIONS.filter((o) => isNorthwind || o.value !== "quote").map((o) => (
                       <option key={o.value} value={o.value}>
                         {o.label}
                       </option>
@@ -475,7 +500,7 @@ export function PublishScreen({ brochureId }: { brochureId: string }) {
                   <p className="mt-1 text-[13px] leading-5 text-lx-ink">
                     {settings.analytics === "off"
                       ? "No reading activity is recorded."
-                      : `${SELLER} records ${settings.analytics === "anonymous" ? "anonymous" : "role-level"} reading activity (pages viewed, questions asked) to improve this proposal. No account or personal details are collected${settings.analytics === "pseudonymous" ? "; only the role you choose is stored" : ""}.`}
+                      : `${meta?.company ?? "The author"} records ${settings.analytics === "anonymous" ? "anonymous" : "role-level"} reading activity (pages viewed, questions asked) to improve this ${isNorthwind ? "proposal" : "brochure"}. No account or personal details are collected${settings.analytics === "pseudonymous" ? "; only the role you choose is stored" : ""}.`}
                   </p>
                 </div>
               </fieldset>
@@ -485,7 +510,7 @@ export function PublishScreen({ brochureId }: { brochureId: string }) {
 
         {/* ---------------------------------------------------------------- publish + QR */}
         <aside className="space-y-5 lg:sticky lg:top-20 lg:self-start">
-          <Section title={phase.kind === "done" ? "Published" : `Publish v${nextVersion}`}>
+          <Section title={phase.kind === "done" ? "Published" : `Publish v${target}`}>
             <AnimatePresence mode="wait" initial={false}>
               {phase.kind === "done" ? (
                 <motion.div
@@ -554,7 +579,13 @@ export function PublishScreen({ brochureId }: { brochureId: string }) {
                         <code className="font-mono text-lx-ink">{settings.sharePath}</code>.
                       </>
                     ) : (
+                      releaseAsIs ? (
+                      <>
+                        v{target} goes live at <code className="font-mono text-lx-ink">{settings.sharePath}</code> for the first time.
+                      </>
+                    ) : (
                       <>No draft changes. Publishing snapshots v{live?.version} as v{nextVersion} with the settings on this page.</>
+                    )
                     )}
                   </p>
                   <div>
@@ -575,7 +606,7 @@ export function PublishScreen({ brochureId }: { brochureId: string }) {
                     disabled={blocking || !hydrated}
                     className="flex h-10 w-full items-center justify-center gap-2 rounded-md bg-lx-accent-ink text-[14px] font-medium text-white transition-colors hover:bg-[#a8320f] disabled:cursor-not-allowed disabled:opacity-45"
                   >
-                    <Rocket className="size-4" aria-hidden /> Publish v{nextVersion}
+                    <Rocket className="size-4" aria-hidden /> Publish v{target}
                   </button>
                   {blocking && (
                     <p className="flex items-center gap-1.5 text-[12px] text-lx-muted">

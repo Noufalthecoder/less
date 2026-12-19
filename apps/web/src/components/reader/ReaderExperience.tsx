@@ -50,6 +50,11 @@ interface Props {
   live?: boolean;
   /** Shown above the brochure (e.g. "Demo mode"). */
   banner?: React.ReactNode;
+  /**
+   * Brochure written for one stakeholder (e.g. ZenoHosp for the CEO): skips the role welcome and
+   * uses this label, intro line and starter questions instead of the Northwind role set.
+   */
+  audience?: { label: string; intro: string; starters: string[] };
 }
 
 const DEFAULT_BRANDING: ReaderBranding = {
@@ -71,10 +76,13 @@ export function ReaderExperience({
   resolveCitation,
   live,
   banner,
+  audience,
 }: Props) {
   const { brochure } = share;
   const [prefs, setPrefs] = React.useState<ReaderPreferences | null>(() =>
-    initialRole
+    audience
+      ? { role: "other", otherRole: audience.label, priorities: [], language: "en" }
+      : initialRole
       ? {
           role: initialRole,
           priorities: initialRole === "other" ? [] : ROLE_DEFAULT_PRIORITIES[initialRole],
@@ -339,7 +347,7 @@ export function ReaderExperience({
       onCitationClick={resolveCitation ? onCitationClick : undefined}
       onShareWithSeller={shareWithSeller}
       sellerName={branding.sellerShort}
-      suggestions={ROLE_STARTERS[role ?? "other"]}
+      suggestions={audience?.starters ?? ROLE_STARTERS[role ?? "other"]}
       live={live}
     />
   );
@@ -380,17 +388,23 @@ export function ReaderExperience({
               </option>
             ))}
           </select>
-          <button
-            type="button"
-            onClick={() => {
-              setPrefs(null);
-              setPageIndex(0);
-            }}
-            className="hidden h-8 items-center gap-1.5 rounded-full border border-lx-line bg-lx-canvas px-3 text-xs text-lx-ink hover:border-lx-coral focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent md:inline-flex"
-            aria-label={`Reading as ${who}. Change role`}
-          >
-            Reading as <strong className="font-semibold">{who}</strong>
-          </button>
+          {audience ? (
+            <span className="hidden h-8 items-center gap-1.5 rounded-full border border-lx-line bg-lx-canvas px-3 text-xs text-lx-ink md:inline-flex">
+              Written for <strong className="font-semibold">{audience.label}</strong>
+            </span>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setPrefs(null);
+                setPageIndex(0);
+              }}
+              className="hidden h-8 items-center gap-1.5 rounded-full border border-lx-line bg-lx-canvas px-3 text-xs text-lx-ink hover:border-lx-coral focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent md:inline-flex"
+              aria-label={`Reading as ${who}. Change role`}
+            >
+              Reading as <strong className="font-semibold">{who}</strong>
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setChatOpen((o) => !o)}
@@ -445,14 +459,15 @@ export function ReaderExperience({
                     className="mb-8 rounded-2xl border border-lx-line bg-white px-5 py-4 sm:px-6"
                   >
                     <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[10px] uppercase tracking-[0.14em] text-lx-accent-ink">
-                      <Sparkles className="size-3" aria-hidden /> Personalised for {who}
+                      <Sparkles className="size-3" aria-hidden /> {audience ? `Written for the ${audience.label}` : `Personalised for ${who}`}
                       {recommendedCount > 0 && (
                         <span className="text-lx-muted">
                           · {recommendedCount} of {journey.length} pages recommended
                         </span>
                       )}
                     </p>
-                    <p className="mt-2 text-[15px] leading-relaxed text-lx-ink">{ROLE_INTRO[role]}</p>
+                    <p className="mt-2 text-[15px] leading-relaxed text-lx-ink">{audience?.intro ?? ROLE_INTRO[role]}</p>
+                    {!audience && (
                     <button
                       type="button"
                       onClick={() => {
@@ -463,6 +478,7 @@ export function ReaderExperience({
                     >
                       Change role or language
                     </button>
+                    )}
                     {!!prefs.priorities.length && (
                       <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Your priorities">
                         {prefs.priorities.map((p) => (
