@@ -137,7 +137,9 @@ export function useGoTo() {
       const el = document.getElementById(href.slice(1));
       if (!el) return;
       e.preventDefault();
-      el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      const lenis = (window as unknown as { __lenis?: { scrollTo: (t: HTMLElement, o?: object) => void } }).__lenis;
+      if (lenis) lenis.scrollTo(el, { offset: -72, duration: 1.2 });
+      else el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
       history.replaceState(null, "", href);
     },
     [reduce],

@@ -1,12 +1,14 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, type MotionValue, useMotionValueEvent, useTransform } from "motion/react";
 import * as React from "react";
 
 import { EASE, useReduceMotion } from "@/components/home/motion";
 import { cn } from "@/lib/utils";
 
-import { SectionHead, WRAP } from "./parts";
+import { block, Cluster, type G, Iso } from "./cubes";
+import { Eyebrow, SectionHead, WRAP } from "./parts";
+import { Scene, scrollSceneTo } from "./scene";
 
 const STEPS = [
   { n: "01", t: "Upload", d: "Bring a proposal, product brief, presentation or knowledge document.", pv: ["proposal.pdf", "product-brief.docx", "deck.pptx"] },
@@ -17,7 +19,7 @@ const STEPS = [
   { n: "06", t: "Publish", d: "Share a live experience. Each reader follows a relevant path.", pv: ["One share link", "Role entry links", "Version pinned or latest"] },
 ] as const;
 
-export function HowItWorks() {
+function Static() {
   const reduce = useReduceMotion();
   const [active, setActive] = React.useState(0);
   const refs = React.useRef<(HTMLLIElement | null)[]>([]);
@@ -37,7 +39,6 @@ export function HowItWorks() {
 
   const step = STEPS[active] ?? STEPS[0];
   return (
-    <section id="how" className="scroll-mt-20 border-t border-lp-line bg-lp-surface/50 py-24 md:py-32">
       <div className={WRAP}>
         <SectionHead eyebrow="From document to decision" title="One source. A better journey." />
 
@@ -103,6 +104,162 @@ export function HowItWorks() {
           </div>
         </div>
       </div>
+  );
+}
+
+/* ---------------------------------------------------------------- pinned scene */
+
+const WORDS = [
+  { w: "One", from: ["-4vw", "46vh"] },
+  { w: "source.", from: ["34vw", "22vh"] },
+  { w: "A", from: ["12vw", "58vh"] },
+  { w: "better", from: ["44vw", "40vh"] },
+  { w: "journey.", from: ["18vw", "30vh"] },
+];
+const SAT: { x: number; y: number; cells: G[] }[] = [
+  { x: 22, y: 50, cells: [[0, 0, 0], [1, 0, 0], [0, 1, 0]] },
+  { x: 31, y: 70, cells: [[0, 0, 0], [0, 0, 1], [1, 0, 0], [1, 1, 0]] },
+  { x: 41, y: 36, cells: [[0, 0, 0], [0, 1, 0], [0, 2, 0]] },
+  { x: 60, y: 34, cells: [[0, 0, 0], [1, 0, 0], [1, 0, 1], [0, 1, 0]] },
+  { x: 69, y: 70, cells: [[0, 0, 0], [1, 0, 0], [2, 0, 0], [1, 1, 0]] },
+  { x: 79, y: 49, cells: [[0, 0, 0], [0, 0, 1], [0, 1, 0], [0, 1, 1], [1, 0, 0]] },
+];
+const HUB = { x: 50, y: 52 };
+const CONVERGE = 0.24;
+const RUN = [0.32, 0.94] as const;
+
+function Word({ p, w, from }: { p: MotionValue<number>; w: string; from: string[] }) {
+  const x = useTransform(p, [0, CONVERGE], [from[0] ?? "0vw", "0vw"]);
+  const y = useTransform(p, [0, CONVERGE], [from[1] ?? "0vh", "0vh"]);
+  return (
+    <motion.span className="mr-[0.24em] inline-block" style={{ x, y }}>
+      {w}
+    </motion.span>
+  );
+}
+
+function Satellite({ p, i }: { p: MotionValue<number>; i: number }) {
+  const sat = SAT[i]!;
+  const at = RUN[0] + (i / STEPS.length) * (RUN[1] - RUN[0]);
+  const o = useTransform(p, [at - 0.03, at + 0.02], [0, 1]);
+  const yy = useTransform(p, [at - 0.03, at + 0.04], [30, 0]);
+  const draw = useTransform(p, [at - 0.02, at + 0.05], [0, 1]);
+  return (
+    <>
+      <svg className="pointer-events-none absolute inset-0 size-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+        <motion.path
+          d={`M${HUB.x} ${HUB.y} L${sat.x} ${sat.y}`}
+          stroke="#657765"
+          strokeWidth={1}
+          vectorEffect="non-scaling-stroke"
+          fill="none"
+          style={{ pathLength: draw }}
+        />
+        <motion.path
+          d={`M${HUB.x} ${HUB.y} L${sat.x} ${sat.y}`}
+          stroke="#657765"
+          strokeWidth={3}
+          vectorEffect="non-scaling-stroke"
+          fill="none"
+          className="lp-ray"
+          style={{ opacity: draw }}
+        />
+      </svg>
+      <motion.div className="absolute" style={{ left: `${sat.x}%`, top: `${sat.y}%`, opacity: o, y: yy }}>
+        <Iso className="top-0 left-0">
+          <Cluster cells={sat.cells} s={14} />
+        </Iso>
+        <p className="absolute top-7 left-0 -translate-x-1/2 font-mono text-[10px] tracking-[0.16em] whitespace-nowrap text-lp-muted uppercase">
+          {STEPS[i]!.n} · {STEPS[i]!.t}
+        </p>
+      </motion.div>
+    </>
+  );
+}
+
+function Stage({ p }: { p: MotionValue<number> }) {
+  const [active, setActive] = React.useState(0);
+  useMotionValueEvent(p, "change", (v) => {
+    const k = Math.min(STEPS.length - 1, Math.max(0, Math.floor(((v - RUN[0]) / (RUN[1] - RUN[0])) * STEPS.length)));
+    setActive((n) => (n === k ? n : k));
+  });
+  const hubY = useTransform(p, [0.16, 0.32], [260, 0]);
+  const hubO = useTransform(p, [0.16, 0.26], [0, 1]);
+  const fill = useTransform(p, [RUN[0], RUN[1]], [0, 1]);
+  const chrome = useTransform(p, [0.2, 0.3], [0, 1]);
+  const step = STEPS[active] ?? STEPS[0];
+
+  return (
+    <div className="relative h-full bg-lp-surface/50">
+      <div className={cn(WRAP, "relative h-full pt-24")}>
+        <Eyebrow>From document to decision</Eyebrow>
+        <h2 className="mt-4 text-[clamp(2.2rem,4.6vw,4rem)] leading-[1.02] font-medium tracking-[-0.045em] text-lp-ink">
+          {WORDS.map((w) => (
+            <Word key={w.w} p={p} w={w.w} from={w.from} />
+          ))}
+          <motion.span aria-hidden className="ml-1 inline-block size-2.5 rounded-full bg-lp-accent align-baseline" style={{ opacity: chrome }} />
+        </h2>
+
+        {/* Caption for the active step */}
+        <motion.div className="absolute top-28 right-10 w-72 border-l border-lp-accent pl-4" style={{ opacity: chrome }}>
+          <p className="font-mono text-[10px] tracking-[0.18em] text-lp-accent-ink uppercase">
+            {step.n} / {step.t}
+          </p>
+          <p key={step.n} className="lp-swap mt-2 text-sm leading-6 text-lp-ink">
+            {step.d}
+          </p>
+        </motion.div>
+
+        <motion.p
+          className="absolute top-1/2 left-0 origin-left -rotate-90 font-mono text-[10px] tracking-[0.2em] whitespace-nowrap text-lp-muted uppercase"
+          style={{ opacity: chrome }}
+        >
+          One source → six steps
+        </motion.p>
+      </div>
+
+      {/* Hub block and one satellite per step */}
+      {SAT.map((_, i) => (
+        <Satellite key={i} p={p} i={i} />
+      ))}
+      <motion.div className="absolute" style={{ left: `${HUB.x}%`, top: `${HUB.y}%`, y: hubY, opacity: hubO }}>
+        <Iso className="top-0 left-0">
+          <Cluster cells={block(3)} s={24} />
+        </Iso>
+      </motion.div>
+
+      {/* Bottom stepper */}
+      <motion.div className={cn(WRAP, "absolute inset-x-0 bottom-8")} style={{ opacity: chrome }}>
+        <div className="relative h-px bg-lp-line">
+          <motion.div className="absolute inset-y-0 left-0 w-full origin-left bg-lp-accent" style={{ scaleX: fill }} />
+        </div>
+        <ol className="mt-4 grid grid-cols-6 gap-4">
+          {STEPS.map((s, i) => (
+            <li key={s.n}>
+              <button
+                type="button"
+                onClick={(e) => scrollSceneTo(e.currentTarget, RUN[0] + ((i + 0.5) / STEPS.length) * (RUN[1] - RUN[0]))}
+                aria-current={i === active ? "step" : undefined}
+                className={cn("text-left transition-opacity duration-300", i <= active ? "opacity-100" : "opacity-40")}
+              >
+                <span className="flex items-center gap-2 text-sm font-medium text-lp-ink">
+                  <span className={cn("size-1.5 rounded-full", i <= active ? "bg-lp-accent" : "bg-lp-line")} />
+                  {s.t}
+                </span>
+                <span className="mt-1 line-clamp-2 block text-xs leading-5 text-lp-muted">{s.d}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
+      </motion.div>
+    </div>
+  );
+}
+
+export function HowItWorks() {
+  return (
+    <section id="how" className="scroll-mt-20 border-t border-lp-line bg-lp-surface/50 py-24 md:py-32 lg:py-0">
+      <Scene screens={5} stage={Stage} fallback={<Static />} />
     </section>
   );
 }

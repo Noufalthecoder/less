@@ -8,45 +8,26 @@ import { LessLogo } from "@/components/home/brand/LessMark";
 import { useReduceMotion } from "@/components/home/motion";
 import { cn } from "@/lib/utils";
 
-import { Eyebrow, FOCUS, Rise, RiseLines, WRAP, useGoTo } from "./parts";
+import { FOCUS, WRAP, useGoTo } from "./parts";
+import { Thread } from "./scene";
 
 const FIELD =
-  "mt-1.5 w-full rounded-lg border border-lp-dark-line bg-white/5 px-3.5 py-2.5 text-sm text-white placeholder:text-white/35 focus-visible:border-lp-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lp-accent/50";
+  "mt-1 w-full border-0 border-b border-white/45 bg-transparent px-0 py-2 text-base text-white placeholder:text-white/55 focus-visible:border-white focus-visible:outline-none";
 
-/** A line draws down into a ringed circle that leads to the form. */
-function CircleCta() {
-  const reduce = useReduceMotion();
-  const ref = React.useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 95%", "start 50%"] });
-  const grow = useTransform(scrollYProgress, [0, 1], [0, 1]);
-  const go = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    e.preventDefault();
-    const field = document.getElementById("lp-name") as HTMLInputElement | null;
-    field?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
-    field?.focus({ preventScroll: true });
-  };
-  return (
-    <div ref={ref} className="mb-20 flex flex-col items-center md:mb-28">
-      <motion.span aria-hidden className="block h-24 w-px origin-top bg-lp-accent" style={reduce ? undefined : { scaleY: grow }} />
-      <a
-        href="#lp-name"
-        onClick={go}
-        className={cn(
-          "relative grid size-40 place-items-center rounded-full bg-lp-accent text-center text-[0.95rem] leading-tight font-medium text-white transition-transform duration-300 hover:scale-105 focus-visible:ring-offset-lp-dark",
-          FOCUS,
-        )}
-      >
-        <span aria-hidden className="absolute -inset-2.5 rounded-full border border-lp-accent/50" />
-        Request
-        <br />
-        access
-      </a>
-    </div>
-  );
-}
-
+/**
+ * Pinned on desktop: the thread's dot grows into a circle that floods the screen with the accent, then the form rises.
+ * One DOM for every size: below lg (and for reduced motion) it is a plain accent section.
+ */
 export function Access() {
   const go = useGoTo();
+  const reduce = useReduceMotion();
+  const ref = React.useRef<HTMLElement>(null);
+  const { scrollYProgress: p } = useScroll({ target: ref, offset: ["start start", "end end"] });
+  const thread = useTransform(p, [0, 0.08], [0, 1], { clamp: true });
+  const clip = useTransform(p, [0.08, 0.42], [0, 150], { clamp: true });
+  const clipPath = useTransform(clip, (v) => `circle(${v}% at 50% 36%)`);
+  const show = useTransform(p, [0.38, 0.52], [0, 1]);
+  const rise = useTransform(p, [0.38, 0.52], [40, 0]);
   const [sent, setSent] = React.useState<string | null>(null);
 
   // TODO: wire this to a real endpoint. Nothing is sent or stored yet.
@@ -56,66 +37,77 @@ export function Access() {
     setSent(name || "there");
   };
 
-  return (
-    <section id="access" className="scroll-mt-20 bg-lp-dark py-24 text-white md:py-32">
-      <div className={WRAP}>
-        <CircleCta />
-      </div>
-      <div className={cn(WRAP, "grid gap-14 lg:grid-cols-12")}>
-        <div className="lg:col-span-6">
-          <Eyebrow dark>Request access</Eyebrow>
-          <h2 className="mt-6 text-[clamp(2.4rem,6vw,5rem)] leading-[0.98] font-medium tracking-[-0.05em]">
-            <RiseLines lines={[{ text: "Make every" }, { text: "document count." }]} />
-          </h2>
-          <Rise delay={0.1} className="mt-6 max-w-md text-[1.05rem] leading-7 text-white/65">
-            Give every stakeholder a clearer path from information to decision.
-          </Rise>
-          <Rise delay={0.15} className="mt-8">
-            <a
-              href="#demo"
-              onClick={(e) => go(e, "#demo")}
-              className={cn("inline-flex rounded-full border border-lp-dark-line px-5 py-2.5 text-sm text-white/85 transition-colors hover:bg-white/5", FOCUS)}
-            >
-              Explore the demo
-            </a>
-          </Rise>
-        </div>
+  const pinned = !reduce;
+  const MOBILE = "max-lg:![clip-path:none] max-lg:!transform-none max-lg:!opacity-100";
 
-        <Rise delay={0.1} className="lg:col-span-5 lg:col-start-8">
-          {sent ? (
-            <div role="status" className="rounded-2xl border border-lp-dark-line p-8">
-              <p className="text-2xl font-medium tracking-tight">Thanks, {sent}.</p>
-              <p className="mt-3 text-sm leading-6 text-white/65">Your request is noted. In the meantime, explore the demo above.</p>
-            </div>
-          ) : (
-            <form onSubmit={submit} className="space-y-4">
-              {[
-                ["name", "Name", "text", "name"],
-                ["email", "Work email", "email", "email"],
-                ["company", "Company", "text", "organization"],
-              ].map(([id, label, type, ac]) => (
-                <label key={id} className="block text-sm text-white/80">
-                  {label}
-                  <input id={id === "name" ? "lp-name" : undefined} name={id} type={type} required autoComplete={ac} className={FIELD} />
-                </label>
-              ))}
-              <label className="block text-sm text-white/80">
-                Intended use
-                <textarea name="use" rows={3} required placeholder="What would you turn into an experience?" className={FIELD} />
-              </label>
-              <button
-                type="submit"
-                className={cn(
-                  "w-full rounded-full bg-white px-6 py-3 text-sm font-medium text-lp-ink transition-colors hover:bg-lp-accent-soft focus-visible:ring-offset-lp-dark",
-                  FOCUS,
-                )}
-              >
+  return (
+    <section ref={ref} id="access" className={cn("relative scroll-mt-0 bg-lp-dark text-white", pinned && "lg:h-[240svh]")}>
+      <div className={cn("relative overflow-hidden", pinned && "lg:sticky lg:top-0 lg:h-svh")}>
+        {pinned && (
+          <div className="absolute top-0 left-1/2 hidden h-[36%] w-px lg:block">
+            <Thread grow={thread} className="inset-0" dark />
+          </div>
+        )}
+
+        <motion.div className={cn("relative bg-lp-accent lg:h-full", MOBILE)} style={pinned ? { clipPath } : undefined}>
+          <motion.div
+            className={cn(WRAP, "grid gap-14 py-24 lg:h-full lg:grid-cols-12 lg:content-center lg:py-0", MOBILE)}
+            style={pinned ? { opacity: show, y: rise } : undefined}
+          >
+            <div className="lg:col-span-6">
+              <p className="font-mono text-[11px] tracking-[0.18em] text-white/75 uppercase">
+                <span aria-hidden className="mr-2 inline-block size-1.5 rounded-full bg-white align-middle" />
                 Request access
-              </button>
-              <p className="text-xs text-white/45">We only ask for the essentials.</p>
-            </form>
-          )}
-        </Rise>
+              </p>
+              <h2 className="mt-6 text-[clamp(2.6rem,6.4vw,5.6rem)] leading-[0.96] font-medium tracking-[-0.05em]">
+                Make every
+                <br />
+                document count.
+              </h2>
+              <p className="mt-6 max-w-md text-[1.05rem] leading-7 text-white/85">Give every stakeholder a clearer path from information to decision.</p>
+              <a
+                href="#demo"
+                onClick={(e) => go(e, "#demo")}
+                className={cn("mt-8 inline-flex rounded-full border border-white/50 px-5 py-2.5 text-sm text-white transition-colors hover:bg-white/10", FOCUS)}
+              >
+                Explore the demo
+              </a>
+            </div>
+
+            <div className="lg:col-span-5 lg:col-start-8">
+              {sent ? (
+                <div role="status" className="border-t border-white/45 pt-8">
+                  <p className="text-2xl font-medium tracking-tight">Thanks, {sent}.</p>
+                  <p className="mt-3 text-sm leading-6 text-white/85">Your request is noted. In the meantime, explore the demo above.</p>
+                </div>
+              ) : (
+                <form onSubmit={submit} className="space-y-5">
+                  {[
+                    ["name", "Name", "text", "name"],
+                    ["email", "Work email", "email", "email"],
+                    ["company", "Company", "text", "organization"],
+                  ].map(([id, label, type, ac]) => (
+                    <label key={id} className="block text-sm text-white/85">
+                      {label}
+                      <input id={id === "name" ? "lp-name" : undefined} name={id} type={type} required autoComplete={ac} className={FIELD} />
+                    </label>
+                  ))}
+                  <label className="block text-sm text-white/85">
+                    Intended use
+                    <textarea name="use" rows={2} required placeholder="What would you turn into an experience?" className={cn(FIELD, "resize-none")} />
+                  </label>
+                  <button
+                    type="submit"
+                    className={cn("mt-2 w-full rounded-full bg-lp-ink px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-black", FOCUS)}
+                  >
+                    Request access →
+                  </button>
+                  <p className="text-xs text-white/70">We only ask for the essentials.</p>
+                </form>
+              )}
+            </div>
+          </motion.div>
+        </motion.div>
       </div>
     </section>
   );
