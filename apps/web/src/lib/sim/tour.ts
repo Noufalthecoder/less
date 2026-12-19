@@ -43,9 +43,9 @@ export const TOUR_STEPS: TourStep[] = [
   {
     id: "prompt-edit",
     title: "Prompt edit with fact check",
-    route: `/app/brochures/${BROCHURE_ID}/studio?mode=prompt`,
+    route: `/app/brochures/${BROCHURE_ID}/studio?finding=fr_jargon_arch`,
     talkingPoint:
-      "Select a block and ask in plain language — 'simplify the pricing table without changing the values'. LESS. shows the change and checks every number, currency, date and commitment before you approve it.",
+      "Select a block and ask in plain language — 'add short definitions for the technical terms'. LESS. shows the change and checks every number, currency, date and commitment before you approve it.",
   },
   {
     id: "publish",
