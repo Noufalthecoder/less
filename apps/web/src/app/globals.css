@@ -167,3 +167,18 @@ h1, h2, h3, h4 {
   background: #ffe9a8;
   color: #1e1914;
 }
+
+/* ---------------------------------------------------------------- LESS. landing v2 (neutral editorial) */
+@theme {
+  --color-lp-canvas: #f5f4ef;
+  --color-lp-ink: #191b18;
+  --color-lp-muted: #666860;
+  --color-lp-surface: #e8e7df;
+  --color-lp-line: #d9d8d0;
+  --color-lp-accent: #657765;
+  --color-lp-accent-ink: #46594a;
+  --color-lp-accent-soft: #e2e9e0;
+  --color-lp-dark: #191b18;
+  --color-lp-dark-line: #34372f;
+  --color-lp-heat: #c9a24b;
+}
