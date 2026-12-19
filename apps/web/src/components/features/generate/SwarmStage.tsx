@@ -39,8 +39,8 @@ function swarmAgents(roles: ZhRole[]): Agent[] {
   const r = (i: number) => roles[i % roles.length]!.id;
   return [
     { id: "furrow-02", color: "#D7261E", path: [[0, "src-1"], [800, "src-5"], [1700, "src-9"], [2600, "src-14"], [3500, "src-16"], [4400, "src-2"]] },
-    { id: `editor-${r(1)}`, color: "#A1458F", path: [[0, `role-${r(1)}`], [1100, `lane-${r(1)}`], [2300, "kw-1"], [3400, `role-${r(1)}`], [4500, `lane-${r(1)}`]] },
-    { id: `editor-${r(2)}`, color: "#0E7490", path: [[0, `role-${r(2)}`], [1300, `lane-${r(2)}`], [2500, "kw-3"], [3700, `role-${r(2)}`]] },
+    { id: "writer-02", color: "#A1458F", path: [[0, `role-${r(1)}`], [1100, `lane-${r(1)}`], [2300, "kw-1"], [3400, `role-${r(1)}`], [4500, `lane-${r(1)}`]] },
+    { id: "writer-03", color: "#0E7490", path: [[0, `role-${r(2)}`], [1300, `lane-${r(2)}`], [2500, "kw-3"], [3700, `role-${r(2)}`]] },
     { id: "evidence-02", color: "#4F46E5", path: [[0, "src-11"], [900, `lane-${r(0)}`], [1900, "src-7"], [2900, `lane-${r(1)}`], [3900, "src-4"]] },
     { id: "factcheck-01", color: "#4D7C0F", path: [[0, "fc-numbers"], [1200, "fc-claims"], [2400, "fc-evidence"], [3600, "fc-numbers"], [4600, "fc-claims"]] },
     { id: "layout-01", color: "#DB2777", path: [[0, `lane-${r(0)}`], [1000, `lane-${r(1)}`], [2000, `lane-${r(2)}`], [3000, `role-${r(0)}`], [4200, `lane-${r(0)}`]] },
@@ -171,7 +171,7 @@ export function SwarmStage({
           <Panel title="Swarm activity" meta={<span className="font-mono text-lx-accent-ink tabular-nums">{ops} ops/s</span>} className="flex-1">
             <ul className="h-[300px] space-y-[3px] overflow-hidden font-mono text-[10.5px] leading-[1.35]" aria-live="off">
               {visibleLog.map((l, i) => (
-                <li key={`${l.at}-${l.who}`} className={cn("flex gap-1.5 truncate", i === visibleLog.length - 1 && "rounded bg-lx-cream/70")}>
+                <li key={`${i}-${l.at}-${l.who}`} className={cn("flex gap-1.5 truncate", i === visibleLog.length - 1 && "rounded bg-lx-cream/70")}>
                   <span className="shrink-0 text-lx-muted tabular-nums">{stamp(l.at)}</span>
                   <span className="shrink-0 border-l-2 pl-1 font-medium" style={{ borderColor: l.color, color: l.color }}>
                     {l.who}
@@ -232,8 +232,8 @@ export function SwarmStage({
           </div>
           {/* Mobile: compact activity */}
           <ul className="mt-3 space-y-1 font-mono text-[10.5px] lg:hidden">
-            {visibleLog.slice(-4).map((l) => (
-              <li key={`m-${l.at}-${l.who}`} className="flex gap-1.5 truncate">
+            {visibleLog.slice(-4).map((l, i) => (
+              <li key={`m-${i}-${l.at}-${l.who}`} className="flex gap-1.5 truncate">
                 <span className="shrink-0 font-medium" style={{ color: l.color }}>
                   {l.who}
                 </span>
