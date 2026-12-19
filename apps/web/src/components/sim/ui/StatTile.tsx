@@ -22,6 +22,7 @@ export function StatTile({
   delta,
   demo,
   icon,
+  tone,
   className,
 }: {
   label: React.ReactNode;
@@ -31,6 +32,8 @@ export function StatTile({
   delta?: StatDelta;
   demo?: boolean;
   icon?: React.ReactNode;
+  /** Colour the value: "good" (emerald) or "bad" (accent ink). Use sparingly. */
+  tone?: "good" | "bad";
   className?: string;
 }) {
   return (
@@ -43,7 +46,7 @@ export function StatTile({
         {demo && <DemoDataBadge />}
       </div>
       <div className="mt-2 flex items-baseline gap-1">
-        <span className="text-2xl font-semibold tabular-nums tracking-[-0.02em] text-lx-ink">{value}</span>
+        <span className={cn("text-2xl font-semibold tabular-nums tracking-[-0.02em]", tone === "good" ? "text-emerald-700" : tone === "bad" ? "text-lx-accent-ink" : "text-lx-ink")}>{value}</span>
         {unit && <span className="text-sm text-lx-muted">{unit}</span>}
       </div>
       {(delta || hint) && (

@@ -9,12 +9,12 @@ import { cn } from "@/lib/utils";
 // ------------------------------------------------------------------ button
 
 export const btn = cva(
-  "inline-flex select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent-ink/40 focus-visible:ring-offset-1 disabled:pointer-events-none disabled:opacity-45 [&_svg]:size-3.5 [&_svg]:shrink-0",
+  "inline-flex select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-lg text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent/40 focus-visible:ring-offset-1 disabled:pointer-events-none disabled:opacity-45 [&_svg]:size-3.5 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         primary: "bg-lx-ink text-white hover:bg-lx-ink/90",
-        accent: "bg-lx-accent-ink text-white hover:bg-[#a8320f]",
+        accent: "bg-lx-accent text-white hover:bg-lx-accent-ink",
         outline: "border border-lx-line bg-white text-lx-ink hover:border-[#e6d6b8] hover:bg-lx-canvas",
         ghost: "text-lx-ink hover:bg-lx-cream/70",
         danger: "border border-[#f5c2b8] bg-white text-[#9c2a12] hover:bg-[#fff1ee]",

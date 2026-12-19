@@ -17,7 +17,8 @@ import {
   ShieldCheck,
   XCircle,
 } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
+import { useReduceMotion } from "@/components/home/motion";
 import Link from "next/link";
 import * as React from "react";
 import { PageHeader, Pill, RoleChip, Section } from "@/components/sim/ui";
@@ -37,7 +38,7 @@ import { cn } from "@/lib/utils";
 import { useCopy, useOrigin } from "../hooks";
 import { brochureMeta } from "../lib/brochure-meta";
 import { factsAcrossVersions } from "../lib/diff";
-import { Btn, Switch } from "../ui";
+import { Btn, btn, Switch } from "../ui";
 import { countLocked, lockedChanges, unsupportedBlocks } from "./checklist";
 import { QrCode, qrSvgMarkup } from "./QrCode";
 
@@ -85,7 +86,7 @@ const LANG_NATIVE: Record<string, string> = { en: "English", ml: "മലയാ�
 
 export function PublishScreen({ brochureId }: { brochureId: string }) {
   const hydrated = useSimHydrated();
-  const reduced = useReducedMotion();
+  const reduced = useReduceMotion();
   const origin = useOrigin();
   const { copied, copy } = useCopy();
   const settings = usePublishSettings(brochureId);
@@ -604,7 +605,7 @@ export function PublishScreen({ brochureId }: { brochureId: string }) {
                     type="button"
                     onClick={publish}
                     disabled={blocking || !hydrated}
-                    className="flex h-10 w-full items-center justify-center gap-2 rounded-md bg-lx-accent-ink text-[14px] font-medium text-white transition-colors hover:bg-[#a8320f] disabled:cursor-not-allowed disabled:opacity-45"
+                    className={cn(btn({ variant: "accent", size: "lg" }), "w-full [&_svg]:size-4")}
                   >
                     <Rocket className="size-4" aria-hidden /> Publish v{target}
                   </button>

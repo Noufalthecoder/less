@@ -1,19 +1,28 @@
 "use client";
 
-import { ArrowUpRight, Info, RotateCcw } from "lucide-react";
+import { ArrowUpRight, Info, Presentation, RotateCcw } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import * as React from "react";
 import { LessMark } from "@/components/home/brand/LessMark";
 import { Dialog, SimButton } from "@/components/sim/ui";
 import { SHARE_PATH, WORKSPACE } from "@/lib/sim/seed";
 import { useSimStore } from "@/lib/sim/store";
+import { TOUR_STEPS } from "@/lib/sim/tour";
 import { cn } from "@/lib/utils";
 import { NAV } from "./nav";
 
 export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname() ?? "/app";
   const resetDemo = useSimStore((s) => s.resetDemo);
+  const startTour = useSimStore((s) => s.startTour);
+  const router = useRouter();
+  const beginTour = () => {
+    const here = TOUR_STEPS.findIndex((s) => s.route.split("?")[0] === pathname);
+    startTour(Math.max(0, here));
+    if (here < 0) router.push(TOUR_STEPS[0]!.route);
+    onNavigate?.();
+  };
   const [confirm, setConfirm] = React.useState(false);
   const [info, setInfo] = React.useState(false);
 
@@ -74,6 +83,14 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           <span aria-hidden className="size-1.5 rounded-full bg-lx-accent" />
           <span className="flex-1">Demo workspace</span>
           <Info aria-hidden className="size-3.5" />
+        </button>
+        <button
+          type="button"
+          onClick={beginTour}
+          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] text-lx-muted hover:bg-white/70 hover:text-lx-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent/40"
+        >
+          <Presentation aria-hidden className="size-3.5" />
+          Presenter tour
         </button>
         <button
           type="button"

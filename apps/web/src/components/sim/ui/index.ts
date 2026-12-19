@@ -7,7 +7,7 @@ export { EmptyState } from "./EmptyState";
 export { EvidenceChip, EvidenceList } from "./EvidenceChip";
 export { PageHeader } from "./PageHeader";
 export { Pill, SeverityPill, StatusPill } from "./Pills";
-export { RoleChip, roleTint } from "./RoleChip";
+export { RoleChip, roleTint, type RoleChipRole } from "./RoleChip";
 export { Section } from "./Section";
 export { StatTile, type StatDelta } from "./StatTile";
 export { Table, TBody, TD, TH, THead, TR } from "./Table";

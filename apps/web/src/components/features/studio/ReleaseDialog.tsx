@@ -1,7 +1,8 @@
 "use client";
 
 import { AlertTriangle, ArrowUpRight, Check, CheckCircle2, Copy, Globe2, Loader2, Rocket, XCircle } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
+import { useReduceMotion } from "@/components/home/motion";
 import Link from "next/link";
 import * as React from "react";
 import { Dialog, Pill } from "@/components/sim/ui";
@@ -39,7 +40,7 @@ function Row({ state, title, detail, children }: { state: State; title: React.Re
  */
 export function ReleaseDialog({ brochureId, open, onOpenChange }: { brochureId: string; open: boolean; onOpenChange: (open: boolean) => void }) {
   const meta = brochureMeta(brochureId);
-  const reduced = useReducedMotion();
+  const reduced = useReduceMotion();
   const origin = useOrigin();
   const { copied, copy } = useCopy();
   const versions = useBrochureVersions(brochureId);

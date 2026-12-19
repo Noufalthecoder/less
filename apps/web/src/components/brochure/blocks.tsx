@@ -97,7 +97,7 @@ export function ImageBlock({ content }: { content: ImageContent }) {
 }
 
 const CALLOUT = {
-  info: { icon: Info, cls: "border-sky-200 bg-sky-50 text-sky-900", label: "Note" },
+  info: { icon: Info, cls: "border-lx-line bg-lx-canvas text-lx-ink", label: "Note" },
   warning: { icon: AlertTriangle, cls: "border-amber-200 bg-amber-50 text-amber-900", label: "Warning" },
   success: { icon: CheckCircle2, cls: "border-emerald-200 bg-emerald-50 text-emerald-900", label: "Success" },
 } as const;

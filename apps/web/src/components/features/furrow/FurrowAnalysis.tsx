@@ -5,7 +5,8 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
 
 import { DemoDataBadge } from "@/components/sim/ui/DemoDataBadge";
-import { SeverityPill } from "@/components/sim/ui/Pills";
+import { Pill, SeverityPill } from "@/components/sim/ui/Pills";
+import { StatTile } from "@/components/sim/ui/StatTile";
 import { RoleChip } from "@/components/sim/ui/RoleChip";
 import { useFindingStatus, useSimHydrated, useSimStore } from "@/lib/sim/store";
 import type { FindingStatus } from "@/lib/sim/types";
@@ -72,23 +73,23 @@ export function FurrowAnalysis({ dataset }: { dataset: FurrowDataset }) {
         </div>
         <div className="flex items-center gap-2">
           <DemoDataBadge label="Sample analysis" />
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[12px] font-medium text-emerald-800">
-            <CheckCircle2 className="size-3.5" aria-hidden /> Analysis complete
-          </span>
+          <Pill tone="success">
+            <CheckCircle2 className="size-3" aria-hidden /> Analysis complete
+          </Pill>
         </div>
       </div>
 
       {/* KPI row */}
-      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Kpi label="Findings" value={findings.length} hint={`across ${dataset.pageCount} pages`} />
-        <Kpi label="High priority" value={high} tone="bad" hint="fix before publishing" />
-        <Kpi label="Unresolved" value={open} hint={resolved || dismissed ? `${resolved} resolved · ${dismissed} dismissed` : "awaiting review"} />
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatTile label="Findings" value={findings.length} hint={`across ${dataset.pageCount} pages`} />
+        <StatTile label="High priority" value={high} tone="bad" hint="fix before publishing" />
+        <StatTile label="Unresolved" value={open} hint={resolved || dismissed ? `${resolved} resolved · ${dismissed} dismissed` : "awaiting review"} />
         {dataset.doneKpi === "fixed" ? (
-          <Kpi label="Fixed" value={fixed} tone="good" hint="in brochure v2" />
+          <StatTile label="Fixed" value={fixed} tone="good" hint="in brochure v2" />
         ) : (
-          <Kpi label="Rewrites ready" value={rewrites} tone="good" hint="checked against the source" />
+          <StatTile label="Rewrites ready" value={rewrites} tone="good" hint="checked against the source" />
         )}
-      </dl>
+      </div>
 
       {/* Chart row */}
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -158,18 +159,6 @@ export function FurrowAnalysis({ dataset }: { dataset: FurrowDataset }) {
   );
 }
 
-function Kpi({ label, value, hint, tone }: { label: string; value: number; hint: string; tone?: "good" | "bad" }) {
-  return (
-    <div className="min-w-0 rounded-xl border border-lx-line bg-white px-4 py-3">
-      <dt className="text-[12px] font-medium text-lx-muted">{label}</dt>
-      <dd className={cn("mt-1 text-[26px] leading-none font-semibold tracking-[-0.02em]", tone === "bad" ? "text-[#B0241C]" : tone === "good" ? "text-emerald-700" : "text-lx-ink")}>
-        {value}
-      </dd>
-      <dd className="mt-1.5 truncate text-[11.5px] text-lx-muted">{hint}</dd>
-    </div>
-  );
-}
-
 function Chip({ on, onClick, label, count }: { on: boolean; onClick: () => void; label: string; count: number }) {
   return (
     <button
@@ -213,7 +202,7 @@ function FindingRow({ finding: f, n, status, onOpen }: { finding: FurrowFinding;
             </span>
             <span className="hidden items-center gap-1 sm:inline-flex">
               {f.roles.slice(0, 3).map((r) => (
-                <RoleChip key={r.label} role={r.tint} label={r.label} size="xs" showIcon={false} />
+                <RoleChip key={r.label} role={r.tint} label={r.label} size="xs" />
               ))}
             </span>
             {state && (

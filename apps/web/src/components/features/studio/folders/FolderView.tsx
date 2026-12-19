@@ -3,7 +3,7 @@
 import { BarChart3, Eye, FileText, FolderOpen, History, Loader2, PencilLine, Rocket, Sparkles } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
-import { EmptyState, Pill } from "@/components/sim/ui";
+import { EmptyState, PageHeader, Pill, simButton } from "@/components/sim/ui";
 import { FOLDERS } from "@/lib/sim/registry";
 import { type FolderBrochure, useFolders, useSimHydrated, useSimStore, useZenoHosp } from "@/lib/sim/store";
 import { ZH_FILENAME, ZH_FOLDER_ID, ZH_ROUTES } from "@/lib/sim/zenohosp/constants";
@@ -13,8 +13,7 @@ import { brochureStatus, timeAgo, usePublishedVersions, versionState } from "../
 import { ReleaseDialog } from "../ReleaseDialog";
 import { StakeholderChip } from "../StakeholderChip";
 
-const action =
-  "relative z-10 inline-flex h-8 items-center gap-1.5 rounded-md border border-lx-line bg-white px-2.5 text-[12.5px] font-medium text-lx-ink transition-colors hover:bg-lx-canvas [&_svg]:size-3.5";
+const action = cn(simButton({ variant: "outline", size: "sm" }), "relative z-10");
 
 /** /app/brochures/folder/[folderId] — the brochures generated from one source document, with versions. */
 export function FolderView({ folderId }: { folderId: string }) {
@@ -25,20 +24,10 @@ export function FolderView({ folderId }: { folderId: string }) {
   const view = folders.find((f) => f.id === folderId);
   const [releaseId, setReleaseId] = React.useState<string | null>(null);
 
-  const crumbs = (
-    <nav aria-label="Breadcrumb" className="mb-2 flex items-center gap-1 text-[12.5px] text-lx-muted">
-      <Link href="/app/brochures" className="hover:text-lx-ink">
-        Brochures
-      </Link>
-      <span aria-hidden>/</span>
-      <span className="text-lx-ink">{folder?.name ?? "Folder"}</span>
-    </nav>
-  );
-
   if (!folder) {
     return (
       <div>
-        {crumbs}
+        <PageHeader eyebrow="Brochure folder" title="Folder not found" />
         <div className="rounded-xl border border-lx-line bg-white">
           <EmptyState
             icon={<FolderOpen aria-hidden />}
@@ -60,42 +49,41 @@ export function FolderView({ folderId }: { folderId: string }) {
 
   return (
     <div>
-      <header className="pb-6">
-        {crumbs}
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div className="min-w-0">
-            <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-lx-ink sm:text-2xl">{folder.name}</h1>
-            <p className="mt-1.5 text-sm leading-relaxed text-lx-muted">{folder.description}</p>
-            {hydrated && (
-              <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-lx-muted">
-                <Link href={`/app/documents/${folder.documentId}`} className="inline-flex items-center gap-1 hover:text-lx-ink">
-                  <FileText className="size-3.5" aria-hidden /> {isZh ? ZH_FILENAME : "Source document"}
-                </Link>
-                <span aria-hidden>·</span>
-                <span>
-                  {count} brochure{count === 1 ? "" : "s"}
-                </span>
-                {view?.updatedAt && (
-                  <>
-                    <span aria-hidden>·</span>
-                    <span>Updated {timeAgo(view.updatedAt)}</span>
-                  </>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
-        {hydrated && isZh && zh.generation && zh.generation.keywords.length > 0 && (
-          <p className="mt-4 flex flex-wrap items-center gap-1.5 text-[12px] text-lx-muted">
-            <Sparkles className="size-3.5 text-lx-accent-ink" aria-hidden /> Generated with keywords
-            {zh.generation.keywords.map((k) => (
-              <span key={k} className="rounded-full bg-lx-cream px-2 py-0.5 text-[11.5px] font-medium text-lx-ink">
-                {k}
+      <PageHeader
+        eyebrow="Brochure folder"
+        title={folder.name}
+        description={folder.description}
+        meta={
+          hydrated && (
+            <>
+              <Link href={`/app/documents/${folder.documentId}`} className="inline-flex items-center gap-1 hover:text-lx-ink">
+                <FileText className="size-3.5" aria-hidden /> {isZh ? ZH_FILENAME : "Source document"}
+              </Link>
+              <span aria-hidden>·</span>
+              <span>
+                {count} brochure{count === 1 ? "" : "s"}
               </span>
-            ))}
-          </p>
-        )}
-      </header>
+              {view?.updatedAt && (
+                <>
+                  <span aria-hidden>·</span>
+                  <span>Updated {timeAgo(view.updatedAt)}</span>
+                </>
+              )}
+              {isZh && zh.generation && zh.generation.keywords.length > 0 && (
+                <>
+                  <span aria-hidden>·</span>
+                  <span className="inline-flex flex-wrap items-center gap-1.5">
+                    <Sparkles className="size-3.5 text-lx-accent-ink" aria-hidden /> Keywords
+                    {zh.generation.keywords.map((k) => (
+                      <Pill key={k}>{k}</Pill>
+                    ))}
+                  </span>
+                </>
+              )}
+            </>
+          )
+        }
+      />
 
       {!hydrated ? (
         <div className="flex h-40 items-center justify-center text-[13px] text-lx-muted">
@@ -115,7 +103,7 @@ export function FolderView({ folderId }: { folderId: string }) {
               isZh ? (
                 <Link
                   href={ZH_ROUTES.furrow}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-lx-ink px-3.5 text-[13px] font-medium text-white hover:bg-lx-ink/90"
+                  className={simButton({ variant: "primary" })}
                 >
                   Open Furrow analysis
                 </Link>
@@ -164,7 +152,10 @@ function BrochureRow({ item, onPublish }: { item: FolderBrochure; onPublish: () 
           <p className="mt-1.5 text-[12px] text-lx-muted">
             {pages} pages · updated {timeAgo(updated)}
           </p>
-          <ol className="relative z-10 mt-2.5 flex flex-wrap items-center gap-1.5" aria-label="Versions, newest first">
+          <ol className="relative z-10 mt-3 flex flex-wrap items-center gap-1.5" aria-label="Versions, newest first">
+            <li aria-hidden className="mr-0.5 text-[11px] font-medium uppercase tracking-[0.08em] text-lx-muted">
+              Versions
+            </li>
             {item.hasDraft && (
               <li>
                 <Link href={href} className="inline-flex items-center gap-1 rounded-full border border-dashed border-[#e6d6b8] bg-lx-cream/50 px-2 py-0.5 text-[11.5px] font-medium text-lx-ink hover:bg-lx-cream">
@@ -203,7 +194,7 @@ function BrochureRow({ item, onPublish }: { item: FolderBrochure; onPublish: () 
           <Link href={editHref(id)} className={action}>
             <PencilLine aria-hidden /> Edit
           </Link>
-          <button type="button" onClick={onPublish} className={cn(action, "border-transparent bg-lx-ink text-white hover:bg-lx-ink/90")}>
+          <button type="button" onClick={onPublish} className={cn(simButton({ variant: "primary", size: "sm" }), "relative z-10")}>
             <Rocket aria-hidden /> Publish
           </button>
           {meta?.isNorthwind && (

@@ -1,12 +1,13 @@
 "use client";
 
 import { ArrowUpRight, FileText, Loader2, PencilLine, Rocket } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
+import { useReduceMotion } from "@/components/home/motion";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import * as React from "react";
 import { BrochureRenderer } from "@/components/brochure/BrochureRenderer";
-import { EmptyState, Pill } from "@/components/sim/ui";
+import { EmptyState, PageHeader, Pill, SimButton, simButton } from "@/components/sim/ui";
 import { FOLDERS } from "@/lib/sim/registry";
 import { useBrochureVersions, usePublishSettings, useSimHydrated, useStudioPages } from "@/lib/sim/store";
 import type { Page } from "@/lib/types";
@@ -16,7 +17,6 @@ import { brochureStatus, timeAgo, usePublishedVersions, VERSION_STATE_LABEL, ver
 import { ReleaseDialog } from "../ReleaseDialog";
 import { StakeholderChip } from "../StakeholderChip";
 import { StudioWorkspace } from "../StudioWorkspace";
-import { Btn } from "../ui";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -31,7 +31,7 @@ export function BrochureView({ brochureId }: { brochureId: string }) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
-  const reduced = useReducedMotion();
+  const reduced = useReduceMotion();
   const mode = params.get("mode") === "edit" ? "edit" : "preview";
   const pageParam = params.get("page");
   const [releaseOpen, setReleaseOpen] = React.useState(false);
@@ -154,34 +154,30 @@ function Preview({ brochureId, onEdit, onRelease }: { brochureId: string; onEdit
   return (
     <div>
       {/* ------------------------------------------------------------ header */}
-      <header className="pb-6">
-        <nav aria-label="Breadcrumb" className="mb-2 flex items-center gap-1 text-[12.5px] text-lx-muted">
-          <Link href="/app/brochures" className="hover:text-lx-ink">
-            Brochures
-          </Link>
-          {folder && (
-            <>
-              <span aria-hidden>/</span>
-              <Link href={folderHref(folder.id)} className="hover:text-lx-ink">
-                {folder.name}
-              </Link>
-            </>
-          )}
-        </nav>
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div className="min-w-0">
-            <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-lx-ink sm:text-2xl">{meta.title}</h1>
-            <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs text-lx-muted">
-              <StakeholderChip roleId={meta.zhRole?.id} label={meta.zhRole?.label} />
-              <Pill tone={status.tone}>{status.label}</Pill>
-              <span>{pages.length} pages</span>
-              <span aria-hidden>·</span>
-              <Link href={meta.sourceHref} className="inline-flex items-center gap-1 hover:text-lx-ink">
-                <FileText className="size-3.5" aria-hidden /> {meta.sourceFilename}
-              </Link>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
+      <PageHeader
+        eyebrow={
+          folder ? (
+            <Link href={folderHref(folder.id)} className="hover:underline">
+              {folder.name} · Brochure
+            </Link>
+          ) : (
+            "Brochure"
+          )
+        }
+        title={meta.title}
+        meta={
+          <>
+            <StakeholderChip roleId={meta.zhRole?.id} label={meta.zhRole?.label} />
+            <Pill tone={status.tone}>{status.label}</Pill>
+            <span>{pages.length} pages</span>
+            <span aria-hidden>·</span>
+            <Link href={meta.sourceHref} className="inline-flex items-center gap-1 hover:text-lx-ink">
+              <FileText className="size-3.5" aria-hidden /> {meta.sourceFilename}
+            </Link>
+          </>
+        }
+        actions={
+          <>
             <label className="sr-only" htmlFor="pv-version">
               Version
             </label>
@@ -189,7 +185,7 @@ function Preview({ brochureId, onEdit, onRelease }: { brochureId: string; onEdit
               id="pv-version"
               value={String(view)}
               onChange={(e) => setView(e.target.value)}
-              className="h-9 rounded-md border border-lx-line bg-white px-2.5 text-[13px] font-medium text-lx-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent-ink/25"
+              className={cn(simButton({ variant: "outline" }), "pr-2 text-[13px]")}
             >
               {isDraft && <option value="draft">Draft · unpublished edits</option>}
               {[...versions].reverse().map((v) => (
@@ -198,35 +194,32 @@ function Preview({ brochureId, onEdit, onRelease }: { brochureId: string; onEdit
                 </option>
               ))}
             </select>
-            <Btn variant="outline" size="lg" onClick={() => onEdit()}>
+            <SimButton variant="outline" onClick={() => onEdit()}>
               <PencilLine aria-hidden /> Edit
-            </Btn>
-            <Btn variant="accent" size="lg" onClick={onRelease}>
+            </SimButton>
+            <SimButton variant="accent" onClick={onRelease}>
               <Rocket aria-hidden /> Release &amp; publish
-            </Btn>
+            </SimButton>
             {live > 0 && (
-              <a
-                href={settings.sharePath}
-                target="_blank"
-                rel="noopener"
-                className="inline-flex h-10 items-center gap-1 rounded-md px-2.5 text-[13px] font-medium text-lx-ink hover:bg-lx-cream/70"
-              >
-                Reader <ArrowUpRight className="size-3.5" aria-hidden />
-              </a>
+              <SimButton variant="ghost" asChild>
+                <a href={settings.sharePath} target="_blank" rel="noopener">
+                  Reader <ArrowUpRight aria-hidden />
+                </a>
+              </SimButton>
             )}
-          </div>
-        </div>
-        {!isLatestView && viewVersion && (
-          <p className="mt-4 rounded-lg border border-lx-line bg-white px-3.5 py-2 text-[12.5px] text-lx-muted">
-            Viewing <strong className="font-medium text-lx-ink">v{viewVersion.version}</strong> ({stateOf(viewVersion.version).toLowerCase()}
-            {publishedAt(viewVersion.version) ? `, published ${timeAgo(publishedAt(viewVersion.version))}` : ""}). Editing starts from the{" "}
-            {isDraft ? "current draft" : `latest version, v${latest?.version}`}.{" "}
-            <button type="button" onClick={() => setView("draft")} className="font-medium text-lx-accent-ink hover:underline">
-              View latest
-            </button>
-          </p>
-        )}
-      </header>
+          </>
+        }
+      />
+      {!isLatestView && viewVersion && (
+        <p className="-mt-2 mb-6 rounded-lg border border-lx-line bg-white px-3.5 py-2 text-[12.5px] text-lx-muted">
+          Viewing <strong className="font-medium text-lx-ink">v{viewVersion.version}</strong> ({stateOf(viewVersion.version).toLowerCase()}
+          {publishedAt(viewVersion.version) ? `, published ${timeAgo(publishedAt(viewVersion.version))}` : ""}). Editing starts from the{" "}
+          {isDraft ? "current draft" : `latest version, v${latest?.version}`}.{" "}
+          <button type="button" onClick={() => setView("draft")} className="font-medium text-lx-accent-ink hover:underline">
+            View latest
+          </button>
+        </p>
+      )}
 
       {/* ------------------------------------------------------------ page chips (small screens) */}
       <nav aria-label="Pages" className="sticky top-14 z-20 -mx-4 mb-4 border-b border-lx-line bg-lx-canvas/95 px-4 py-2 backdrop-blur sm:-mx-8 sm:px-8 lg:hidden">

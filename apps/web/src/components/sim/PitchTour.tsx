@@ -8,7 +8,8 @@
  * (used in the reader so a shared link looks clean).
  */
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Presentation, X } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
+import { useReduceMotion } from "@/components/home/motion";
 import { usePathname, useRouter } from "next/navigation";
 import * as React from "react";
 import { useSimHydrated, useSimStore } from "@/lib/sim/store";
@@ -29,7 +30,7 @@ export function PitchTour({ showWhenInactive = true }: { showWhenInactive?: bool
   const { startTour, stopTour, setTourStep, setTourCardOpen } = useSimStore.getState();
   const router = useRouter();
   const pathname = usePathname();
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const total = TOUR_STEPS.length;
   const step = TOUR_STEPS[Math.min(tour.step, total - 1)]!;
 

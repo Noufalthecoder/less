@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
+import { useReduceMotion } from "@/components/home/motion";
 import { roleById, TINT } from "@/components/home/roles";
 import { RoleChip } from "@/components/sim/ui";
 import { ROLE_IDS, ROLE_LABEL } from "@/lib/sim/seed";
@@ -22,7 +23,7 @@ function curve(ax: number, ay: number, bx: number, by: number) {
  * A calmer, static-first sibling of the landing page's Collective field.
  */
 export function Convergence({ view }: { view: CollectiveView }) {
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const roles = ROLE_IDS.map((id, i) => ({ id, x: 96, y: 40 + i * 60, tint: TINT[roleById(id).tint] }));
   const concepts = [
     { id: "req", label: "Requirements", value: `${view.counts.addressed}/${view.counts.requirements}`, note: "addressed", y: 90 },

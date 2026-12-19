@@ -29,17 +29,19 @@
 
 :root {
   --background: #ffffff;
-  --foreground: #0f172a;
-  --muted: #f4f5f7;
-  --muted-foreground: #64748b;
-  --border: #e5e7eb;
-  --input: #e5e7eb;
-  --ring: #94a3b8;
+  /* Base (shadcn) tokens follow the warm lx-* palette so the brochure renderer, reader and
+     product shell read as one product (no cool slate greys). */
+  --foreground: #1e1914;
+  --muted: #fbf6ea;
+  --muted-foreground: #6e665c;
+  --border: #ede3cf;
+  --input: #ede3cf;
+  --ring: #d9c6a3;
   --card: #ffffff;
-  --primary: #0f172a;
+  --primary: #1e1914;
   --primary-foreground: #ffffff;
-  --secondary: #f1f5f9;
-  --accent: #f1f5f9;
+  --secondary: #f8f1e1;
+  --accent: #f8f1e1;
   --destructive: #dc2626;
   /* Brochure accent; overridden per brochure via theme.primary */
   --brand: #2563eb;

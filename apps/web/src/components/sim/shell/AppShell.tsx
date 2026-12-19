@@ -36,7 +36,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             {children}
           </main>
         </div>
-        <PitchTour />
+        <PitchTour showWhenInactive={false} />
       </div>
     </TopBarSlotProvider>
   );

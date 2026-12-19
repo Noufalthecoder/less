@@ -36,7 +36,7 @@ import { canEditBlock, guardBlockChanges, lockInfo } from "./lib/locks";
 import { PageOutline } from "./PageOutline";
 import { PropertiesPanel } from "./PropertiesPanel";
 import { type Device, StudioCanvas } from "./StudioCanvas";
-import { Btn, ConfirmDialog, TabPanel, Tabs } from "./ui";
+import { Btn, btn, ConfirmDialog, TabPanel, Tabs } from "./ui";
 
 type PanelTab = "chat" | "properties" | "evidence" | "ai";
 const AUTOSAVE_MS = 600;
@@ -507,16 +507,16 @@ export function StudioWorkspace({ brochureId, variant = "classic", initialPageId
                 onRelease();
               }}
               disabled={!initialized}
-              className="inline-flex h-7 items-center gap-1.5 rounded-md bg-lx-accent-ink px-3 text-[12.5px] font-medium text-white hover:bg-[#a8320f] disabled:opacity-50"
+              className={btn({ variant: "accent", size: "sm" })}
             >
-              <Rocket className="size-3.5" aria-hidden /> Release &amp; publish
+              <Rocket aria-hidden /> Release &amp; publish
             </button>
           ) : (
             <Link
               href={`/app/brochures/${brochureId}/publish`}
-              className="inline-flex h-7 items-center gap-1.5 rounded-md bg-lx-accent-ink px-3 text-[12.5px] font-medium text-white hover:bg-[#a8320f]"
+              className={btn({ variant: "accent", size: "sm" })}
             >
-              <Rocket className="size-3.5" aria-hidden /> Review &amp; publish
+              <Rocket aria-hidden /> Review &amp; publish
             </Link>
           )}
         </div>

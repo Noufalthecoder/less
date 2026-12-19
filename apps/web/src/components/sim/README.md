@@ -109,10 +109,10 @@ Role labels in `share.roles` match `Page.role_tags` (`"CEO"`, `"CFO"`, `"CTO"`, 
 | --- | --- |
 | `PageHeader` | `eyebrow`, `title`, `description`, `actions`, `meta` — top of every page |
 | `Section` | white card with header (`title`, `description`, `actions`, `badge`), `flush` for tables |
-| `StatTile` | KPI; `demo` adds the Demo data badge; `delta={{value, direction, good, label}}` |
+| `StatTile` | KPI; `demo` adds the Demo data badge; `delta={{value, direction, good, label}}`; `tone="good" \| "bad"` colours the value |
 | `DemoDataBadge` | **required** on every simulated metric / chart / reader-activity block |
 | `SeverityPill` (1–3), `StatusPill` (addressed/partial/gap), `Pill` (neutral/accent/success/ink) | status |
-| `RoleChip` | stakeholder chip, tint matches landing roles; `size="xs"` in tables |
+| `RoleChip` | the only stakeholder chip: any role id (incl. landing ids like `dev`), no role = "All stakeholders"; `size="xs"` in tables |
 | `EvidenceChip`, `EvidenceList` | `p. 7 · 7.3 Usage` chip; hover/focus shows the quote; dashed = author addendum |
 | `EmptyState`, `ComingNext` | empty and placeholder states |
 | `Dialog` | accessible modal (`title`, `description`, `footer`, `size`) |

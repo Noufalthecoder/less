@@ -4,23 +4,16 @@ import { Sparkles } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { SimButton } from "@/components/sim/ui/Button";
+import { SimButton, simButton } from "@/components/sim/ui/Button";
+import { focusRing } from "@/components/sim/ui/tokens";
 import { TopBarActions } from "@/components/sim/ui/TopBarActions";
-import { cn } from "@/lib/utils";
 
 import { DocTabs } from "./DocTabs";
 
-export const FOCUS_RING =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent/40 focus-visible:ring-offset-1 focus-visible:ring-offset-white";
-
-export const BTN_PRIMARY = cn(
-  "inline-flex h-9 items-center gap-2 rounded-lg bg-lx-ink px-3.5 text-[13px] font-medium text-white transition-colors hover:bg-lx-ink/90 disabled:opacity-50",
-  FOCUS_RING,
-);
-export const BTN_SECONDARY = cn(
-  "inline-flex h-9 items-center gap-2 rounded-lg border border-lx-line bg-white px-3.5 text-[13px] font-medium text-lx-ink transition-colors hover:bg-lx-canvas disabled:opacity-50",
-  FOCUS_RING,
-);
+/** Aliases of the shared recipes (kept for existing imports). */
+export const FOCUS_RING = focusRing;
+export const BTN_PRIMARY = simButton({ variant: "primary" });
+export const BTN_SECONDARY = simButton({ variant: "outline" });
 
 /** Title block + Overview · Furrow Analysis tabs shared by every document page. */
 export function DocHeader({
@@ -58,6 +51,7 @@ export function DocHeader({
         </TopBarActions>
       )}
       <div className="min-w-0">
+        <div className="mb-1.5 text-[11px] font-medium uppercase tracking-[0.08em] text-lx-accent-ink">Document</div>
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="text-[22px] leading-tight font-semibold tracking-[-0.02em] text-lx-ink sm:text-2xl">{title}</h1>
           {badge}

@@ -1,15 +1,22 @@
+import { Users } from "lucide-react";
 import { ROLES, TINT } from "@/components/home/roles";
 import { ROLE_LABEL } from "@/lib/sim/seed/stakeholders";
 import type { StakeholderRoleId } from "@/lib/sim/types";
 import { cn } from "@/lib/utils";
 
+/** Any role id known to the product: the six proposal stakeholders or a landing role (e.g. "dev"). */
+export type RoleChipRole = StakeholderRoleId | (string & {});
+
 /** Role metadata (icon) and warm tint classes, shared with the landing page's ROLES (same ids). */
-export function roleTint(role: StakeholderRoleId) {
-  const r = ROLES.find((x) => x.id === role);
+export function roleTint(role: RoleChipRole | undefined) {
+  const r = role ? ROLES.find((x) => x.id === role) : undefined;
   return { role: r, tint: TINT[r?.tint ?? "cream"] };
 }
 
-/** Stakeholder chip with the role's warm tint (consistent with the landing page). */
+/**
+ * The one stakeholder chip of the product, with the role's warm tint (consistent with the landing
+ * page). Without a role it reads "All stakeholders".
+ */
 export function RoleChip({
   role,
   size = "sm",
@@ -17,7 +24,7 @@ export function RoleChip({
   label,
   className,
 }: {
-  role: StakeholderRoleId;
+  role?: RoleChipRole;
   size?: "xs" | "sm";
   showIcon?: boolean;
   /** Override text (defaults to the role label, e.g. "CFO"). */
@@ -25,7 +32,8 @@ export function RoleChip({
   className?: string;
 }) {
   const { role: r, tint } = roleTint(role);
-  const Icon = r?.icon;
+  const Icon = r?.icon ?? (role ? undefined : Users);
+  const text = label ?? (role ? (ROLE_LABEL[role as StakeholderRoleId] ?? r?.title ?? role) : "All stakeholders");
   return (
     <span
       className={cn(
@@ -37,7 +45,7 @@ export function RoleChip({
       )}
     >
       {showIcon && Icon && <Icon aria-hidden className={size === "xs" ? "size-3" : "size-3.5"} />}
-      {label ?? ROLE_LABEL[role]}
+      {text}
     </span>
   );
 }

@@ -171,7 +171,7 @@ function Overview({ studioHref, generate, src, initialChunk }: { studioHref?: st
         )}
 
         {/* thumbnail strip */}
-        <ol className="mt-4 flex gap-1.5 overflow-x-auto pb-1" aria-label="Pages">
+        <ol className="mt-4 flex flex-wrap gap-1.5" aria-label="Pages">
           {allPages.map((p) => (
             <li key={p.number}>
               <button
@@ -267,6 +267,7 @@ function ExtractionSummary({
         </ul>
       </div>
 
+      {money.length + dates.length + commitments.length > 0 && (
       <div className="rounded-xl border border-lx-line bg-white p-4">
         <ExtractGroup icon={Coins} label="Amounts" count={money.length}>
           <ul className="flex flex-wrap gap-1.5 text-[12.5px]">
@@ -309,6 +310,7 @@ function ExtractionSummary({
           </ul>
         </ExtractGroup>
       </div>
+      )}
 
       <div className="rounded-xl border border-lx-line bg-white p-4">
         <Mono>Ingestion</Mono>
@@ -336,7 +338,7 @@ function ExtractGroup({
   children: ReactNode;
   last?: boolean;
 }) {
-  if (count === 0 && !last) return null;
+  if (count === 0) return null;
   return (
     <div className={cn(!last && "mb-4 border-b border-lx-line pb-4")}>
       <div className="mb-2 flex items-center gap-2">
