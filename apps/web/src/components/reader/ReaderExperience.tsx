@@ -5,6 +5,8 @@ import * as React from "react";
 import { type AskTarget, BrochureRenderer } from "@/components/brochure/BrochureRenderer";
 import { ChatPanel, isNotSpecified, type ResolvedCitation } from "@/components/chat/ChatPanel";
 import { type ChatContext, type ChatMessage, useReaderChat } from "@/components/chat/useReaderChat";
+import { useVoiceAgent } from "@/components/chat/useVoiceAgent";
+import { voiceStyleForRole } from "@/lib/voice";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import type { ReaderBackend } from "@/lib/api";
@@ -157,8 +159,10 @@ export function ReaderExperience({
   };
 
   // ------------------------------------------------------------ chat
+  const voiceRef = React.useRef<((text: string) => void) | null>(null);
   const onAnswered = React.useCallback(
     (answer: ChatMessage, question: string, ctx: ChatContext) => {
+      voiceRef.current?.(answer.text);
       if (!recorder || !sessionId) return;
       const block = brochure.pages.find((p) => p.id === ctx.pageId)?.blocks.find((b) => b.id === ctx.blockId);
       const id = recorder.question({
@@ -186,6 +190,18 @@ export function ReaderExperience({
   );
 
   const chat = useReaderChat({ backend, sessionId, language, onAnswered, onRated });
+
+  // ------------------------------------------------------------ voice agent (mic -> chat -> spoken reply)
+  const voiceAgent = useVoiceAgent({
+    backend,
+    sessionId,
+    language,
+    style: voiceStyleForRole(role, prefs?.otherRole),
+    onTranscript: (text) => chat.ask(text, context ?? pageContext()),
+  });
+  React.useEffect(() => {
+    voiceRef.current = voiceAgent.onAnswerReady;
+  });
 
   const shareWithSeller = (localId: string) => {
     const id = questionIds.current.get(localId);
@@ -349,6 +365,7 @@ export function ReaderExperience({
       sellerName={branding.sellerShort}
       suggestions={audience?.starters ?? ROLE_STARTERS[role ?? "other"]}
       live={live}
+      voice={voiceAgent.available ? voiceAgent.controls : undefined}
     />
   );
 

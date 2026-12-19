@@ -60,6 +60,7 @@ class SttResponse(BaseModel):
 class TtsRequest(BaseModel):
     text: str = Field(min_length=1)
     language: str = Field(default="en", min_length=2, max_length=8)
+    style: Literal["professional", "conversational", "technical"] = "professional"
 
 
 class HealthResponse(BaseModel):

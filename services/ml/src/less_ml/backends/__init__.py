@@ -29,7 +29,7 @@ class SttEngine(Protocol):
 
 
 class TtsEngine(Protocol):
-    def synthesize(self, text: str, language: str) -> tuple[Any, int]: ...
+    def synthesize(self, text: str, language: str, style: str = ...) -> tuple[Any, int]: ...
 
 
 def build_providers(settings: Settings) -> list[ModelProvider]:

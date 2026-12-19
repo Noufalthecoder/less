@@ -44,7 +44,7 @@ class FakeStt:
 class FakeTts:
     sleep = 0.0
 
-    def synthesize(self, text: str, language: str) -> tuple[Any, int]:
+    def synthesize(self, text: str, language: str, style: str = "professional") -> tuple[Any, int]:
         time.sleep(self.sleep)
         return [0.0, 0.5, -0.5, 1.0] * 100, 16_000
 

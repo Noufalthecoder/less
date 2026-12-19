@@ -8,6 +8,8 @@ import {
   HelpCircle,
   Loader2,
   Mic,
+  Volume2,
+  VolumeX,
   PanelLeftClose,
   SendHorizontal,
   Square,
@@ -21,6 +23,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import type { Citation, FeedbackRating } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import type { ChatContext, ChatMessage } from "./useReaderChat";
+import type { VoiceControls } from "./useVoiceAgent";
 
 /** A citation resolved against the brochure so it can be shown (and scrolled to) as a page/section chip. */
 export interface ResolvedCitation {
@@ -58,6 +61,8 @@ export interface ChatPanelProps {
   suggestions?: string[];
   /** Show the "Live · qwen2.5" marker. */
   live?: boolean;
+  /** Voice agent controls; the mic is shown disabled when omitted. */
+  voice?: VoiceControls;
 }
 
 /** Heuristic: did the answer say the source is silent? (The API also flags `unsupported`.) */
@@ -269,6 +274,7 @@ export function ChatPanel({
   sellerName = "the seller",
   suggestions,
   live,
+  voice,
 }: ChatPanelProps) {
   const [draft, setDraft] = React.useState("");
   const scrollRef = React.useRef<HTMLDivElement>(null);
@@ -375,6 +381,12 @@ export function ChatPanel({
       <form onSubmit={submit} className="space-y-2 border-t border-lx-line bg-white p-3">
         {context && <ContextChip context={context} onClear={onClearContext} />}
         {disabled && disabledReason && <p className="text-xs text-lx-red">{disabledReason}</p>}
+        {voice?.error && (
+          <p className="text-xs text-lx-red" role="alert">
+            {voice.error}
+          </p>
+        )}
+        {voice?.micState === "recording" && <p className="text-xs text-lx-muted">Listening… tap the mic again to send.</p>}
         <div className="flex items-end gap-2">
           <textarea
             ref={inputRef}
@@ -393,18 +405,56 @@ export function ChatPanel({
             className="min-h-[60px] w-full flex-1 resize-none rounded-lg border border-lx-line bg-white px-3 py-2 text-base text-lx-ink placeholder:text-lx-muted focus-visible:border-lx-coral focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent/30 disabled:opacity-50 md:text-sm"
           />
           <div className="flex flex-col gap-1.5">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <span
-                  tabIndex={0}
-                  aria-label="Voice — coming next"
-                  className="inline-flex size-9 cursor-not-allowed items-center justify-center rounded-lg border border-lx-line text-lx-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent"
-                >
+            {voice ? (
+              <button
+                type="button"
+                onClick={voice.toggleMic}
+                disabled={disabled || pending || voice.micState === "transcribing"}
+                aria-pressed={voice.micState === "recording"}
+                aria-label={voice.micState === "recording" ? "Stop recording" : "Ask by voice"}
+                className={cn(
+                  "inline-flex size-9 items-center justify-center rounded-lg border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent disabled:opacity-40",
+                  voice.micState === "recording"
+                    ? "animate-pulse border-lx-red bg-lx-red text-white"
+                    : "border-lx-line text-lx-ink hover:bg-lx-canvas",
+                )}
+              >
+                {voice.micState === "transcribing" ? (
+                  <Loader2 className="size-4 animate-spin" aria-hidden />
+                ) : (
                   <Mic className="size-4" aria-hidden />
-                </span>
-              </TooltipTrigger>
-              <TooltipContent side="top">Voice — coming next</TooltipContent>
-            </Tooltip>
+                )}
+              </button>
+            ) : (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span
+                    tabIndex={0}
+                    aria-label="Voice unavailable"
+                    className="inline-flex size-9 cursor-not-allowed items-center justify-center rounded-lg border border-lx-line text-lx-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent"
+                  >
+                    <Mic className="size-4" aria-hidden />
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent side="top">Voice unavailable here</TooltipContent>
+              </Tooltip>
+            )}
+            {voice && (
+              <button
+                type="button"
+                onClick={voice.speaking ? voice.stopSpeaking : voice.toggleVoiceReplies}
+                aria-pressed={voice.voiceReplies}
+                aria-label={voice.speaking ? "Stop voice reply" : voice.voiceReplies ? "Turn voice replies off" : "Turn voice replies on"}
+                className={cn(
+                  "inline-flex size-9 items-center justify-center rounded-lg border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent",
+                  voice.voiceReplies || voice.speaking
+                    ? "border-lx-accent bg-lx-accent/10 text-lx-accent-ink"
+                    : "border-lx-line text-lx-muted hover:bg-lx-canvas",
+                )}
+              >
+                {voice.voiceReplies || voice.speaking ? <Volume2 className="size-4" aria-hidden /> : <VolumeX className="size-4" aria-hidden />}
+              </button>
+            )}
             {pending ? (
               <button
                 type="button"

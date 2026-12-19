@@ -76,8 +76,10 @@ class MLServiceClient:
         resp.raise_for_status()
         return SttResult.model_validate(resp.json())
 
-    async def tts(self, text: str, language: str) -> bytes:
-        resp = await self._client.post("/tts", json={"text": text, "language": language})
+    async def tts(self, text: str, language: str, style: str = "professional") -> bytes:
+        resp = await self._client.post(
+            "/tts", json={"text": text, "language": language, "style": style}
+        )
         resp.raise_for_status()
         return resp.content
 

@@ -60,7 +60,7 @@ async def tts(body: TtsRequest, state: Annotated[AppState, Depends(get_state)]) 
     model = KOKORO if lang in KOKORO_LANGS else INDIC_TTS
 
     def run(engine: Any) -> bytes:
-        samples, sample_rate = engine.synthesize(text, lang)
+        samples, sample_rate = engine.synthesize(text, lang, body.style)
         return encode_wav(samples, sample_rate)
 
     wav: bytes = await state.registry.run(

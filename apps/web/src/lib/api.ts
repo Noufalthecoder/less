@@ -102,12 +102,47 @@ export async function* streamChat(body: ChatRequest, signal?: AbortSignal): Asyn
   yield* readChatStream(res.body, signal);
 }
 
+export interface TranscribeResult {
+  text: string;
+  language: string | null;
+}
+
+export interface SpeakRequest {
+  session_id: string;
+  text: string;
+  language: "en" | "ml" | "ta" | "hi";
+  style: "professional" | "conversational" | "technical";
+}
+
+/** POST /voice/transcribe (multipart audio) -> text. */
+export async function transcribeAudio(sessionId: string, audio: Blob, language?: string): Promise<TranscribeResult> {
+  const fd = new FormData();
+  fd.append("session_id", sessionId);
+  if (language) fd.append("language", language);
+  fd.append("file", audio, audio.type.includes("ogg") ? "audio.ogg" : "audio.webm");
+  return request<TranscribeResult>("/voice/transcribe", { method: "POST", body: fd });
+}
+
+/** POST /voice/speak -> WAV audio. */
+export async function speakText(body: SpeakRequest): Promise<Blob> {
+  const res = await fetch(`${API_URL}/voice/speak`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "audio/wav" },
+    body: json(body),
+  });
+  if (!res.ok) throw await parseError(res);
+  return res.blob();
+}
+
 /** Abstraction so the reader can run against the real API or a mock (demo). */
 export interface ReaderBackend {
   createSession(body: CreateSessionRequest): Promise<CreateSessionResponse>;
   chat(body: ChatRequest, signal?: AbortSignal): AsyncGenerator<ChatStreamEvent>;
   feedback(body: FeedbackRequest): Promise<void>;
   events(body: ReaderEventsRequest): Promise<void>;
+  /** Voice agent (optional: the demo mock has none, so the mic is hidden there). */
+  transcribe?(sessionId: string, audio: Blob, language?: string): Promise<TranscribeResult>;
+  speak?(body: SpeakRequest): Promise<Blob>;
 }
 
 export const httpReaderBackend: ReaderBackend = {
@@ -115,6 +150,8 @@ export const httpReaderBackend: ReaderBackend = {
   chat: streamChat,
   feedback: api.sendFeedback,
   events: api.sendEvents,
+  transcribe: transcribeAudio,
+  speak: speakText,
 };
 
 // ---- Prompt-based rewrite (POST /rewrite, SSE: token* -> done | error) ----

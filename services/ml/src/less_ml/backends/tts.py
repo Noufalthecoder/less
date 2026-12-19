@@ -12,6 +12,22 @@ INDIC_SPEAKERS = {
     "ml": "Anjali",
 }
 INDIC_LANGS = set(INDIC_SPEAKERS)
+
+# Voice style by stakeholder: CEO = professional, PM = conversational, developer = technical.
+STYLES = ("professional", "conversational", "technical")
+DEFAULT_STYLE = "professional"
+# Kokoro: (voice, speed)
+KOKORO_STYLE = {
+    "professional": ("af_heart", 0.95),
+    "conversational": ("af_bella", 1.05),
+    "technical": ("am_michael", 1.0),
+}
+# Indic Parler-TTS: delivery description per style
+INDIC_STYLE = {
+    "professional": "a measured, confident pace with a formal, authoritative tone",
+    "conversational": "a relaxed, friendly pace with a warm, expressive tone",
+    "technical": "a steady, precise pace with a neutral, clearly articulated tone",
+}
 SUPPORTED_LANGS = KOKORO_LANGS | INDIC_LANGS
 
 
@@ -24,11 +40,14 @@ class KokoroEngine:
         self._voice = voice
         self._pipeline = KPipeline(lang_code=lang_code, device=device)
 
-    def synthesize(self, text: str, language: str) -> tuple[Any, int]:
+    def synthesize(
+        self, text: str, language: str, style: str = DEFAULT_STYLE
+    ) -> tuple[Any, int]:
         import numpy as np
 
+        voice, speed = KOKORO_STYLE.get(style, KOKORO_STYLE[DEFAULT_STYLE])
         chunks = []
-        for _graphemes, _phonemes, audio in self._pipeline(text, voice=self._voice):
+        for _graphemes, _phonemes, audio in self._pipeline(text, voice=voice, speed=speed):
             if audio is not None:
                 chunks.append(np.asarray(audio.cpu() if hasattr(audio, "cpu") else audio))
         samples = np.concatenate(chunks) if chunks else np.zeros(0, dtype=np.float32)
@@ -48,12 +67,15 @@ class IndicParlerEngine:
         )
         self.sample_rate = int(self._model.config.sampling_rate)
 
-    def synthesize(self, text: str, language: str) -> tuple[Any, int]:
+    def synthesize(
+        self, text: str, language: str, style: str = DEFAULT_STYLE
+    ) -> tuple[Any, int]:
         import torch
 
         speaker = INDIC_SPEAKERS.get(language, "Divya")
+        delivery = INDIC_STYLE.get(style, INDIC_STYLE[DEFAULT_STYLE])
         description = (
-            f"{speaker} speaks at a moderate pace with a clear, close-sounding voice "
+            f"{speaker} speaks with {delivery}, in a clear, close-sounding voice "
             "and very clear audio quality, with no background noise."
         )
         desc = self._desc_tokenizer(description, return_tensors="pt").to(self._device)

@@ -7,6 +7,7 @@ transcribes here, then calls POST /chat with the text, then optionally /voice/sp
 from __future__ import annotations
 
 import uuid
+from typing import Literal
 
 import httpx
 from fastapi import APIRouter, File, Form, UploadFile
@@ -32,6 +33,9 @@ class SpeakIn(BaseModel):
     session_id: uuid.UUID
     text: str = Field(min_length=1, max_length=2000)
     language: Language = "en"
+    # Delivery style, chosen by the client from the reader's stakeholder role
+    # (CEO = professional, PM = conversational, developer = technical).
+    style: Literal["professional", "conversational", "technical"] = "professional"
 
 
 @router.post("/transcribe", response_model=TranscribeOut)
@@ -61,7 +65,7 @@ async def speak(body: SpeakIn, db: DbDep, services: ServicesDep) -> Response:
     await get_session(db, body.session_id)
     await enforce_token_limit(services, f"voice:{body.session_id}")
     try:
-        audio = await services.ml.tts(body.text, body.language)
+        audio = await services.ml.tts(body.text, body.language, body.style)
     except httpx.HTTPError as exc:
         raise UpstreamError("Speech synthesis unavailable") from exc
     return Response(content=audio, media_type="audio/wav")
