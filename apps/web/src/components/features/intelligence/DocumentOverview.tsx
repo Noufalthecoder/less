@@ -6,10 +6,11 @@ import { useSearchParams } from "next/navigation";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 
 import { fmtDate, fmtDateTime } from "@/lib/sim/constants";
+import type { SourceChunk, SourceDocument } from "@/lib/sim/types";
 import { cn } from "@/lib/utils";
 
 import { ChunkText } from "./ChunkText";
-import { ALL_PAGES, CHUNKS_BY_ID, DOC_LABEL, SOURCE_CHUNKS, SOURCE_DOCUMENT, chunksOn } from "./data";
+import { CHUNKS_BY_ID, DOC_LABEL, SOURCE_CHUNKS, SOURCE_DOCUMENT } from "./data";
 import { BTN_PRIMARY, BTN_SECONDARY, FOCUS_RING } from "./DocHeader";
 import { extractCommitments, factsInChunks } from "./extraction";
 import { FactLegend, FactMark } from "./FactMark";
@@ -17,25 +18,35 @@ import { IngestionStages } from "./IngestionStages";
 import { factSpans } from "./segments";
 import { Mono, SourceSheet, chunkDomId } from "./SourceSheet";
 
-const ORIGINAL_CHUNKS = SOURCE_CHUNKS.filter((c) => c.origin === "source");
-
-/** Document overview: outline · paged source viewer · extraction summary. */
-export function DocumentOverview({ studioHref }: { studioHref: string }) {
-  const params = useSearchParams();
-  const requested = params?.get("chunk") ?? null;
-  const initialChunk = requested && CHUNKS_BY_ID[requested] ? requested : null;
-  // Remount the viewer when the requested passage changes (deep links from Intelligence / Friction).
-  return <Overview key={initialChunk ?? "start"} studioHref={studioHref} initialChunk={initialChunk} />;
+/** The source a document overview shows (Northwind seed by default; ZenoHosp passes its own). */
+export interface DocSource {
+  doc: SourceDocument;
+  chunks: SourceChunk[];
+  byId: Record<string, SourceChunk>;
+  label: string;
 }
 
-function Overview({ studioHref, initialChunk }: { studioHref: string; initialChunk: string | null }) {
-  const [page, setPage] = useState<number>(initialChunk ? CHUNKS_BY_ID[initialChunk]!.page : 1);
+const NORTHWIND: DocSource = { doc: SOURCE_DOCUMENT, chunks: SOURCE_CHUNKS, byId: CHUNKS_BY_ID, label: DOC_LABEL };
+
+/** Document overview: outline · paged source viewer · extraction summary. */
+export function DocumentOverview({ studioHref, source = NORTHWIND, generate }: { studioHref?: string; source?: DocSource; generate?: ReactNode }) {
+  const params = useSearchParams();
+  const requested = params?.get("chunk") ?? null;
+  const initialChunk = requested && source.byId[requested] ? requested : null;
+  // Remount the viewer when the requested passage changes (deep links from Furrow Analysis).
+  return <Overview key={initialChunk ?? "start"} studioHref={studioHref} generate={generate} src={source} initialChunk={initialChunk} />;
+}
+
+function Overview({ studioHref, generate, src, initialChunk }: { studioHref?: string; generate?: ReactNode; src: DocSource; initialChunk: string | null }) {
+  const { doc: sdoc, byId, label: docLabel } = src;
+  const allPages = sdoc.pages;
+  const [page, setPage] = useState<number>(initialChunk ? byId[initialChunk]!.page : 1);
   const [active, setActive] = useState<string | null>(initialChunk);
   const [figures, setFigures] = useState(true);
 
-  const pageMeta = ALL_PAGES.find((p) => p.number === page) ?? ALL_PAGES[0]!;
-  const chunks = useMemo(() => chunksOn(page), [page]);
-  const lastPage = ALL_PAGES[ALL_PAGES.length - 1]!.number;
+  const pageMeta = allPages.find((p) => p.number === page) ?? allPages[0]!;
+  const chunks = useMemo(() => src.chunks.filter((c) => c.page === page), [src, page]);
+  const lastPage = allPages[allPages.length - 1]!.number;
 
   useEffect(() => {
     if (!active) return;
@@ -48,7 +59,7 @@ function Overview({ studioHref, initialChunk }: { studioHref: string; initialChu
   }, [active, page]);
 
   const goToChunk = (id: string) => {
-    const c = CHUNKS_BY_ID[id];
+    const c = byId[id];
     if (!c) return;
     setPage(c.page);
     setActive(id);
@@ -66,7 +77,7 @@ function Overview({ studioHref, initialChunk }: { studioHref: string; initialChu
             onChange={(e) => setPage(Number(e.target.value))}
             className={cn("h-10 w-full rounded-lg border border-lx-line bg-white px-3 text-[13.5px] text-lx-ink", FOCUS_RING)}
           >
-            {SOURCE_DOCUMENT.sections.map((s) => (
+            {sdoc.sections.map((s) => (
               <option key={s.id} value={s.page}>
                 {s.number}. {s.title} — p.{s.page}
               </option>
@@ -74,7 +85,7 @@ function Overview({ studioHref, initialChunk }: { studioHref: string; initialChu
           </select>
         </label>
         <ol className="mt-3 hidden space-y-0.5 lg:block">
-          {SOURCE_DOCUMENT.sections.map((s) => {
+          {sdoc.sections.map((s) => {
             const on = s.page === page;
             return (
               <li key={s.id}>
@@ -112,7 +123,7 @@ function Overview({ studioHref, initialChunk }: { studioHref: string; initialChu
               <ChevronLeft className="size-4" aria-hidden />
             </button>
             <span className="min-w-[88px] text-center text-[12px] text-lx-ink/80 tabular-nums" aria-live="polite">
-              {page <= SOURCE_DOCUMENT.pageCount ? `Page ${page} / ${SOURCE_DOCUMENT.pageCount}` : "Addendum"}
+              {page <= sdoc.pageCount ? `Page ${page} / ${sdoc.pageCount}` : "Addendum"}
             </span>
             <button
               type="button"
@@ -140,9 +151,9 @@ function Overview({ studioHref, initialChunk }: { studioHref: string; initialChu
         <SourceSheet
           page={pageMeta}
           chunks={chunks}
-          docLabel={DOC_LABEL}
-          pageCount={SOURCE_DOCUMENT.pageCount}
-          addendum={page > SOURCE_DOCUMENT.pageCount}
+          docLabel={docLabel}
+          pageCount={sdoc.pageCount}
+          addendum={page > sdoc.pageCount}
           activeChunkId={active}
           renderBody={(c) => (
             <ChunkText
@@ -153,15 +164,15 @@ function Overview({ studioHref, initialChunk }: { studioHref: string; initialChu
             />
           )}
         />
-        {page > SOURCE_DOCUMENT.pageCount && (
+        {page > sdoc.pageCount && (
           <p className="mt-3 text-[12.5px] text-lx-muted">
-            Added by the author on {fmtDate("2026-12-08")} to answer reader questions. Analysis on the Intelligence and Friction tabs is of the original 12 pages.
+            Added by the author on {fmtDate("2026-12-08")} to answer reader questions. Furrow Analysis covers the original 12 pages.
           </p>
         )}
 
         {/* thumbnail strip */}
         <ol className="mt-4 flex gap-1.5 overflow-x-auto pb-1" aria-label="Pages">
-          {ALL_PAGES.map((p) => (
+          {allPages.map((p) => (
             <li key={p.number}>
               <button
                 type="button"
@@ -174,7 +185,7 @@ function Overview({ studioHref, initialChunk }: { studioHref: string; initialChu
                   FOCUS_RING,
                 )}
               >
-                {p.number > SOURCE_DOCUMENT.pageCount ? "A" : p.number}
+                {p.number > sdoc.pageCount ? "A" : p.number}
               </button>
             </li>
           ))}
@@ -182,18 +193,29 @@ function Overview({ studioHref, initialChunk }: { studioHref: string; initialChu
       </section>
 
       {/* Extraction summary */}
-      <ExtractionSummary studioHref={studioHref} onJump={goToChunk} />
+      <ExtractionSummary src={src} studioHref={studioHref} generate={generate} onJump={goToChunk} />
     </div>
   );
 }
 
-function ExtractionSummary({ studioHref, onJump }: { studioHref: string; onJump: (chunkId: string) => void }) {
-  const facts = useMemo(() => factsInChunks(ORIGINAL_CHUNKS), []);
-  const commitments = useMemo(() => extractCommitments(ORIGINAL_CHUNKS, 6), []);
+function ExtractionSummary({
+  src,
+  studioHref,
+  generate,
+  onJump,
+}: {
+  src: DocSource;
+  studioHref?: string;
+  generate?: ReactNode;
+  onJump: (chunkId: string) => void;
+}) {
+  const ORIGINAL_CHUNKS = useMemo(() => src.chunks.filter((c) => c.origin === "source"), [src]);
+  const facts = useMemo(() => factsInChunks(ORIGINAL_CHUNKS), [ORIGINAL_CHUNKS]);
+  const commitments = useMemo(() => extractCommitments(ORIGINAL_CHUNKS, 6), [ORIGINAL_CHUNKS]);
   const money = facts.filter((f) => f.kind === "money");
   const dates = facts.filter((f) => f.kind === "date" && /^\d{4}-\d{2}-\d{2}$/.test(f.normalized));
   const entities = new Set(ORIGINAL_CHUNKS.flatMap((c) => c.entities ?? []));
-  const doc = SOURCE_DOCUMENT;
+  const doc = src.doc;
 
   return (
     <aside aria-label="Extraction summary" className="space-y-4 lg:col-span-2 xl:col-span-1 xl:sticky xl:top-[72px] xl:self-start">
@@ -209,7 +231,7 @@ function ExtractionSummary({ studioHref, onJump }: { studioHref: string; onJump:
         <dl className="mt-4 grid grid-cols-4 gap-2 border-t border-lx-line pt-3 text-center">
           {[
             ["Pages", doc.pageCount],
-            ["Sections", doc.sections.length - 1],
+            ["Sections", doc.sections.filter((s) => !s.id.includes("addendum")).length],
             ["Passages", ORIGINAL_CHUNKS.length],
             ["Entities", entities.size],
           ].map(([k, v]) => (
@@ -219,9 +241,12 @@ function ExtractionSummary({ studioHref, onJump }: { studioHref: string; onJump:
             </div>
           ))}
         </dl>
-        <Link href={studioHref} className={cn(BTN_PRIMARY, "mt-4 w-full justify-center")}>
-          Generate brochure <ArrowRight className="size-4" aria-hidden />
-        </Link>
+        {generate ??
+          (studioHref && (
+            <Link href={studioHref} className={cn(BTN_PRIMARY, "mt-4 w-full justify-center")}>
+              Generate brochure <ArrowRight className="size-4" aria-hidden />
+            </Link>
+          ))}
       </div>
 
       <div className="rounded-xl border border-lx-line bg-white p-4">
@@ -311,6 +336,7 @@ function ExtractGroup({
   children: ReactNode;
   last?: boolean;
 }) {
+  if (count === 0 && !last) return null;
   return (
     <div className={cn(!last && "mb-4 border-b border-lx-line pb-4")}>
       <div className="mb-2 flex items-center gap-2">

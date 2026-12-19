@@ -1,6 +1,6 @@
 "use client";
 
-import { FileQuestion } from "lucide-react";
+import { FileQuestion, ScanSearch, UploadCloud } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -10,8 +10,13 @@ import { SimButton } from "@/components/sim/ui/Button";
 import { AUTHOR, BROCHURE_ID, fmtDate } from "@/lib/sim/constants";
 import { useSimHydrated, useSimStore } from "@/lib/sim/store";
 import type { UploadedDocumentMeta } from "@/lib/sim/types";
+import { ZH_AUTHOR, ZH_DOC_ID, ZH_FILENAME } from "@/lib/sim/zenohosp/constants";
+import { ZH_FINDINGS } from "@/lib/sim/zenohosp/analysis";
+import { ZH_SOURCE_DOCUMENT } from "@/lib/sim/zenohosp/source";
 
-import { FRICTION_FINDINGS, GAPS, SAMPLE_DOC_ID, SOURCE_DOCUMENT, isSampleDoc } from "./data";
+import { GenerateButton, GenerateProvider } from "../generate/GenerateDialog";
+
+import { FRICTION_FINDINGS, SAMPLE_DOC_ID, SOURCE_DOCUMENT, isSampleDoc } from "./data";
 import { DocHeader } from "./DocHeader";
 import { formatBytes } from "./format";
 
@@ -37,7 +42,7 @@ export function DocShell({ docId, children }: { docId: string; children: ReactNo
           docId={docId}
           title="Northwind proposal"
           generateHref={studioHref()}
-          counts={{ intelligence: GAPS.length, friction: FRICTION_FINDINGS.length }}
+          counts={{ furrow: FRICTION_FINDINGS.length }}
           meta={
             <>
               <span className="truncate">{d.filename}</span>
@@ -55,6 +60,8 @@ export function DocShell({ docId, children }: { docId: string; children: ReactNo
       </>
     );
   }
+
+  if (docId === ZH_DOC_ID) return <ZenoHospShell>{children}</ZenoHospShell>;
 
   if (!ready) return <div className="h-40" aria-busy="true" />;
 
@@ -90,5 +97,59 @@ export function DocShell({ docId, children }: { docId: string; children: ReactNo
       />
       {children}
     </>
+  );
+}
+
+/** ZenoHosp brochure: available once zenohosp-brochure.pdf has been uploaded and Furrow has run. */
+function ZenoHospShell({ children }: { children: ReactNode }) {
+  const ready = useSimHydrated();
+  const { uploadedAt, analysedAt } = useSimStore((s) => s.zenohosp);
+  const d = ZH_SOURCE_DOCUMENT;
+
+  if (!ready) return <div className="h-40" aria-busy="true" />;
+
+  if (!analysedAt) {
+    return (
+      <div className="rounded-xl border border-lx-line bg-white">
+        <EmptyState
+          icon={uploadedAt ? <ScanSearch /> : <UploadCloud />}
+          title={uploadedAt ? "Furrow didn't finish on this file" : `Upload ${ZH_FILENAME} to run Furrow`}
+          description={
+            uploadedAt
+              ? "The analysis was interrupted. Upload the file again and Furrow will re-run in a few seconds."
+              : "Drop the ZenoHosp product brochure on the Documents page. Furrow reads all 17 pages, checks claims, terms and consistency, and opens the analysis here."
+          }
+          action={
+            <SimButton asChild variant="primary" size="sm">
+              <Link href="/app/documents">Go to Documents</Link>
+            </SimButton>
+          }
+        />
+      </div>
+    );
+  }
+
+  return (
+    <GenerateProvider>
+      <DocHeader
+        docId={ZH_DOC_ID}
+        title="ZenoHosp brochure"
+        generate={<GenerateButton />}
+        counts={{ furrow: ZH_FINDINGS.length }}
+        meta={
+          <>
+            <span className="truncate">{d.filename}</span>
+            <span aria-hidden>·</span>
+            <span>{d.pageCount} pages</span>
+            <span aria-hidden>·</span>
+            <span>
+              Uploaded {fmtDate(uploadedAt ?? analysedAt)} by {ZH_AUTHOR.name}
+            </span>
+            <DemoDataBadge label="Sample document" />
+          </>
+        }
+      />
+      {children}
+    </GenerateProvider>
   );
 }

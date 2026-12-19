@@ -22,13 +22,14 @@ export const BTN_SECONDARY = cn(
   FOCUS_RING,
 );
 
-/** Title block + Overview · Intelligence · Friction tabs shared by every document page. */
+/** Title block + Overview · Furrow Analysis tabs shared by every document page. */
 export function DocHeader({
   docId,
   title,
   meta,
   badge,
   generateHref,
+  generate,
   counts,
   showTabs = true,
 }: {
@@ -37,12 +38,16 @@ export function DocHeader({
   meta: ReactNode;
   badge?: ReactNode;
   generateHref?: string;
-  counts?: Partial<Record<"intelligence" | "friction", number>>;
+  /** Custom top-bar action (e.g. the Generate dialog trigger); wins over `generateHref`. */
+  generate?: ReactNode;
+  counts?: Partial<Record<"furrow", number>>;
   showTabs?: boolean;
 }) {
   return (
     <div className="mb-6">
-      {generateHref && (
+      {generate ? (
+        <TopBarActions>{generate}</TopBarActions>
+      ) : generateHref && (
         <TopBarActions>
           <SimButton asChild size="sm" variant="primary">
             <Link href={generateHref}>

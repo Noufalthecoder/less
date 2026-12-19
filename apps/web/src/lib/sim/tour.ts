@@ -21,17 +21,17 @@ export const TOUR_STEPS: TourStep[] = [
   },
   {
     id: "intelligence",
-    title: "Document intelligence",
-    route: `/app/documents/${DOC_ID}/intelligence`,
+    title: "Document understanding",
+    route: `/app/documents/${DOC_ID}`,
     talkingPoint:
-      "LESS. reads the proposal once: sections, key facts, and what each of six stakeholders needs. Four requirements are gaps — the document simply doesn't say. A gap isn't a falsehood; it's a question waiting to happen.",
+      "LESS. reads the proposal once: pages, sections and every exact figure, each one traceable to its passage. Nothing generated later can drift from these numbers without being flagged.",
   },
   {
     id: "source-friction",
-    title: "Furrow: source friction",
-    route: `/app/documents/${DOC_ID}/friction`,
+    title: "Furrow analysis",
+    route: `/app/documents/${DOC_ID}/furrow`,
     talkingPoint:
-      "Before anyone reads it, Furrow flags where readers will stall: 'standard usage' is undefined, ROI has no model, and the timeline says 8 weeks in one place and 10 in another.",
+      "Before anyone reads it, Furrow flags where readers will stall: 'standard usage' is undefined, ROI has no model, and the timeline says 8 weeks in one place and 10 in another. The readiness chart shows what each of six stakeholders still can't find — a gap isn't a falsehood; it's a question waiting to happen.",
   },
   {
     id: "studio",

@@ -1,6 +1,6 @@
 "use client";
 
-import { FileText, Network, ScanSearch } from "lucide-react";
+import { FileText, ScanSearch } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -8,12 +8,11 @@ import { cn } from "@/lib/utils";
 
 const TABS = [
   { seg: "", label: "Overview", icon: FileText },
-  { seg: "intelligence", label: "Intelligence", icon: Network },
-  { seg: "friction", label: "Friction", icon: ScanSearch },
+  { seg: "furrow", label: "Furrow Analysis", icon: ScanSearch },
 ] as const;
 
-/** Overview · Intelligence · Friction sub-navigation for a document. */
-export function DocTabs({ docId, counts }: { docId: string; counts?: Partial<Record<"intelligence" | "friction", number>> }) {
+/** Overview · Furrow Analysis sub-navigation for a document. */
+export function DocTabs({ docId, counts }: { docId: string; counts?: Partial<Record<"furrow", number>> }) {
   const pathname = usePathname() ?? "";
   const base = `/app/documents/${encodeURIComponent(docId)}`;
   return (

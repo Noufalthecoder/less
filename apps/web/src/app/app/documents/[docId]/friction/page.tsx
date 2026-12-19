@@ -1,15 +1,15 @@
-import type { Metadata } from "next";
-import { Suspense } from "react";
+import { redirect } from "next/navigation";
 
-import { FrictionPage } from "@/components/features/intelligence/DocumentPages";
-
-export const metadata: Metadata = { title: "Source friction" };
-
-export default async function DocumentFrictionRoute({ params }: { params: Promise<{ docId: string }> }) {
+/** Intelligence and Friction are now one tab: Furrow Analysis. Keeps ?finding= for old links. */
+export default async function LegacyDocumentTabRoute({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ docId: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { docId } = await params;
-  return (
-    <Suspense fallback={null}>
-      <FrictionPage docId={decodeURIComponent(docId)} />
-    </Suspense>
-  );
+  const { finding } = await searchParams;
+  const id = Array.isArray(finding) ? finding[0] : finding;
+  redirect(`/app/documents/${encodeURIComponent(decodeURIComponent(docId))}/furrow${id ? `?finding=${encodeURIComponent(id)}` : ""}`);
 }
