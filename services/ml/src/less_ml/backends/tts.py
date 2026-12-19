@@ -31,10 +31,25 @@ INDIC_STYLE = {
 SUPPORTED_LANGS = KOKORO_LANGS | INDIC_LANGS
 
 
+def _ensure_torch_jit_script() -> None:
+    """torch>=2.16 removed torch.jit.script; spaCy's curated-transformers plugin (pulled in by
+    misaki/kokoro) still decorates a helper with it at import time. Scripting is only an
+    optimisation there, so fall back to the plain function."""
+    import torch
+
+    if not hasattr(torch.jit, "script"):
+
+        def script(obj: Any = None, *_args: Any, **_kwargs: Any) -> Any:
+            return obj
+
+        torch.jit.script = script  # type: ignore[attr-defined]
+
+
 class KokoroEngine:
     sample_rate = 24_000
 
     def __init__(self, device: str, voice: str = "af_heart", lang_code: str = "a") -> None:
+        _ensure_torch_jit_script()
         from kokoro import KPipeline
 
         self._voice = voice

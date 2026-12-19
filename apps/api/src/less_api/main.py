@@ -23,6 +23,7 @@ from less_api.mvp.documents import router as documents_router
 from less_api.mvp.health import router as health_router
 from less_api.mvp.rewrite import router as rewrite_router
 from less_api.mvp.state import MvpState
+from less_api.mvp.voice import router as voice_router
 
 
 def build_api_router() -> APIRouter:
@@ -30,6 +31,7 @@ def build_api_router() -> APIRouter:
     api.include_router(documents_router)
     api.include_router(chat_router)
     api.include_router(rewrite_router)
+    api.include_router(voice_router)
     return api
 
 
