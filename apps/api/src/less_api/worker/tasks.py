@@ -1,5 +1,6 @@
-"""Celery tasks. Each task runs its async body in a fresh event loop with a NullPool engine
-(safe under --pool=threads)."""
+"""Celery tasks (optional path: JOB_BACKEND=celery, needs Valkey + a worker). The default is the
+in-process runner in less_api.jobs. Each task runs its async body in a fresh event loop with a
+NullPool engine (safe under --pool=threads). Job rows are not updated from the worker."""
 
 from __future__ import annotations
 
@@ -16,9 +17,10 @@ from less_api.db.session import create_engine, create_session_factory
 from less_api.llm import ModelRouter
 from less_api.llm.recorder import DBRecorder
 from less_api.logging import configure_logging, get_logger
-from less_api.modules.furrow.service import analyse_version
+from less_api.modules.document_intelligence.service import analyse_document_version
 from less_api.modules.generation.service import generate_brochure as generate_brochure_impl
 from less_api.modules.ingestion.service import ingest_document as ingest_document_impl
+from less_api.retrieval.hybrid import HybridRetriever
 from less_api.storage import build_storage
 from less_api.worker.celery_app import celery_app
 
@@ -71,14 +73,23 @@ def ingest_document(self: Any, document_id: str) -> str:
         )
 
     version_id = run(body)
-    analyse_friction.delay(str(version_id))
+    if get_settings().auto_analyse:
+        analyse_document.delay(str(version_id))
     return str(version_id)
 
 
-@celery_app.task(name="less.analyse_friction")
-def analyse_friction(document_version_id: str) -> int:
-    async def body(ctx: WorkerContext, db: AsyncSession) -> int:
-        return await analyse_version(db, ctx.router, uuid.UUID(document_version_id))
+@celery_app.task(name="less.analyse_document")
+def analyse_document(document_version_id: str) -> dict[str, Any]:
+    async def body(ctx: WorkerContext, db: AsyncSession) -> dict[str, Any]:
+        s = ctx.settings
+        return await analyse_document_version(
+            ctx.factory,
+            ctx.router,
+            HybridRetriever(ctx.router, ctx.ml, s),
+            uuid.UUID(document_version_id),
+            roles=list(s.analysis_roles),
+            llm_max_chunks=s.furrow_llm_max_chunks,
+        )
 
     return run(body)
 

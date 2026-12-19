@@ -10,9 +10,9 @@ import uuid
 from collections import defaultdict, deque
 from collections.abc import AsyncIterator
 
-from fastapi import APIRouter, Depends
-from fastapi.responses import StreamingResponse
-from pydantic import BaseModel, Field
+from fastapi import APIRouter, Depends, Request
+from fastapi.responses import Response, StreamingResponse
+from pydantic import BaseModel, Field, ValidationError
 
 from less_api.config import SUPPORTED_LANGUAGES
 from less_api.mvp.documents import read_document_text
@@ -142,8 +142,54 @@ async def stream_chat(state: MvpState, req: ChatRequest) -> AsyncIterator[str]:
     yield _sse("done", {"grounded": bool(context) and not unsupported, "unsupported": unsupported})
 
 
+def _uuid(value: str | None) -> uuid.UUID | None:
+    try:
+        return uuid.UUID(str(value)) if value else None
+    except ValueError:
+        return None
+
+
+async def _full_chat_if_reader_session(request: Request, req: ChatRequest) -> Response | None:
+    """Route to the grounded reader chat when session_id names a real reader session.
+
+    Arbitrary session ids (e.g. "sim_ses_x" from the web demo) keep the MVP behaviour."""
+    sid, pid = _uuid(req.session_id), _uuid(req.page_id)
+    services = getattr(request.app.state, "services", None)
+    if sid is None or pid is None or services is None:
+        return None
+    from sqlalchemy import select
+
+    from less_api.db.models import ReaderSession
+    from less_api.modules.conversation.router import full_chat
+    from less_api.schemas.contract import ChatRequest as ReaderChatRequest
+
+    try:
+        body = ReaderChatRequest(
+            session_id=sid,
+            conversation_id=_uuid(req.conversation_id),
+            page_id=pid,
+            block_id=req.block_id,
+            selected_text=req.selected_text,
+            question=req.question,
+            language=req.language,  # type: ignore[arg-type]
+        )
+    except ValidationError:
+        return None
+    async with services.session_factory() as db:
+        if await db.scalar(select(ReaderSession.id).where(ReaderSession.id == sid)) is None:
+            return None
+        response = await full_chat(body, db, services)
+        await db.commit()
+    return response
+
+
 @router.post("/chat")
-async def chat(req: ChatRequest, state: MvpState = Depends(get_state)) -> StreamingResponse:
+async def chat(
+    req: ChatRequest, request: Request, state: MvpState = Depends(get_state)
+) -> Response:
+    full = await _full_chat_if_reader_session(request, req)
+    if full is not None:
+        return full
     return StreamingResponse(
         stream_chat(state, req),
         media_type="text/event-stream",

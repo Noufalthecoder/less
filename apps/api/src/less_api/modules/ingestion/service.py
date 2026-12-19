@@ -13,9 +13,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from less_api.clients.ml import MLServiceClient
 from less_api.db.models import Document, DocumentSection, DocumentVersion, SourceChunk
 from less_api.errors import AppError, NotFoundError
-from less_api.llm import ModelRouter
+from less_api.llm import ModelRouter, Task
 from less_api.logging import get_logger
-from less_api.modules.ingestion.pipeline import build_structure, estimate_tokens, parse_text_locally
+from less_api.modules.ingestion.extract import UnsupportedDocumentError, parse_document
+from less_api.modules.ingestion.pipeline import build_structure, estimate_tokens
 from less_api.schemas.contract import Document as DocumentOut
 from less_api.storage import Storage
 
@@ -28,7 +29,6 @@ ALLOWED_MIME_TYPES: dict[str, str] = {
     "text/plain": ".txt",
     "text/markdown": ".md",
 }
-LOCAL_PARSE_TYPES = {"text/plain", "text/markdown"}
 
 
 class UnsupportedMediaError(AppError):
@@ -141,7 +141,8 @@ async def ingest_document(
     ml: MLServiceClient,
     router: ModelRouter,
 ) -> uuid.UUID:
-    """parse (ml-service or local) -> sections -> chunks -> embeddings -> store.
+    """parse (local extractor; ml-service only for types it can't read) -> sections -> chunks
+    -> bge-m3 embeddings -> store. Status: processing -> ready | failed.
 
     Returns the new document_version id.
     """
@@ -154,10 +155,12 @@ async def ingest_document(
     await db.commit()
     try:
         data = await storage.get(doc.storage_key)
-        if doc.mime_type in LOCAL_PARSE_TYPES:
-            parsed = parse_text_locally(data.decode("utf-8", errors="replace"))
-        else:
+        try:
+            parsed = parse_document(doc.filename, data)
+        except UnsupportedDocumentError:
             parsed = await ml.parse(doc.filename, data, doc.mime_type)
+        if not any(b.text.strip() or b.table for p in parsed.pages for b in p.blocks):
+            raise AppError("No extractable text (scanned PDF? OCR is not available locally)")
         title = str(parsed.metadata.get("title") or PurePath(doc.filename).stem)
         structured = build_structure(parsed, default_title=title)
 
@@ -202,9 +205,12 @@ async def ingest_document(
 
         titles = {s.index: s.title for s in structured.sections}
         embed_inputs = [f"{titles.get(c.section, '')}\n{c.text}" for c in structured.chunks]
-        vectors = (
-            await router.embed(embed_inputs, org_id=doc.organisation_id) if embed_inputs else []
-        )
+        try:
+            vectors = (
+                await router.embed(embed_inputs, org_id=doc.organisation_id) if embed_inputs else []
+            )
+        except Exception as exc:
+            raise AppError(f"Embedding with {router.model_for(Task.EMBED)} failed: {exc}") from exc
         for c, vec in zip(structured.chunks, vectors, strict=True):
             db.add(
                 SourceChunk(
@@ -223,7 +229,7 @@ async def ingest_document(
         await db.execute(
             update(Document)
             .where(Document.id == doc.id)
-            .values(status="ready", page_count=structured.page_count)
+            .values(status="ready", page_count=structured.page_count, error=None)
         )
         await db.commit()
         log.info(

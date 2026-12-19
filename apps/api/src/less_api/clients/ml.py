@@ -44,8 +44,8 @@ class SttResult(BaseModel):
 
 class MLServiceClient:
     def __init__(self, settings: Settings, client: httpx.AsyncClient | None = None) -> None:
+        self._base = settings.ml_service_url.rstrip("/")
         self._client = client or httpx.AsyncClient(
-            base_url=settings.ml_service_url.rstrip("/"),
             timeout=httpx.Timeout(settings.ml_timeout_s, connect=5.0),
         )
         self._owns = client is None
@@ -55,13 +55,17 @@ class MLServiceClient:
             await self._client.aclose()
 
     async def parse(self, filename: str, data: bytes, mime_type: str) -> ParseResult:
-        resp = await self._client.post("/parse", files={"file": (filename, data, mime_type)})
+        resp = await self._client.post(
+            f"{self._base}/parse", files={"file": (filename, data, mime_type)}
+        )
         resp.raise_for_status()
         return ParseResult.model_validate(resp.json())
 
     async def rerank(self, query: str, documents: list[str], top_k: int) -> list[RerankHit]:
         resp = await self._client.post(
-            "/rerank", json={"query": query, "documents": documents, "top_k": top_k}, timeout=30.0
+            f"{self._base}/rerank",
+            json={"query": query, "documents": documents, "top_k": top_k},
+            timeout=30.0,
         )
         resp.raise_for_status()
         return [RerankHit.model_validate(r) for r in resp.json().get("results", [])]
@@ -71,21 +75,21 @@ class MLServiceClient:
     ) -> SttResult:
         data = {"language": language} if language else None
         resp = await self._client.post(
-            "/stt", files={"file": (filename, audio, mime_type)}, data=data
+            f"{self._base}/stt", files={"file": (filename, audio, mime_type)}, data=data
         )
         resp.raise_for_status()
         return SttResult.model_validate(resp.json())
 
     async def tts(self, text: str, language: str, style: str = "professional") -> bytes:
         resp = await self._client.post(
-            "/tts", json={"text": text, "language": language, "style": style}
+            f"{self._base}/tts", json={"text": text, "language": language, "style": style}
         )
         resp.raise_for_status()
         return resp.content
 
     async def ping(self) -> bool:
         try:
-            resp = await self._client.get("/health", timeout=2.0)
+            resp = await self._client.get(f"{self._base}/health", timeout=2.0)
             return resp.status_code == 200
         except httpx.HTTPError:
             return False

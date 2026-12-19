@@ -46,7 +46,7 @@ async def resolve_share(
     ).first()
     if row is None:
         raise NotFoundError("Share link not found")
-    link, version, brochure = row.tuple()
+    link, version, brochure = row
     if link.revoked_at is not None:
         raise GoneError("Share link has been revoked")
     if link.expires_at is not None and link.expires_at < datetime.now(UTC):
@@ -96,7 +96,7 @@ async def get_session(db: AsyncSession, session_id: uuid.UUID) -> ReaderSession:
     ).first()
     if row is None:
         raise NotFoundError("Reader session not found")
-    session, link = row.tuple()
+    session, link = row
     if link.revoked_at is not None or (
         link.expires_at is not None and link.expires_at < datetime.now(UTC)
     ):

@@ -12,13 +12,28 @@ class FrictionFindingOut(BaseModel):
     section_id: uuid.UUID | None
     section_title: str | None
     chunk_id: uuid.UUID | None
-    category: str
-    severity: str
+    page_number: int | None
+    category: (
+        str  # dense | undefined_term | ambiguous | missing_evidence | complex_table | conflict
+    )
+    severity: int  # 1 low .. 3 high
+    excerpt: str | None  # exact substring of the chunk text
     explanation: str
     treatment: str | None
-    detector: str
+    affected_roles: list[str]
+    detector: str  # heuristic | llm
     details: dict[str, Any]
     created_at: datetime
+
+
+class FrictionReport(BaseModel):
+    document_id: uuid.UUID
+    document_version_id: uuid.UUID | None
+    total: int
+    by_category: dict[str, int] = Field(default_factory=dict)
+    by_severity: dict[str, int] = Field(default_factory=dict)
+    by_page: dict[str, int] = Field(default_factory=dict)
+    findings: list[FrictionFindingOut]
 
 
 class RewriteCreate(BaseModel):

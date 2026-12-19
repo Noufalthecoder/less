@@ -54,6 +54,10 @@ DEFAULT_PRIORITIES: list[str] = [
 ]
 
 
+def persona_by_id(role: str | None) -> Persona | None:
+    return next((p for p in DEFAULT_PERSONAS if p.id == role), None)
+
+
 def persona_ids() -> list[str]:
     return [p.id for p in DEFAULT_PERSONAS]
 

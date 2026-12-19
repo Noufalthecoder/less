@@ -10,6 +10,7 @@ from typing import Literal, TypedDict
 class Task(StrEnum):
     ANSWER = "answer"
     GENERATE = "generate"
+    ANALYSE = "analyse"
     REWRITE = "rewrite"
     TRANSLATE = "translate"
     CLASSIFY = "classify"

@@ -67,7 +67,7 @@ async def _ensure_org_user(
 
 async def get_current_principal(request: Request, services: ServicesDep, db: DbDep) -> Principal:
     settings = services.settings
-    if settings.dev_auth_bypass:
+    if settings.auth_bypass_active:
         if settings.dev_org_id not in _dev_seeded:
             await _ensure_org_user(
                 db, settings.dev_org_id, "dev-user", "dev@localhost", settings.dev_user_id

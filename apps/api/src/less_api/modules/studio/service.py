@@ -17,10 +17,11 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from less_api.db.models import Brochure, BrochurePage, BrochureVersion, ShareLink
+from less_api.db.models import Brochure, BrochurePage, BrochureVersion, ShareLink, SourceChunk
 from less_api.errors import ConflictError, NotFoundError
-from less_api.schemas.contract import Block, Page, PagePatch, Theme
+from less_api.schemas.contract import FACTUAL_BLOCK_TYPES, Block, Page, PagePatch, Theme
 from less_api.schemas.contract import Brochure as BrochureOut
+from less_api.validators import check_script, unsupported_numbers
 
 _TAG = re.compile(r"<[^>]+>")
 
@@ -106,14 +107,95 @@ def to_brochure_contract(
         status=status,
         theme=Theme.model_validate(brochure.theme or {}),
         pages=[page_to_contract(p) for p in pages],
-        generation_status=brochure.generation_status,
+        # A published snapshot is complete even while the draft is being regenerated.
+        generation_status="ready" if status == "published" else brochure.generation_status,
     )
 
 
-async def get_brochure(db: AsyncSession, org_id: uuid.UUID, brochure_id: uuid.UUID) -> BrochureOut:
+async def get_brochure(
+    db: AsyncSession, org_id: uuid.UUID, brochure_id: uuid.UUID, version: int | None = None
+) -> BrochureOut:
+    """The editable draft, or a published snapshot when `version` is given."""
     b = await get_brochure_row(db, org_id, brochure_id)
-    draft = await get_draft_version(db, b.id)
-    return to_brochure_contract(b, draft, await list_pages(db, draft.id), status=b.status)
+    if version is None:
+        draft = await get_draft_version(db, b.id)
+        # The draft is "published" only while it has no edits beyond the last snapshot;
+        # we keep the brochure-level status for compatibility with the original contract.
+        return to_brochure_contract(b, draft, await list_pages(db, draft.id), status=b.status)
+    snap = await db.scalar(
+        select(BrochureVersion).where(
+            BrochureVersion.brochure_id == b.id,
+            BrochureVersion.status == "published",
+            BrochureVersion.version == version,
+        )
+    )
+    if snap is None:
+        raise NotFoundError(f"Published version {version} not found")
+    return to_brochure_contract(b, snap, await list_pages(db, snap.id), status="published")
+
+
+async def list_versions(db: AsyncSession, brochure_id: uuid.UUID) -> list[dict[str, Any]]:
+    rows = (
+        await db.execute(
+            select(BrochureVersion, ShareLink.token)
+            .outerjoin(ShareLink, ShareLink.brochure_version_id == BrochureVersion.id)
+            .where(BrochureVersion.brochure_id == brochure_id)
+            .order_by(BrochureVersion.version.desc(), BrochureVersion.status)
+        )
+    ).all()
+    out: list[dict[str, Any]] = []
+    for v, token in rows:
+        out.append(
+            {
+                "id": v.id,
+                "version": v.version,
+                "status": v.status,
+                "published_at": v.published_at,
+                "created_at": v.created_at,
+                "share_token": token,
+            }
+        )
+    return out
+
+
+async def check_blocks(
+    db: AsyncSession, org_id: uuid.UUID, blocks: list[Block]
+) -> list[dict[str, Any]]:
+    """Validators on edited text: numbers must exist in the block's cited source chunks;
+    English text must not contain stray foreign-script words. Warnings, not hard errors:
+    the author decides (blueprint §8.4)."""
+    ids = {uuid.UUID(c) for b in blocks for c in b.source_chunk_ids if _is_uuid(c)}
+    texts: dict[str, str] = {}
+    if ids:
+        rows = await db.execute(
+            select(SourceChunk.id, SourceChunk.text).where(
+                SourceChunk.id.in_(ids), SourceChunk.organisation_id == org_id
+            )
+        )
+        texts = {str(i): t for i, t in rows.all()}
+    out: list[dict[str, Any]] = []
+    for b in blocks:
+        plain = block_plain_text(b.model_dump())
+        issues: list[dict[str, str]] = []
+        if b.type in FACTUAL_BLOCK_TYPES and b.source_chunk_ids:
+            evidence = "\n".join(texts.get(c, "") for c in b.source_chunk_ids)
+            for n in unsupported_numbers(plain, evidence):
+                issues.append({"kind": "number_not_in_source", "detail": format(n, "f")})
+        elif b.type in FACTUAL_BLOCK_TYPES and not b.source_chunk_ids and plain.strip():
+            issues.append({"kind": "no_source", "detail": "factual block cites no source chunk"})
+        script = check_script(plain, "en")
+        issues += [{"kind": "foreign_script", "detail": w} for w in script.offending]
+        if issues:
+            out.append({"block_id": b.id, "issues": issues})
+    return out
+
+
+def _is_uuid(v: str) -> bool:
+    try:
+        uuid.UUID(str(v))
+    except ValueError:
+        return False
+    return True
 
 
 async def get_draft_page(
@@ -186,6 +268,8 @@ async def publish(
     db: AsyncSession, org_id: uuid.UUID, brochure_id: uuid.UUID, ttl_days: int
 ) -> tuple[str, int]:
     b = await get_brochure_row(db, org_id, brochure_id)
+    if b.generation_status in ("pending", "running"):
+        raise ConflictError("Brochure is still being generated")
     draft = await get_draft_version(db, b.id)
     pages = await list_pages(db, draft.id)
     if not pages:

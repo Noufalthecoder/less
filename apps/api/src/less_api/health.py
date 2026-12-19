@@ -1,5 +1,5 @@
-"""Liveness (/healthz) and readiness (/readyz). Readiness fails only if the DB is down;
-Ollama, ml-service and Valkey are reported but don't fail the probe."""
+"""Readiness (/readyz). Fails only if the DB is down; Ollama, ml-service and Valkey are
+reported but don't fail the probe. Liveness (/healthz) is the MVP handler in mvp/health.py."""
 
 from __future__ import annotations
 
@@ -9,15 +9,9 @@ from fastapi import APIRouter
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
-from less_api import __version__
 from less_api.deps import ServicesDep
 
 router = APIRouter(tags=["health"])
-
-
-@router.get("/healthz")
-async def healthz() -> dict[str, str]:
-    return {"status": "ok", "version": __version__}
 
 
 async def _db_ok(services: ServicesDep) -> bool:
@@ -47,10 +41,14 @@ async def readyz(services: ServicesDep) -> JSONResponse:
         "database": "ok" if db else "down",
         "ollama": "ok" if ollama else "unreachable",
         "ml_service": "ok" if ml else "unreachable",
-        "valkey": "ok" if redis else "unreachable",
+        "valkey": "ok" if redis else "not used (in-memory cache and rate limits)",
     }
     ready = db
     return JSONResponse(
-        {"status": "ready" if ready else "not_ready", "checks": checks},
+        {
+            "status": "ready" if ready else "not_ready",
+            "checks": checks,
+            "backends": services.backends,
+        },
         status_code=200 if ready else 503,
     )

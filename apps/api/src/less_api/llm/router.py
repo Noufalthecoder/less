@@ -37,6 +37,7 @@ R = TypeVar("R")
 MAX_TOKENS: dict[Task, int] = {
     Task.ANSWER: 400,
     Task.GENERATE: 1500,
+    Task.ANALYSE: 1000,
     Task.REWRITE: 600,
     Task.TRANSLATE: 800,
     Task.CLASSIFY: 120,
@@ -46,6 +47,7 @@ MAX_TOKENS: dict[Task, int] = {
 DEFAULT_TEMPERATURE: dict[Task, float] = {
     Task.ANSWER: 0.1,
     Task.GENERATE: 0.3,
+    Task.ANALYSE: 0.0,
     Task.REWRITE: 0.3,
     Task.TRANSLATE: 0.2,
     Task.CLASSIFY: 0.0,
@@ -59,6 +61,7 @@ def routing_table(settings: Settings) -> dict[Task, str]:
     return {
         Task.ANSWER: settings.model_answer,
         Task.GENERATE: settings.model_generate,
+        Task.ANALYSE: settings.model_generate,
         Task.REWRITE: settings.model_rewrite,
         Task.TRANSLATE: settings.model_translate,
         Task.CLASSIFY: settings.model_classify,
@@ -98,8 +101,9 @@ class ModelRouter:
     ) -> None:
         self.settings = settings
         self.routes = routing_table(settings)
+        # Absolute URLs everywhere so a shared client (and a test MockTransport) can be injected.
+        self._base = settings.ollama_base_url.rstrip("/")
         self._client = client or httpx.AsyncClient(
-            base_url=settings.ollama_base_url.rstrip("/"),
             timeout=httpx.Timeout(settings.llm_timeout_s, connect=settings.llm_connect_timeout_s),
         )
         self._owns_client = client is None
@@ -174,6 +178,8 @@ class ModelRouter:
         }
         if json_mode:
             payload["response_format"] = {"type": "json_object"}
+        # Ollama's OpenAI endpoint defaults to a 2k window; documents need the configured one.
+        payload["options"] = {"num_ctx": self.settings.llm_num_ctx}
         if stream:
             payload["stream_options"] = {"include_usage": True}
         return payload
@@ -201,7 +207,7 @@ class ModelRouter:
         started = time.perf_counter()
 
         async def call() -> dict[str, Any]:
-            resp = await self._client.post("/v1/chat/completions", json=payload)
+            resp = await self._client.post(f"{self._base}/v1/chat/completions", json=payload)
             resp.raise_for_status()
             data: dict[str, Any] = resp.json()
             return data
@@ -255,7 +261,7 @@ class ModelRouter:
         for attempt in range(attempts):
             try:
                 async with self._client.stream(
-                    "POST", "/v1/chat/completions", json=payload
+                    "POST", f"{self._base}/v1/chat/completions", json=payload
                 ) as resp:
                     resp.raise_for_status()
                     async for line in resp.aiter_lines():
@@ -338,7 +344,8 @@ class ModelRouter:
 
             async def call(batch: list[str] = batch) -> dict[str, Any]:
                 resp = await self._client.post(
-                    "/api/embed", json={"model": model, "input": batch, "truncate": True}
+                    f"{self._base}/api/embed",
+                    json={"model": model, "input": batch, "truncate": True},
                 )
                 resp.raise_for_status()
                 data: dict[str, Any] = resp.json()
@@ -380,7 +387,7 @@ class ModelRouter:
         }
 
         async def call() -> dict[str, Any]:
-            resp = await self._client.post("/api/generate", json=payload)
+            resp = await self._client.post(f"{self._base}/api/generate", json=payload)
             resp.raise_for_status()
             data: dict[str, Any] = resp.json()
             return data
@@ -402,7 +409,7 @@ class ModelRouter:
 
     async def ping(self) -> bool:
         try:
-            resp = await self._client.get("/api/tags", timeout=2.0)
+            resp = await self._client.get(f"{self._base}/api/tags", timeout=2.0)
             return resp.status_code == 200
         except httpx.HTTPError:
             return False

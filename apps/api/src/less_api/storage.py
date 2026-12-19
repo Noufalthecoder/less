@@ -88,4 +88,8 @@ class S3Storage:
 def build_storage(settings: Settings) -> Storage:
     if settings.storage_backend == "s3":
         return S3Storage(settings)
-    return LocalStorage(settings.upload_dir)
+    root = Path(settings.upload_dir)
+    if not root.is_absolute():
+        # Same resolution as the MVP upload handler: relative to apps/api, not the CWD.
+        root = Path(__file__).resolve().parents[2] / root
+    return LocalStorage(root)

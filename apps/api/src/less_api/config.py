@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+import json
 import uuid
 from functools import lru_cache
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import Field, field_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 LanguageCode = Literal["en", "ml", "ta", "hi"]
 
@@ -28,7 +29,9 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
     log_json: bool = True
     api_prefix: str = "/api/v1"
-    cors_origins: list[str] = Field(default_factory=lambda: ["http://localhost:3000"])
+    cors_origins: Annotated[list[str], NoDecode] = Field(
+        default_factory=lambda: ["http://localhost:3000"]
+    )
     public_base_url: str = "http://localhost:3000"
 
     # --- data stores ---
@@ -90,10 +93,33 @@ class Settings(BaseSettings):
     rate_limit_refill_per_s: float = 0.5
     rate_limit_backend: Literal["auto", "memory", "redis"] = "auto"
 
-    @field_validator("cors_origins", mode="before")
+    # --- background jobs (ingest / analyse / generate) ---
+    # inprocess: asyncio tasks inside the API process (no Valkey/Celery needed; default).
+    # celery: enqueue to the Celery worker (requires Valkey + `celery -A ... worker`).
+    # inline: run the job before the request returns (tests).
+    job_backend: Literal["inprocess", "celery", "inline"] = "inprocess"
+    job_concurrency: int = 1  # LLM-heavy jobs share one Mac GPU; keep this at 1 locally
+    ingest_on_upload: bool = True
+    auto_analyse: bool = True
+    analysis_roles: Annotated[list[str], NoDecode] = Field(
+        default_factory=lambda: ["executive", "product", "developer"]
+    )
+    furrow_llm_max_chunks: int = 8
+    generation_max_pages: int = 5
+
+    @property
+    def auth_bypass_active(self) -> bool:
+        """Explicit DEV_AUTH_BYPASS, or a local/test run with no JWKS configured."""
+        return self.dev_auth_bypass or (
+            self.environment in ("development", "test") and not self.auth_jwks_url
+        )
+
+    @field_validator("cors_origins", "analysis_roles", mode="before")
     @classmethod
     def _split_origins(cls, v: object) -> object:
-        if isinstance(v, str) and not v.strip().startswith("["):
+        if isinstance(v, str):
+            if v.strip().startswith("["):
+                return json.loads(v)
             return [o.strip() for o in v.split(",") if o.strip()]
         return v
 

@@ -1,6 +1,12 @@
-"""Documents: multipart upload, plain-text extraction (.txt/.md/.pdf), list and get.
+"""Documents: multipart upload (.pdf/.docx/.txt/.md), list and get.
 
-Extracted text is kept in a sidecar file ``<upload_dir>/<id>.txt`` (no schema change)."""
+Same contract as the MVP. The upload is validated by extracting its text synchronously (kept in
+the sidecar ``<upload_dir>/<id>.txt`` that MVP /chat reads for ``document_id``), then the full
+ingestion pipeline (sections, page-numbered chunks, bge-m3 embeddings in pgvector) runs as a
+background job: status ``uploaded -> processing -> ready | failed``. Clients poll
+``GET /documents/{id}``. With ``INGEST_ON_UPLOAD=false`` the old MVP behaviour (status ``ready``
+right away, no chunks) is kept.
+"""
 
 from __future__ import annotations
 
@@ -10,12 +16,13 @@ import uuid
 from datetime import datetime
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, HTTPException, Request, UploadFile
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 
 from less_api.db.models import Document, Organisation
+from less_api.modules.ingestion.extract import parse_docx, plain_text
 from less_api.mvp.state import MvpState, get_state
 
 router = APIRouter(prefix="/documents", tags=["documents"])
@@ -30,6 +37,7 @@ class DocumentOut(BaseModel):
     status: str
     page_count: int | None
     created_at: datetime
+    error: str | None = None  # additive: why ingestion failed
 
 
 def upload_dir(state: MvpState) -> Path:
@@ -48,6 +56,7 @@ def _out(d: Document) -> DocumentOut:
         status=d.status,
         page_count=d.page_count,
         created_at=d.created_at,
+        error=d.error,
     )
 
 
@@ -61,7 +70,12 @@ def extract_text(filename: str, data: bytes) -> tuple[str, int | None]:
         reader = PdfReader(io.BytesIO(data))
         pages = [p.extract_text() or "" for p in reader.pages]
         return "\n\n".join(pages), len(pages)
-    raise HTTPException(status_code=415, detail="Only .txt, .md and .pdf are supported in the MVP")
+    if suffix == ".docx":
+        parsed = parse_docx(data)
+        return plain_text(parsed), len(parsed.pages) or 1
+    raise HTTPException(
+        status_code=415, detail="Only .pdf, .docx, .txt and .md files are supported"
+    )
 
 
 def read_document_text(state: MvpState, document_id: uuid.UUID) -> str | None:
@@ -82,7 +96,9 @@ async def _default_org(state: MvpState) -> uuid.UUID:
 
 
 @router.post("", status_code=201, response_model=DocumentOut)
-async def upload_document(file: UploadFile, state: MvpState = Depends(get_state)) -> DocumentOut:
+async def upload_document(
+    file: UploadFile, request: Request, state: MvpState = Depends(get_state)
+) -> DocumentOut:
     filename = Path(file.filename or "upload.txt").name
     data = await file.read()
     if len(data) > state.settings.max_upload_mb * 1024 * 1024:
@@ -101,22 +117,47 @@ async def upload_document(file: UploadFile, state: MvpState = Depends(get_state)
     stored.write_bytes(data)
     (folder / f"{doc_id}.txt").write_text(text, encoding="utf-8")
 
+    ingest = state.settings.ingest_on_upload
     doc = Document(
         id=doc_id,
         organisation_id=org_id,
         filename=filename,
-        mime_type=file.content_type or "application/octet-stream",
+        mime_type=_mime(filename, file.content_type),
         size_bytes=len(data),
         sha256=hashlib.sha256(data).hexdigest(),
         storage_key=stored.name,
-        status="ready",
+        status="uploaded" if ingest else "ready",
         page_count=page_count,
     )
     async with state.sessions() as s:
         s.add(doc)
         await s.commit()
         await s.refresh(doc)
+    if ingest:
+        from less_api.pipelines import submit_ingest
+
+        await submit_ingest(request.app.state.services, doc_id, org_id)
+        async with state.sessions() as s:
+            fresh = await s.get(Document, doc_id)
+            if fresh is not None:
+                doc = fresh
     return _out(doc)
+
+
+_MIME_BY_SUFFIX = {
+    ".pdf": "application/pdf",
+    ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ".txt": "text/plain",
+    ".md": "text/markdown",
+    ".markdown": "text/markdown",
+}
+
+
+def _mime(filename: str, declared: str | None) -> str:
+    declared = (declared or "").split(";")[0].strip().lower()
+    if declared and declared != "application/octet-stream":
+        return declared
+    return _MIME_BY_SUFFIX.get(Path(filename).suffix.lower(), "application/octet-stream")
 
 
 @router.get("", response_model=list[DocumentOut])

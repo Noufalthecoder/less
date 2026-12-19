@@ -1,157 +1,106 @@
-"""Furrow source-level analysis: deterministic heuristics first, then llama3.2 classification
-only for sections the heuristics flagged (blueprint §6.1, §14.1 E)."""
+"""Furrow analysis run over one document version: pre-pass + LLM pass, persisted."""
 
 from __future__ import annotations
 
 import uuid
-from typing import Literal
 
-from pydantic import BaseModel
 from sqlalchemy import delete, select
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from less_api.db.models import DocumentSection, DocumentVersion, FrictionFinding, SourceChunk
+from less_api.db.models import DocumentVersion, FrictionFinding, SourceChunk
 from less_api.errors import NotFoundError
-from less_api.llm import ChatMessage, LLMError, ModelRouter, Task
+from less_api.llm import LLMError, ModelRouter, Task
 from less_api.logging import get_logger
-from less_api.modules.furrow.heuristics import (
-    HeuristicFinding,
-    check_table,
-    check_text,
-    defined_acronyms,
+from less_api.modules.furrow.detect import (
+    ChunkView,
+    Finding,
+    LLMFindings,
+    accept_llm_findings,
+    batch_messages,
+    overlaps,
+    prepass,
+    select_llm_chunks,
 )
 
 log = get_logger(__name__)
 
-MAX_LLM_SECTIONS = 15
-
-LLMCategory = Literal[
-    "ambiguous_clause",
-    "missing_assumption",
-    "unexplained_metric",
-    "conflicting_information",
-    "undefined_terminology",
-    "none",
-]
-
-TREATMENTS: dict[str, str] = {
-    "ambiguous_clause": "highlight_limitation",
-    "missing_assumption": "ask_author",
-    "unexplained_metric": "add_definition",
-    "conflicting_information": "ask_author",
-    "undefined_terminology": "add_definition",
-}
+LLM_BATCH = 3
 
 
-class SectionClassification(BaseModel):
-    category: LLMCategory
-    severity: Literal["low", "medium", "high"] = "low"
-    explanation: str = ""
-
-
-def _classify_messages(title: str, text: str) -> list[ChatMessage]:
+async def load_chunk_views(db: AsyncSession, version_id: uuid.UUID) -> list[ChunkView]:
+    rows = (
+        await db.scalars(
+            select(SourceChunk)
+            .where(SourceChunk.document_version_id == version_id)
+            .order_by(SourceChunk.ordinal)
+        )
+    ).all()
     return [
-        {
-            "role": "system",
-            "content": "You label reading friction in business documents. Reply with JSON "
-            '{"category": one of ["ambiguous_clause","missing_assumption","unexplained_metric",'
-            '"conflicting_information","undefined_terminology","none"], "severity": "low"|"medium"|'
-            '"high", "explanation": one short sentence}. Use "none" if the text is clear.',
-        },
-        {"role": "user", "content": f"Section: {title}\n\n{text[:2500]}"},
+        ChunkView(c.id, c.section_id, c.kind, c.page_number, c.text, dict(c.meta or {}))
+        for c in rows
     ]
 
 
-async def analyse_version(
-    db: AsyncSession, router: ModelRouter, version_id: uuid.UUID, *, use_llm: bool = True
-) -> int:
-    version = await db.get(DocumentVersion, version_id)
-    if version is None:
-        raise NotFoundError("Document version not found")
-    org = version.organisation_id
-    sections = list(
-        (
-            await db.scalars(
-                select(DocumentSection)
-                .where(DocumentSection.document_version_id == version_id)
-                .order_by(DocumentSection.ordinal)
-            )
-        ).all()
-    )
-    chunks = list(
-        (
-            await db.scalars(
-                select(SourceChunk).where(SourceChunk.document_version_id == version_id)
-            )
-        ).all()
-    )
-    full_text = "\n\n".join(s.text for s in sections)
-    defined = defined_acronyms(full_text)
+async def run_friction(
+    factory: async_sessionmaker[AsyncSession],
+    router: ModelRouter,
+    version_id: uuid.UUID,
+    *,
+    use_llm: bool = True,
+    llm_max_chunks: int = 8,
+) -> dict[str, int]:
+    async with factory() as db:
+        version = await db.get(DocumentVersion, version_id)
+        if version is None:
+            raise NotFoundError("Document version not found")
+        org = version.organisation_id
+        chunks = await load_chunk_views(db, version_id)
 
-    findings: list[HeuristicFinding] = []
-    for s in sections:
-        text_only = "\n\n".join(c.text for c in chunks if c.section_id == s.id and c.kind == "text")
-        for f in check_text(text_only, defined=defined):
-            f.section_key = s.id
-            findings.append(f)
-    for c in chunks:
-        table = (c.meta or {}).get("table")
-        if c.kind == "table" and isinstance(table, dict):
-            for f in check_table(table.get("columns", []), table.get("rows", [])):
-                f.section_key, f.chunk_key = c.section_id, c.id
-                findings.append(f)
-
-    llm_findings: list[tuple[uuid.UUID, SectionClassification]] = []
-    if use_llm:
-        flagged = list(dict.fromkeys(f.section_key for f in findings if f.section_key))
-        by_id = {s.id: s for s in sections}
-        for sid in flagged[:MAX_LLM_SECTIONS]:
-            sec = by_id[sid]
+    findings: list[Finding] = prepass(chunks)
+    n_pre = len(findings)
+    llm_errors = 0
+    n_llm = 0
+    if use_llm and llm_max_chunks > 0:
+        selected = select_llm_chunks(chunks, findings, llm_max_chunks)
+        for i in range(0, len(selected), LLM_BATCH):
+            messages, labels = batch_messages(selected[i : i + LLM_BATCH])
             try:
                 result = await router.chat_json(
-                    Task.CLASSIFY,
-                    _classify_messages(sec.title, sec.text),
-                    SectionClassification,
-                    org_id=org,
+                    Task.ANALYSE,
+                    messages,
+                    LLMFindings,
+                    org_id=org,  # type: ignore[arg-type]
                 )
             except LLMError as exc:
-                log.warning("furrow_classify_failed", section_id=str(sid), error=str(exc))
+                llm_errors += 1
+                log.warning("furrow_llm_batch_failed", error=str(exc)[:300])
                 continue
-            if result.category != "none":
-                llm_findings.append((sid, result))
+            for f in accept_llm_findings(result, labels):
+                if not any(overlaps(f, g) for g in findings):
+                    findings.append(f)
+                    n_llm += 1
 
-    await db.execute(
-        delete(FrictionFinding).where(FrictionFinding.document_version_id == version_id)
-    )
-    for f in findings:
-        db.add(
-            FrictionFinding(
-                organisation_id=org,
-                document_version_id=version_id,
-                section_id=f.section_key,
-                chunk_id=f.chunk_key,
-                category=f.category,
-                severity=f.severity,
-                explanation=f.explanation,
-                treatment=f.treatment,
-                detector="heuristic",
-                details=f.details,
-            )
+    async with factory() as db:
+        await db.execute(
+            delete(FrictionFinding).where(FrictionFinding.document_version_id == version_id)
         )
-    for sid, cls in llm_findings:
-        db.add(
-            FrictionFinding(
-                organisation_id=org,
-                document_version_id=version_id,
-                section_id=sid,
-                category=cls.category,
-                severity=cls.severity,
-                explanation=cls.explanation or cls.category.replace("_", " "),
-                treatment=TREATMENTS.get(cls.category),
-                detector="llm",
+        for f in findings:
+            db.add(
+                FrictionFinding(
+                    organisation_id=org,
+                    document_version_id=version_id,
+                    section_id=f.section_id,
+                    chunk_id=f.chunk_id,
+                    category=f.category,
+                    severity=f.severity,
+                    excerpt=f.excerpt,
+                    explanation=f.explanation,
+                    treatment=f.treatment,
+                    affected_roles=f.affected_roles,
+                    detector=f.detector,
+                    details=f.details,
+                )
             )
-        )
-    await db.commit()
-    total = len(findings) + len(llm_findings)
-    log.info("friction_analysed", version_id=str(version_id), findings=total)
-    return total
+        await db.commit()
+    log.info("friction_analysed", version_id=str(version_id), heuristic=n_pre, llm=n_llm)
+    return {"heuristic": n_pre, "llm": n_llm, "llm_errors": llm_errors}

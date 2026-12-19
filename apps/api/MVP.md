@@ -1,9 +1,14 @@
 # LESS. MVP (simulation first)
 
-Mounted endpoints (everything else under `src/less_api/modules/*` is paused and not imported):
+> The full backend is now mounted alongside these routes: see **BACKEND.md** for every endpoint,
+> what is real vs stubbed, and how to run. The MVP contracts below are unchanged; uploads now
+> also run the full ingestion job (status `uploaded -> processing -> ready/failed`), and
+> `/chat` upgrades to grounded retrieval when given a real reader-session UUID.
+
+MVP endpoints:
 
 - `GET /healthz` -> `{"status":"ok","db":bool,"ollama":bool}`
-- `POST /api/v1/documents` (multipart `file`; .txt/.md/.pdf) · `GET /api/v1/documents` · `GET /api/v1/documents/{id}`
+- `POST /api/v1/documents` (multipart `file`; .pdf/.docx/.txt/.md) · `GET /api/v1/documents` · `GET /api/v1/documents/{id}`
 - `POST /api/v1/chat` -> SSE: `meta` -> `token`* -> `citations` -> `done` (or `error`)
 
 Code: `src/less_api/mvp/` and `src/less_api/main.py`. Uploads land in `apps/api/data/uploads`
@@ -48,5 +53,5 @@ curl -s localhost:8000/api/v1/documents
 
 ```sh
 uv run ruff check src tests
-uv run pytest -q   # Ollama is mocked; the upload test needs local Postgres (skipped if down)
+uv run pytest -q   # Ollama is mocked; DB tests use local Postgres `less_test` (skipped if down)
 ```

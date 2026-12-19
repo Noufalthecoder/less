@@ -1,9 +1,12 @@
-"""Hybrid retrieval: pgvector cosine + Postgres full-text (ts_rank) fused with RRF, then an
-optional rerank via ml-service. Context is element-first: the selected block's
-source_chunk_ids lead, related chunks follow (blueprint §14.1 B)."""
+"""Hybrid retrieval: pgvector cosine + Postgres full-text (ts_rank) + pg_trgm word similarity
+(catches product names, codes and typos that stemming misses), fused with RRF, then an optional
+rerank via ml-service (skipped for 5 minutes after a failure, e.g. when it isn't installed).
+Context is element-first: the selected block's source_chunk_ids lead, related chunks follow
+(blueprint §14.1 B)."""
 
 from __future__ import annotations
 
+import time
 import uuid
 from dataclasses import dataclass
 
@@ -75,11 +78,16 @@ async def load_chunks(
     ]
 
 
+TRGM_MIN = 0.3
+RERANK_RETRY_S = 300.0
+
+
 class HybridRetriever:
     def __init__(self, router: ModelRouter, ml: MLServiceClient, settings: Settings) -> None:
         self.router = router
         self.ml = ml
         self.settings = settings
+        self._rerank_down_until = 0.0
 
     async def search(
         self,
@@ -119,17 +127,26 @@ class HybridRetriever:
             .limit(n)
         )
         text_ids = [str(r) for r in (await db.scalars(fstmt)).all()]
-        return reciprocal_rank_fusion([vector_ids, text_ids], k=self.settings.rrf_k)[:n]
+
+        trgm = func.word_similarity(query[:200], SourceChunk.text)
+        gstmt = select(SourceChunk.id).where(*scope, trgm > TRGM_MIN).order_by(trgm.desc()).limit(n)
+        trgm_ids = [str(r) for r in (await db.scalars(gstmt)).all()]
+        return reciprocal_rank_fusion([vector_ids, text_ids, trgm_ids], k=self.settings.rrf_k)[:n]
 
     async def rerank(
         self, query: str, chunks: list[EvidenceChunk], top_k: int
     ) -> list[EvidenceChunk]:
-        if not chunks or not self.settings.rerank_enabled:
+        if (
+            not chunks
+            or not self.settings.rerank_enabled
+            or time.monotonic() < self._rerank_down_until
+        ):
             return chunks[:top_k]
         try:
             hits = await self.ml.rerank(query, [c.text for c in chunks], top_k)
         except Exception as exc:
-            log.warning("rerank_unavailable", error=str(exc))
+            log.warning("rerank_unavailable", error=str(exc)[:200])
+            self._rerank_down_until = time.monotonic() + RERANK_RETRY_S
             return chunks[:top_k]
         out: list[EvidenceChunk] = []
         for h in hits:

@@ -15,6 +15,7 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    SmallInteger,
     String,
     Text,
     UniqueConstraint,
@@ -97,6 +98,12 @@ class SourceChunk(UUIDPk, Timestamped, TenantScoped, Base):
     __table_args__ = (
         Index("ix_source_chunks_tsv", "tsv", postgresql_using="gin"),
         Index(
+            "ix_source_chunks_text_trgm",
+            "text",
+            postgresql_using="gin",
+            postgresql_ops={"text": "gin_trgm_ops"},
+        ),
+        Index(
             "ix_source_chunks_embedding_hnsw",
             "embedding",
             postgresql_using="hnsw",
@@ -133,11 +140,66 @@ class FrictionFinding(UUIDPk, Timestamped, TenantScoped, Base):
         ForeignKey("source_chunks.id", ondelete="CASCADE")
     )
     category: Mapped[str] = mapped_column(String(64))
-    severity: Mapped[str] = mapped_column(String(16))
+    severity: Mapped[int] = mapped_column(SmallInteger)  # 1 low .. 3 high
+    excerpt: Mapped[str | None] = mapped_column(Text)  # exact substring of chunk.text
     explanation: Mapped[str] = mapped_column(Text)
     treatment: Mapped[str | None] = mapped_column(String(64))
+    affected_roles: Mapped[list[str]] = mapped_column(JSONB, server_default=sql("'[]'::jsonb"))
     detector: Mapped[str] = mapped_column(String(16), server_default="heuristic")
     details: Mapped[JSONDict] = mapped_column(JSONB, server_default=sql("'{}'::jsonb"))
+
+
+class DocumentAnalysis(UUIDPk, Timestamped, TenantScoped, Base):
+    """One row per document version: document intelligence + Furrow run status."""
+
+    __tablename__ = "document_analyses"
+    document_version_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("document_versions.id", ondelete="CASCADE"), unique=True
+    )
+    status: Mapped[str] = mapped_column(String(16), server_default="pending")
+    stage: Mapped[str | None] = mapped_column(String(32))
+    doc_type: Mapped[str | None] = mapped_column(String(64))
+    summary: Mapped[str | None] = mapped_column(Text)
+    summary_chunk_ids: Mapped[list[str]] = mapped_column(JSONB, server_default=sql("'[]'::jsonb"))
+    key_facts: Mapped[list[JSONDict]] = mapped_column(JSONB, server_default=sql("'[]'::jsonb"))
+    roles: Mapped[list[str]] = mapped_column(JSONB, server_default=sql("'[]'::jsonb"))
+    error: Mapped[str | None] = mapped_column(Text)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=sql("now()"), onupdate=sql("now()")
+    )
+
+
+class StakeholderRequirement(UUIDPk, Timestamped, TenantScoped, Base):
+    __tablename__ = "stakeholder_requirements"
+    __table_args__ = (
+        Index("ix_stakeholder_requirements_version_role", "document_version_id", "role"),
+    )
+    document_version_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("document_versions.id", ondelete="CASCADE")
+    )
+    role: Mapped[str] = mapped_column(String(64))
+    requirement: Mapped[str] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(String(16))  # addressed | partial | gap
+    evidence_chunk_ids: Mapped[list[str]] = mapped_column(JSONB, server_default=sql("'[]'::jsonb"))
+    note: Mapped[str | None] = mapped_column(Text)
+    ordinal: Mapped[int] = mapped_column(Integer, server_default="0")
+
+
+class Job(UUIDPk, Timestamped, Base):
+    """Background job bookkeeping (in-process runner or Celery)."""
+
+    __tablename__ = "jobs"
+    organisation_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("organisations.id", ondelete="CASCADE"), index=True
+    )
+    kind: Mapped[str] = mapped_column(String(32))
+    target_id: Mapped[uuid.UUID | None] = mapped_column(index=True)
+    status: Mapped[str] = mapped_column(String(16), server_default="queued")
+    backend: Mapped[str] = mapped_column(String(16), server_default="inprocess")
+    error: Mapped[str | None] = mapped_column(Text)
+    result: Mapped[JSONDict] = mapped_column(JSONB, server_default=sql("'{}'::jsonb"))
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class Brochure(UUIDPk, Timestamped, TenantScoped, Base):
@@ -149,8 +211,10 @@ class Brochure(UUIDPk, Timestamped, TenantScoped, Base):
         ForeignKey("users.id", ondelete="SET NULL")
     )
     title: Mapped[str] = mapped_column(Text)
+    role: Mapped[str | None] = mapped_column(String(64), index=True)  # stakeholder persona id
     status: Mapped[str] = mapped_column(String(16), server_default="draft")
     generation_status: Mapped[str] = mapped_column(String(16), server_default="pending")
+    generation_error: Mapped[str | None] = mapped_column(Text)
     theme: Mapped[JSONDict] = mapped_column(
         JSONB, server_default=sql("""'{"primary": "#111827", "font": "Inter"}'::jsonb""")
     )

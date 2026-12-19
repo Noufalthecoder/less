@@ -6,7 +6,14 @@
 - Every factual block must cite at least one chunk; uncited factual blocks are dropped.
 - Pricing/date/legal blocks are locked.
 - If the LLM fails for a page, a deterministic extractive page is produced instead.
-- llama3.2 assigns stakeholder role tags.
+- llama3.2 assigns stakeholder role tags (general brochures only).
+
+Per-stakeholder brochures (brochure.role set): sections are ranked by bge-m3 similarity between
+the role's needs (+ the author's keywords) and each section's chunks; the top sections become
+pages, kept in document order. The first page is an overview for that role built from the
+validated key facts and, when the source doesn't establish one of the role's needs, a clearly
+labelled "not covered by the source" notice (it states an absence, so it cites nothing).
+Every generated number must appear in the block's cited chunks, else the block is dropped.
 """
 
 from __future__ import annotations
@@ -25,16 +32,19 @@ from less_api.db.models import (
     Brochure,
     BrochurePage,
     BrochureVersion,
+    DocumentAnalysis,
     DocumentSection,
     SourceChunk,
+    StakeholderRequirement,
 )
 from less_api.errors import ConflictError, NotFoundError
 from less_api.llm import ChatMessage, LLMError, ModelRouter, Task
 from less_api.logging import get_logger
 from less_api.modules.generation.locking import should_lock
-from less_api.modules.stakeholders.service import DEFAULT_PERSONAS
+from less_api.modules.stakeholders.service import DEFAULT_PERSONAS, Persona, persona_by_id
 from less_api.modules.studio.service import block_plain_text
 from less_api.schemas.contract import FACTUAL_BLOCK_TYPES, Block
+from less_api.validators import unsupported_numbers
 
 log = get_logger(__name__)
 
@@ -69,7 +79,8 @@ class RoleTags(BaseModel):
     pages: list[RoleAssignment] = Field(default_factory=list)
 
 
-GENERATE_SYSTEM = """You turn source passages into one page of a clear business brochure.
+GENERATE_SYSTEM = """TASK: brochure_page.
+You turn source passages into one page of a clear business brochure.
 Return JSON: {"title": str, "blocks": [{"type": ..., "content": {...}, "sources": ["C1", ...]}]}.
 Block types and content:
 - heading {"text": str, "level": 2}
@@ -131,8 +142,14 @@ def _clean_text_html(content: dict[str, Any]) -> dict[str, Any]:
     return {"html": "".join(f"<p>{html.escape(p)}</p>" for p in paras if p)}
 
 
-def finalize_blocks(generated: list[GeneratedBlock], labels: dict[str, str]) -> list[Block]:
-    """Validate against the contract, map labels to chunk ids, drop uncited facts, apply locks."""
+def finalize_blocks(
+    generated: list[GeneratedBlock],
+    labels: dict[str, str],
+    chunk_text: dict[str, str] | None = None,
+) -> list[Block]:
+    """Validate against the contract, map labels to chunk ids, drop uncited facts, drop blocks
+    whose numbers are not in their cited chunks, apply locks."""
+    chunk_text = chunk_text or {}
     out: list[Block] = []
     for g in generated:
         if g.type not in {"heading", *FACTUAL_BLOCK_TYPES}:
@@ -150,7 +167,16 @@ def finalize_blocks(generated: list[GeneratedBlock], labels: dict[str, str]) -> 
             )
         except ValidationError:
             continue
-        block.locked = should_lock(block.model_dump(), block_plain_text(block.model_dump()))
+        plain = block_plain_text(block.model_dump())
+        if chunk_text and g.type in FACTUAL_BLOCK_TYPES:
+            evidence = "\n".join(chunk_text.get(s, "") for s in sources)
+            bad = unsupported_numbers(plain, evidence)
+            if bad:
+                log.info(
+                    "generated_block_dropped_unsupported_numbers", numbers=[str(b) for b in bad]
+                )
+                continue
+        block.locked = should_lock(block.model_dump(), plain)
         out.append(block)
     return out
 
@@ -210,6 +236,156 @@ async def _role_tags(router: ModelRouter, titles: list[str], org_id: uuid.UUID) 
     return tags
 
 
+def _cosine(a: list[float], b: list[float]) -> float:
+    num = sum(x * y for x, y in zip(a, b, strict=False))
+    da = sum(x * x for x in a) ** 0.5
+    db_ = sum(y * y for y in b) ** 0.5
+    return num / (da * db_) if da and db_ else 0.0
+
+
+async def plan_role_pages(
+    router: ModelRouter,
+    sections: list[DocumentSection],
+    chunks: list[SourceChunk],
+    persona: Persona,
+    keywords: list[str],
+    max_pages: int,
+    org_id: uuid.UUID,
+) -> list[PagePlan]:
+    """Rank sections for this stakeholder; keep the best `max_pages` in document order."""
+    plans = plan_pages(sections, chunks)
+    if len(plans) <= max_pages:
+        return plans
+    query = f"{persona.name}: {', '.join(persona.needs)}"
+    if keywords:
+        query += ". Focus: " + ", ".join(keywords)
+    kw = [k.lower() for k in keywords]
+    try:
+        [qvec] = await router.embed([query], org_id=org_id)
+    except LLMError:
+        qvec = []
+
+    def score(plan: PagePlan) -> float:
+        sims = [
+            _cosine(qvec, list(c.embedding))
+            for c in plan.chunks
+            if qvec and c.embedding is not None
+        ]
+        text = " ".join(c.text.lower() for c in plan.chunks)
+        lexical = sum(text.count(k) for k in kw) + sum(text.count(n.lower()) for n in persona.needs)
+        return (max(sims) if sims else 0.0) + 0.05 * min(lexical, 6)
+
+    ranked = sorted(range(len(plans)), key=lambda i: -score(plans[i]))[:max_pages]
+    return [plans[i] for i in sorted(ranked)]
+
+
+async def overview_page(
+    db: AsyncSession, brochure: Brochure, persona: Persona, document_version_id: uuid.UUID
+) -> tuple[str, list[Block]] | None:
+    """Role overview from the validated document intelligence (no LLM call)."""
+    analysis = await db.scalar(
+        select(DocumentAnalysis).where(DocumentAnalysis.document_version_id == document_version_id)
+    )
+    reqs = (
+        await db.scalars(
+            select(StakeholderRequirement)
+            .where(
+                StakeholderRequirement.document_version_id == document_version_id,
+                StakeholderRequirement.role == persona.id,
+            )
+            .order_by(StakeholderRequirement.ordinal)
+        )
+    ).all()
+    blocks: list[Block] = []
+
+    def bid() -> str:
+        return f"b_{uuid.uuid4().hex[:12]}"
+
+    blocks.append(
+        Block(id=bid(), type="heading", content={"text": f"For the {persona.name}", "level": 2})
+    )
+    if analysis and analysis.summary and analysis.summary_chunk_ids:
+        blocks.append(
+            Block(
+                id=bid(),
+                type="text",
+                content=_clean_text_html({"html": analysis.summary}),
+                source_chunk_ids=list(analysis.summary_chunk_ids),
+            )
+        )
+    addressed = [r for r in reqs if r.status in ("addressed", "partial") and r.evidence_chunk_ids]
+    if addressed:
+        blocks.append(
+            Block(
+                id=bid(),
+                type="list",
+                content={
+                    "items": [
+                        f"{r.requirement[:1].upper()}{r.requirement[1:]}: {r.note}"
+                        if r.note
+                        else r.requirement
+                        for r in addressed
+                    ],
+                    "ordered": False,
+                },
+                source_chunk_ids=list(
+                    dict.fromkeys(c for r in addressed for c in r.evidence_chunk_ids)
+                ),
+            )
+        )
+    facts = [f for f in (analysis.key_facts if analysis else []) if f.get("source_chunk_ids")]
+    if facts:
+        blocks.append(
+            Block(
+                id=bid(),
+                type="list",
+                content={"items": [str(f["text"]) for f in facts[:6]], "ordered": False},
+                source_chunk_ids=list(
+                    dict.fromkeys(c for f in facts[:6] for c in f["source_chunk_ids"])
+                ),
+            )
+        )
+    gaps = [r.requirement for r in reqs if r.status == "gap"]
+    if gaps:
+        blocks.append(
+            Block(
+                id=bid(),
+                type="callout",
+                content={
+                    "tone": "warning",
+                    "title": "Not covered by the source document",
+                    "body": "The source does not establish: " + "; ".join(gaps) + ".",
+                },
+            )
+        )
+    for b in blocks:
+        b.locked = should_lock(b.model_dump(), block_plain_text(b.model_dump()))
+    if len(blocks) <= 1:
+        return None
+    return f"Overview for {persona.name}", blocks
+
+
+def _page_messages(
+    plan: PagePlan, context: str, persona: Persona | None, keywords: list[str]
+) -> list[ChatMessage]:
+    audience = ""
+    if persona is not None:
+        audience = (
+            f"\nAudience: {persona.name}. They care about: {', '.join(persona.needs)}. "
+            "Lead with what matters to them; skip details they do not need."
+        )
+    if keywords:
+        audience += (
+            "\nThe author wants these themes emphasised where the passages support them: "
+            + ", ".join(keywords)
+            + "."
+        )
+    return [
+        {"role": "system", "content": GENERATE_SYSTEM + audience},
+        {"role": "user", "content": f"Page topic: {plan.title}\n\nPassages:\n{context}"},
+    ]
+
+
 async def generate_brochure(db: AsyncSession, router: ModelRouter, brochure_id: uuid.UUID) -> int:
     brochure = await db.get(Brochure, brochure_id)
     if brochure is None:
@@ -222,8 +398,16 @@ async def generate_brochure(db: AsyncSession, router: ModelRouter, brochure_id: 
     if draft is None or draft.document_version_id is None:
         raise ConflictError("Brochure draft has no source document version")
     org = brochure.organisation_id
+    settings = dict(brochure.settings or {})
+    persona = persona_by_id(brochure.role)
+    keywords = [str(k) for k in settings.get("keywords", []) if str(k).strip()][:12]
+    max_pages = int(settings.get("max_pages") or MAX_PAGES)
+    doc_version_id = draft.document_version_id
+    draft_id = draft.id
     await db.execute(
-        update(Brochure).where(Brochure.id == brochure_id).values(generation_status="running")
+        update(Brochure)
+        .where(Brochure.id == brochure_id)
+        .values(generation_status="running", generation_error=None)
     )
     await db.commit()
     try:
@@ -231,7 +415,7 @@ async def generate_brochure(db: AsyncSession, router: ModelRouter, brochure_id: 
             (
                 await db.scalars(
                     select(DocumentSection).where(
-                        DocumentSection.document_version_id == draft.document_version_id
+                        DocumentSection.document_version_id == doc_version_id
                     )
                 )
             ).all()
@@ -239,23 +423,29 @@ async def generate_brochure(db: AsyncSession, router: ModelRouter, brochure_id: 
         chunks = list(
             (
                 await db.scalars(
-                    select(SourceChunk).where(
-                        SourceChunk.document_version_id == draft.document_version_id
-                    )
+                    select(SourceChunk).where(SourceChunk.document_version_id == doc_version_id)
                 )
             ).all()
         )
-        plans = plan_pages(sections, chunks)
+        chunk_text = {str(c.id): c.text for c in chunks}
         pages: list[tuple[str, list[Block]]] = []
+        if persona is not None:
+            overview = await overview_page(db, brochure, persona, doc_version_id)
+            if overview is not None:
+                pages.append(overview)
+            plans = await plan_role_pages(
+                router, sections, chunks, persona, keywords, max(1, max_pages - len(pages)), org
+            )
+        else:
+            plans = plan_pages(sections, chunks)[:max_pages]
         for plan in plans:
             context, labels = _context(plan)
-            messages: list[ChatMessage] = [
-                {"role": "system", "content": GENERATE_SYSTEM},
-                {"role": "user", "content": f"Page topic: {plan.title}\n\nPassages:\n{context}"},
-            ]
             try:
-                gen = await router.chat_json(Task.GENERATE, messages, GeneratedPage, org_id=org)
-                blocks = finalize_blocks(gen.blocks, labels)
+                gen = await router.chat_json(
+                    Task.GENERATE, _page_messages(plan, context, persona, keywords),
+                    GeneratedPage, org_id=org,
+                )  # fmt: skip
+                blocks = finalize_blocks(gen.blocks, labels, chunk_text)
                 title = gen.title.strip() or plan.title
                 if not any(b.type in FACTUAL_BLOCK_TYPES for b in blocks):
                     raise LLMError("no cited factual blocks")
@@ -264,13 +454,16 @@ async def generate_brochure(db: AsyncSession, router: ModelRouter, brochure_id: 
                 blocks, title = extractive_blocks(plan), plan.title
             pages.append((title[:300], blocks))
 
-        tags = await _role_tags(router, [t for t, _ in pages], org) if pages else []
-        await db.execute(delete(BrochurePage).where(BrochurePage.brochure_version_id == draft.id))
+        if persona is not None:
+            tags = [[persona.id] for _ in pages]
+        else:
+            tags = await _role_tags(router, [t for t, _ in pages], org) if pages else []
+        await db.execute(delete(BrochurePage).where(BrochurePage.brochure_version_id == draft_id))
         for order, ((title, blocks), roles) in enumerate(zip(pages, tags, strict=True)):
             db.add(
                 BrochurePage(
                     organisation_id=org,
-                    brochure_version_id=draft.id,
+                    brochure_version_id=draft_id,
                     title=title,
                     order=order,
                     role_tags=roles,
@@ -283,10 +476,12 @@ async def generate_brochure(db: AsyncSession, router: ModelRouter, brochure_id: 
         await db.commit()
         log.info("brochure_generated", brochure_id=str(brochure_id), pages=len(pages))
         return len(pages)
-    except Exception:
+    except Exception as exc:
         await db.rollback()
         await db.execute(
-            update(Brochure).where(Brochure.id == brochure_id).values(generation_status="failed")
+            update(Brochure)
+            .where(Brochure.id == brochure_id)
+            .values(generation_status="failed", generation_error=str(exc)[:2000])
         )
         await db.commit()
         raise

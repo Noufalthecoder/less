@@ -30,9 +30,29 @@ from less_api.schemas.contract import ChatRequest, Citation
 from less_api.services import Services
 from less_api.validators import unsupported_numbers
 
+UNSUPPORTED_RE = re.compile(
+    r"(does not|doesn't|do not|don't) (specify|mention|say|state|include information|contain)"
+    r"|not (specified|mentioned|stated)|no information",
+    re.IGNORECASE,
+)
+
 log = get_logger(__name__)
 
-_MARKER = re.compile(r"\[(\d{1,2})\]")
+# [1], [1, 3], [1-3], [1–3]
+_MARKER = re.compile(r"\[(\d{1,2}(?:\s*[,\-–]\s*\d{1,2})*)\]")
+
+
+def marker_indices(text: str) -> list[int]:
+    """Evidence numbers referenced by [n] markers, expanding lists and ranges."""
+    out: list[int] = []
+    for group in _MARKER.findall(text):
+        for part in group.split(","):
+            bounds = [int(x) for x in re.split(r"[-–]", part.strip()) if x.strip()]
+            lo, hi = min(bounds), max(bounds)
+            out.extend(range(lo, min(hi, lo + 20) + 1))
+    return out
+
+
 MAX_ELEMENT_CHUNKS = 8
 
 
@@ -69,9 +89,12 @@ def assess_answer(
 ) -> Assessment:
     """Citations from [n] markers; grounded = cited (or an explicit 'not specified') and no
     number in the answer that is absent from the evidence."""
-    idx = [int(m) for m in _MARKER.findall(answer_en)]
+    unsupported = NOT_SPECIFIED.lower().rstrip(".") in answer_en.lower() or bool(
+        UNSUPPORTED_RE.search(answer_en)
+    )
+    # A "not specified" answer cites nothing, even if the model pointed at all the evidence.
+    idx = [] if unsupported else marker_indices(answer_en)
     cited = [evidence[i - 1] for i in dict.fromkeys(idx) if 1 <= i <= len(evidence)]
-    unsupported = NOT_SPECIFIED.lower().rstrip(".") in answer_en.lower()
     evidence_text = "\n".join(e.text for e in evidence) + "\n" + extra_context
     bad_numbers = unsupported_numbers(_MARKER.sub("", answer_en), evidence_text)
     grounded = (bool(cited) or unsupported) and not bad_numbers
@@ -285,6 +308,20 @@ async def stream_chat(
                 element_chunk_ids=ctx.element_chunk_ids,
                 query=query,
             )
+        if not evidence and not ctx.element_text and not body.selected_text:
+            # Nothing retrieved: say so instead of letting the model guess (§5.3).
+            yield sse("token", {"text": NOT_SPECIFIED})
+            assessment = Assessment(citations=[], grounded=True, unsupported=True)
+            yield sse("citations", {"items": []})
+            await _persist_answer(
+                services, ctx, content=NOT_SPECIFIED, content_en=NOT_SPECIFIED,
+                language="en", assessment=assessment, translation_fallback=False,
+                cache_hit=False,
+            )  # fmt: skip
+            yield sse(
+                "done", {"grounded": True, "unsupported": True, "translation_fallback": False}
+            )
+            return
         messages = answer_messages(
             question_en=question_en,
             evidence=evidence,

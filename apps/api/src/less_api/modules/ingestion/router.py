@@ -1,54 +1,51 @@
+"""Full-pipeline extras. Upload/list/get stay on the MVP router (same paths, same contract);
+uploads there trigger the full ingestion job. Here: re-ingest and job status."""
+
 from __future__ import annotations
 
 import uuid
+from datetime import datetime
+from typing import Any
 
-from fastapi import APIRouter, File, UploadFile, status
+from fastapi import APIRouter, status
+from pydantic import BaseModel
+from sqlalchemy import select
 
 from less_api.auth import PrincipalDep
+from less_api.db.models import DocumentVersion, Job
 from less_api.deps import DbDep, ServicesDep
-from less_api.logging import get_logger
+from less_api.errors import ConflictError, NotFoundError
 from less_api.modules.ingestion import service
-from less_api.schemas.contract import Document
 
-log = get_logger(__name__)
 router = APIRouter(prefix="/documents", tags=["documents"])
+jobs_router = APIRouter(prefix="/jobs", tags=["jobs"])
 
 
-@router.post("", response_model=Document, status_code=status.HTTP_201_CREATED)
-async def upload_document(
-    principal: PrincipalDep, db: DbDep, services: ServicesDep, file: UploadFile = File(...)
-) -> Document:
-    max_bytes = services.settings.max_upload_mb * 1024 * 1024
-    data = await file.read(max_bytes + 1)
-    doc = await service.create_document(
-        db,
-        services.storage,
-        org_id=principal.organisation_id,
-        user_id=principal.user_id,
-        filename=file.filename or "document",
-        declared_mime=file.content_type,
-        data=data,
-        max_bytes=max_bytes,
-    )
-    await db.commit()
-    try:
-        await services.queue.enqueue("less.ingest_document", str(doc.id))
-    except Exception:
-        # The upload itself succeeded; ingestion can be retried via POST /documents/{id}/ingest.
-        log.warning("ingest_enqueue_failed", document_id=str(doc.id))
-    return service.to_contract(doc)
+class JobOut(BaseModel):
+    id: uuid.UUID
+    kind: str
+    target_id: uuid.UUID | None
+    status: str  # queued | running | succeeded | failed
+    backend: str
+    error: str | None
+    result: dict[str, Any]
+    created_at: datetime
+    started_at: datetime | None
+    finished_at: datetime | None
 
 
-@router.get("", response_model=list[Document])
-async def list_documents(principal: PrincipalDep, db: DbDep) -> list[Document]:
-    docs = await service.list_documents(db, principal.organisation_id)
-    return [service.to_contract(d) for d in docs]
-
-
-@router.get("/{document_id}", response_model=Document)
-async def get_document(document_id: uuid.UUID, principal: PrincipalDep, db: DbDep) -> Document:
-    return service.to_contract(
-        await service.get_document(db, principal.organisation_id, document_id)
+def _job_out(j: Job) -> JobOut:
+    return JobOut(
+        id=j.id,
+        kind=j.kind,
+        target_id=j.target_id,
+        status=j.status,
+        backend=j.backend,
+        error=j.error,
+        result=dict(j.result or {}),
+        created_at=j.created_at,
+        started_at=j.started_at,
+        finished_at=j.finished_at,
     )
 
 
@@ -56,6 +53,44 @@ async def get_document(document_id: uuid.UUID, principal: PrincipalDep, db: DbDe
 async def reingest_document(
     document_id: uuid.UUID, principal: PrincipalDep, db: DbDep, services: ServicesDep
 ) -> dict[str, str]:
+    """Re-run extraction, chunking and embedding (creates a new document version)."""
+    from less_api.pipelines import submit_ingest
+
     doc = await service.get_document(db, principal.organisation_id, document_id)
-    job_id = await services.queue.enqueue("less.ingest_document", str(doc.id))
-    return {"job_id": job_id}
+    if doc.status in ("uploaded", "processing"):
+        raise ConflictError(f"Document is already {doc.status}")
+    doc.status = "uploaded"
+    await db.commit()
+    job_id = await submit_ingest(services, doc.id, principal.organisation_id)
+    return {"job_id": str(job_id)}
+
+
+@router.get("/{document_id}/jobs", response_model=list[JobOut])
+async def document_jobs(document_id: uuid.UUID, principal: PrincipalDep, db: DbDep) -> list[JobOut]:
+    doc = await service.get_document(db, principal.organisation_id, document_id)
+    version_ids = list(
+        (
+            await db.scalars(
+                select(DocumentVersion.id).where(DocumentVersion.document_id == doc.id)
+            )
+        ).all()
+    )
+    rows = (
+        await db.scalars(
+            select(Job)
+            .where(Job.target_id.in_([doc.id, *version_ids]))
+            .order_by(Job.created_at.desc())
+            .limit(50)
+        )
+    ).all()
+    return [_job_out(j) for j in rows]
+
+
+@jobs_router.get("/{job_id}", response_model=JobOut)
+async def get_job(job_id: uuid.UUID, principal: PrincipalDep, db: DbDep) -> JobOut:
+    job = await db.scalar(
+        select(Job).where(Job.id == job_id, Job.organisation_id == principal.organisation_id)
+    )
+    if job is None:
+        raise NotFoundError("Job not found")
+    return _job_out(job)
