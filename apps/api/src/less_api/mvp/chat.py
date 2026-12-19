@@ -28,6 +28,8 @@ Rules:
 - Answer ONLY from the CONTEXT provided. Do not use outside knowledge.
 - If the context does not contain the answer, say clearly: "The document does not specify this."
 - Never invent numbers, prices, dates or names. Quote figures exactly as written in the context.
+- Do not add scope, exclusions, conditions or explanations that the context does not state.
+  Give the fact the context states, in its own terms, and stop.
 - Be concise: 1-3 short sentences unless the reader asks for more."""
 
 UNSUPPORTED_RE = re.compile(

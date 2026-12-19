@@ -1,6 +1,6 @@
 """FastAPI application factory (MVP surface).
 
-Only the MVP routers are mounted: /healthz, /api/v1/documents, /api/v1/chat.
+Only the MVP routers are mounted: /healthz, /api/v1/documents, /api/v1/chat, /api/v1/rewrite.
 
 Paused for MVP: the modules under less_api/modules/* (reader, studio, furrow, generation,
 evidence, stakeholders, analytics, document_intelligence, the full ingestion pipeline,
@@ -21,6 +21,7 @@ from less_api.config import Settings, get_settings
 from less_api.mvp.chat import router as chat_router
 from less_api.mvp.documents import router as documents_router
 from less_api.mvp.health import router as health_router
+from less_api.mvp.rewrite import router as rewrite_router
 from less_api.mvp.state import MvpState
 
 
@@ -28,6 +29,7 @@ def build_api_router() -> APIRouter:
     api = APIRouter()
     api.include_router(documents_router)
     api.include_router(chat_router)
+    api.include_router(rewrite_router)
     return api
 
 
