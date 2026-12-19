@@ -1,10 +1,4 @@
-import { AppNav } from "@/components/shell/AppNav";
-
+/** /demo redirects to the seed reader at /b/northwind; no chrome of its own. */
 export default function DemoLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return (
-    <>
-      <AppNav />
-      <div style={{ "--reader-h": "calc(100dvh - 3.5rem)" } as React.CSSProperties}>{children}</div>
-    </>
-  );
+  return children;
 }

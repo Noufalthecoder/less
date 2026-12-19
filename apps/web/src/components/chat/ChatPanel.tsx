@@ -1,26 +1,38 @@
 "use client";
 
 import {
+  ArrowUpRight,
+  Check,
+  CornerDownRight,
   FileText,
   HelpCircle,
   Loader2,
   Mic,
   PanelLeftClose,
-  Paperclip,
   SendHorizontal,
   Square,
   ThumbsDown,
   ThumbsUp,
+  UserRoundCheck,
   X,
 } from "lucide-react";
 import * as React from "react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/input";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { Citation, FeedbackRating } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import type { ChatContext, ChatMessage } from "./useReaderChat";
+
+/** A citation resolved against the brochure so it can be shown (and scrolled to) as a page/section chip. */
+export interface ResolvedCitation {
+  key: string;
+  /** "p. 3" */
+  page?: string;
+  /** "Commercials" */
+  section: string;
+  quote?: string;
+  /** True when the reader can jump to the cited block/page. */
+  navigable: boolean;
+}
 
 export interface ChatPanelProps {
   messages: ChatMessage[];
@@ -35,24 +47,46 @@ export interface ChatPanelProps {
   onClose?: () => void;
   inputRef?: React.Ref<HTMLTextAreaElement>;
   className?: string;
+  /** Resolve a citation into a page/section chip. Defaults to the raw section label. */
+  resolveCitation?: (c: Citation) => ResolvedCitation | null;
+  onCitationClick?: (c: Citation) => void;
+  /** Offered when the source does not answer a question. */
+  onShareWithSeller?: (localId: string) => void;
+  /** "Lumen" — used in "Send this question to Lumen's team". */
+  sellerName?: string;
+  /** Starter questions shown before the first message. */
+  suggestions?: string[];
+  /** Show the "Live · qwen2.5" marker. */
+  live?: boolean;
+}
+
+/** Heuristic: did the answer say the source is silent? (The API also flags `unsupported`.) */
+export const NOT_SPECIFIED_RE =
+  /(does not|doesn't|do not|don't) (specify|mention|say|state|include information|contain)|not (specified|mentioned|stated)|no information/i;
+
+export function isNotSpecified(m: ChatMessage): boolean {
+  return m.role === "assistant" && m.status === "done" && (!!m.unsupported || NOT_SPECIFIED_RE.test(m.text));
 }
 
 export function ContextChip({ context, onClear }: { context: ChatContext; onClear?: () => void }) {
   const label = context.selectedText
     ? `“${context.selectedText}”`
-    : (context.blockLabel ?? `Page: ${context.pageTitle}`);
+    : (context.blockLabel ?? `Whole page: ${context.pageTitle}`);
   return (
-    <div className="flex items-start gap-2 rounded-md border bg-muted/50 px-2.5 py-1.5 text-xs" aria-label="Attached context">
-      <Paperclip className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+    <div
+      className="flex items-start gap-2 rounded-lg border border-lx-line bg-lx-canvas px-2.5 py-2 text-xs"
+      aria-label="Attached context"
+    >
+      <CornerDownRight className="mt-0.5 size-3.5 shrink-0 text-lx-accent-ink" aria-hidden />
       <div className="min-w-0 flex-1">
-        <p className="text-muted-foreground">{context.pageTitle}</p>
-        <p className="line-clamp-2 font-medium">{label}</p>
+        <p className="font-medium uppercase tracking-wider text-[10px] text-lx-muted">Asking about · {context.pageTitle}</p>
+        <p className="line-clamp-2 text-lx-ink">{label}</p>
       </div>
       {onClear && (
         <button
           type="button"
           onClick={onClear}
-          className="rounded p-0.5 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="rounded p-0.5 text-lx-muted hover:text-lx-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent"
           aria-label="Remove attached context"
         >
           <X className="size-3.5" />
@@ -62,25 +96,56 @@ export function ContextChip({ context, onClear }: { context: ChatContext; onClea
   );
 }
 
-function CitationList({ items }: { items: Citation[] }) {
-  if (!items.length) return null;
+function defaultResolve(c: Citation): ResolvedCitation {
+  return {
+    key: c.chunk_id,
+    page: c.page_number != null ? `p. ${c.page_number}` : undefined,
+    section: c.section ?? "Source",
+    quote: c.quote,
+    navigable: false,
+  };
+}
+
+function Citations({
+  items,
+  resolve,
+  onClick,
+}: {
+  items: Citation[];
+  resolve: (c: Citation) => ResolvedCitation | null;
+  onClick?: (c: Citation) => void;
+}) {
+  const resolved = items
+    .map((c) => ({ c, r: resolve(c) }))
+    .filter((x): x is { c: Citation; r: ResolvedCitation } => !!x.r)
+    // de-duplicate chips pointing at the same place
+    .filter((x, i, all) => all.findIndex((y) => y.r.key === x.r.key) === i);
+  if (!resolved.length) return null;
+  const quote = resolved.find((x) => x.r.quote)?.r.quote;
   return (
     <div className="mt-3 space-y-2">
-      <p className="text-xs font-medium text-muted-foreground">Sources</p>
-      <ol className="space-y-2">
-        {items.map((c, i) => (
-          <li key={c.chunk_id} className="rounded-md border bg-background p-2 text-xs">
-            <div className="mb-1 flex items-center gap-1.5 text-muted-foreground">
-              <FileText className="size-3.5" aria-hidden />
-              <span>
-                [{i + 1}] {c.section ?? "Source"}
-                {c.page_number != null && ` · p. ${c.page_number}`}
-              </span>
-            </div>
-            <blockquote className="border-l-2 border-brand/50 pl-2 leading-5">{c.quote}</blockquote>
+      <p className="text-[10px] font-medium uppercase tracking-wider text-lx-muted">Source</p>
+      <ul className="flex flex-wrap gap-1.5">
+        {resolved.map(({ c, r }) => (
+          <li key={r.key}>
+            <button
+              type="button"
+              disabled={!r.navigable || !onClick}
+              onClick={() => onClick?.(c)}
+              className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-lx-line bg-white px-2.5 py-1 text-xs text-lx-ink transition-colors enabled:hover:border-lx-coral enabled:hover:bg-lx-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent disabled:cursor-default"
+              aria-label={`Source: ${r.page ? `${r.page}, ` : ""}${r.section}${r.navigable ? " — show in brochure" : ""}`}
+            >
+              <FileText className="size-3 shrink-0 text-lx-accent-ink" aria-hidden />
+              {r.page && <span className="font-medium">{r.page}</span>}
+              <span className="truncate">{r.section}</span>
+              {r.navigable && onClick && <ArrowUpRight className="size-3 shrink-0 text-lx-muted" aria-hidden />}
+            </button>
           </li>
         ))}
-      </ol>
+      </ul>
+      {quote && (
+        <blockquote className="line-clamp-3 border-l-2 border-lx-coral pl-2.5 text-xs leading-5 text-lx-muted">{quote}</blockquote>
+      )}
     </div>
   );
 }
@@ -91,46 +156,96 @@ const FEEDBACK: { rating: FeedbackRating; label: string; icon: typeof ThumbsUp }
   { rating: "unclear", label: "Still unclear", icon: HelpCircle },
 ];
 
-function AssistantMessage({ msg, onRate }: { msg: ChatMessage; onRate: ChatPanelProps["onRate"] }) {
+function AssistantMessage({
+  msg,
+  onRate,
+  resolve,
+  onCitationClick,
+  onShareWithSeller,
+  sellerName,
+}: {
+  msg: ChatMessage;
+  onRate: ChatPanelProps["onRate"];
+  resolve: (c: Citation) => ResolvedCitation | null;
+  onCitationClick?: (c: Citation) => void;
+  onShareWithSeller?: (localId: string) => void;
+  sellerName: string;
+}) {
+  const notSpecified = isNotSpecified(msg);
+  const offerShare = !!onShareWithSeller && (notSpecified || msg.feedback === "unclear");
   return (
-    <div className="rounded-lg bg-muted/60 p-3 text-sm">
+    <div className="rounded-xl border border-lx-line bg-white p-3.5 text-sm shadow-[0_1px_0_rgba(30,25,20,0.03)]">
       {msg.status === "streaming" && !msg.text ? (
-        <span className="inline-flex items-center gap-2 text-muted-foreground">
-          <Loader2 className="size-4 animate-spin" aria-hidden /> Looking through the source…
+        <span className="inline-flex items-center gap-2 text-lx-muted">
+          <Loader2 className="size-4 animate-spin" aria-hidden /> Reading the proposal…
         </span>
       ) : (
-        <p className="whitespace-pre-wrap leading-6">
+        <p className="whitespace-pre-wrap leading-6 text-lx-ink">
           {msg.text}
-          {msg.status === "streaming" && <span className="ml-0.5 inline-block h-4 w-1.5 animate-pulse bg-foreground/60 align-middle" aria-hidden />}
+          {msg.status === "streaming" && (
+            <span className="ml-0.5 inline-block h-4 w-1.5 animate-pulse bg-lx-accent/70 align-middle" aria-hidden />
+          )}
         </p>
       )}
       {msg.status === "error" && (
-        <p className="mt-2 text-xs text-destructive" role="alert">
+        <p className="mt-2 text-xs text-lx-red" role="alert">
           {msg.error ?? "The answer could not be completed."}
         </p>
       )}
-      {msg.status === "done" && msg.unsupported && (
-        <Badge variant="warning" className="mt-2">
-          Not covered by the source
-        </Badge>
+      {notSpecified && (
+        <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-lx-cream px-2 py-0.5 text-[11px] font-medium text-[#7A4A06]">
+          Not specified in the source
+        </p>
       )}
-      <CitationList items={msg.citations} />
-      {msg.status === "done" && msg.messageId && (
-        <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="Rate this answer">
-          {FEEDBACK.map(({ rating, label, icon: Icon }) => (
-            <Button
-              key={rating}
-              size="sm"
-              variant={msg.feedback === rating ? "secondary" : "ghost"}
-              className={cn("h-7 px-2 text-xs", msg.feedback === rating && "ring-1 ring-border")}
-              aria-pressed={msg.feedback === rating}
-              onClick={() => onRate(msg.localId, rating)}
-            >
-              <Icon aria-hidden /> {label}
-            </Button>
-          ))}
+      {msg.status === "done" && !notSpecified && <Citations items={msg.citations} resolve={resolve} onClick={onCitationClick} />}
+
+      {msg.status === "done" && (
+        <div className="mt-3 flex flex-wrap gap-1" role="group" aria-label="Was this answer helpful?">
+          {FEEDBACK.map(({ rating, label, icon: Icon }) => {
+            const on = msg.feedback === rating;
+            return (
+              <button
+                key={rating}
+                type="button"
+                aria-pressed={on}
+                onClick={() => onRate(msg.localId, rating)}
+                className={cn(
+                  "inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent",
+                  on ? "bg-lx-ink text-white" : "text-lx-muted hover:bg-lx-canvas hover:text-lx-ink",
+                )}
+              >
+                <Icon className="size-3.5" aria-hidden /> {label}
+              </button>
+            );
+          })}
         </div>
       )}
+
+      {offerShare &&
+        (msg.sharedWithSeller ? (
+          <p
+            role="status"
+            className="mt-3 flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800"
+          >
+            <Check className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+            <span>
+              <strong className="font-semibold">Shared with the seller.</strong> {sellerName}’s team can see this question and
+              will follow up. Your other activity stays as described in the privacy notice.
+            </span>
+          </p>
+        ) : (
+          <div className="mt-3 rounded-lg border border-dashed border-lx-coral/70 bg-lx-canvas px-3 py-2.5">
+            <p className="text-xs text-lx-muted">The proposal doesn’t answer this. You can ask the people who wrote it.</p>
+            <button
+              type="button"
+              onClick={() => onShareWithSeller?.(msg.localId)}
+              className="mt-2 inline-flex h-8 items-center gap-1.5 rounded-full bg-lx-ink px-3 text-xs font-medium text-white hover:bg-lx-ink/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent focus-visible:ring-offset-2"
+            >
+              <UserRoundCheck className="size-3.5" aria-hidden /> Send this question to {sellerName}’s team
+            </button>
+            <p className="mt-1.5 text-[11px] text-lx-muted">Only this question and the section it refers to are shared.</p>
+          </div>
+        ))}
     </div>
   );
 }
@@ -148,63 +263,120 @@ export function ChatPanel({
   onClose,
   inputRef,
   className,
+  resolveCitation,
+  onCitationClick,
+  onShareWithSeller,
+  sellerName = "the seller",
+  suggestions,
+  live,
 }: ChatPanelProps) {
   const [draft, setDraft] = React.useState("");
   const scrollRef = React.useRef<HTMLDivElement>(null);
+  const resolve = resolveCitation ?? defaultResolve;
 
   React.useEffect(() => {
     const el = scrollRef.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [messages]);
 
+  const send = (q: string) => {
+    if (!q.trim() || pending || disabled) return;
+    onAsk(q);
+    setDraft("");
+  };
   const submit = (e?: React.FormEvent) => {
     e?.preventDefault();
-    if (!draft.trim() || pending || disabled) return;
-    onAsk(draft);
-    setDraft("");
+    send(draft);
   };
 
   return (
-    <section className={cn("flex h-full min-h-0 flex-col", className)} aria-label="Ask about this brochure">
-      <header className="flex items-center justify-between border-b px-4 py-3">
-        <div>
-          <h2 className="text-sm font-semibold">Ask about this</h2>
-          <p className="text-xs text-muted-foreground">Answers come from the source document</p>
+    <section className={cn("flex h-full min-h-0 flex-col bg-white", className)} aria-label="Ask about this proposal">
+      <header className="flex items-center justify-between gap-3 border-b border-lx-line px-4 py-3">
+        <div className="min-w-0">
+          <h2 className="flex items-center gap-2 text-sm font-semibold text-lx-ink">
+            Ask about this
+            {live && (
+              <span className="inline-flex items-center gap-1 rounded-full border border-lx-line bg-lx-canvas px-1.5 py-0.5 font-mono text-[10px] font-normal uppercase tracking-wider text-lx-muted">
+                <span className="size-1.5 rounded-full bg-emerald-500" aria-hidden /> Live · qwen2.5
+              </span>
+            )}
+          </h2>
+          <p className="text-xs text-lx-muted">Answers come only from the proposal, with sources.</p>
         </div>
         {onClose && (
-          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close chat">
-            <PanelLeftClose />
-          </Button>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Collapse chat"
+            className="rounded-md p-1.5 text-lx-muted hover:bg-lx-canvas hover:text-lx-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent"
+          >
+            <PanelLeftClose className="size-4" />
+          </button>
         )}
       </header>
 
-      <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto px-4 py-4" aria-live="polite" aria-busy={pending}>
+      <div
+        ref={scrollRef}
+        className="flex-1 space-y-4 overflow-y-auto bg-lx-canvas/60 px-4 py-4"
+        aria-live="polite"
+        aria-busy={pending}
+      >
         {messages.length === 0 && (
-          <div className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
-            Click any paragraph, table or chart (or highlight some text), then choose <strong>Ask about this</strong>.
+          <div className="space-y-3">
+            <div className="rounded-xl border border-dashed border-lx-line bg-white p-4 text-sm leading-6 text-lx-muted">
+              Select any paragraph, table or figure in the proposal (or highlight a phrase), then choose{" "}
+              <strong className="font-medium text-lx-ink">Ask about this</strong>.
+            </div>
+            {!!suggestions?.length && (
+              <div>
+                <p className="mb-2 text-[10px] font-medium uppercase tracking-wider text-lx-muted">Or start with</p>
+                <ul className="space-y-1.5">
+                  {suggestions.map((s) => (
+                    <li key={s}>
+                      <button
+                        type="button"
+                        disabled={disabled || pending}
+                        onClick={() => send(s)}
+                        className="w-full rounded-lg border border-lx-line bg-white px-3 py-2 text-left text-sm text-lx-ink transition-colors hover:border-lx-coral focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent disabled:opacity-50"
+                      >
+                        {s}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
         )}
         {messages.map((m) =>
           m.role === "user" ? (
-            <div key={m.localId} className="ml-6 space-y-1.5">
+            <div key={m.localId} className="ml-8 space-y-1">
               {m.context && (m.context.blockLabel || m.context.selectedText) && (
-                <p className="truncate text-right text-[11px] text-muted-foreground">
+                <p className="truncate text-right text-[11px] text-lx-muted">
                   re: {m.context.selectedText ? `“${m.context.selectedText}”` : m.context.blockLabel}
                 </p>
               )}
-              <p className="rounded-lg bg-brand px-3 py-2 text-sm text-white">{m.text}</p>
+              <p className="rounded-xl rounded-tr-sm bg-lx-ink px-3 py-2 text-sm leading-6 text-white">{m.text}</p>
             </div>
           ) : (
-            <AssistantMessage key={m.localId} msg={m} onRate={onRate} />
+            <AssistantMessage
+              key={m.localId}
+              msg={m}
+              onRate={onRate}
+              resolve={resolve}
+              onCitationClick={onCitationClick}
+              onShareWithSeller={onShareWithSeller}
+              sellerName={sellerName}
+            />
           ),
         )}
       </div>
 
-      <form onSubmit={submit} className="space-y-2 border-t p-3">
+      <form onSubmit={submit} className="space-y-2 border-t border-lx-line bg-white p-3">
         {context && <ContextChip context={context} onClear={onClearContext} />}
-        {disabled && disabledReason && <p className="text-xs text-destructive">{disabledReason}</p>}
+        {disabled && disabledReason && <p className="text-xs text-lx-red">{disabledReason}</p>}
         <div className="flex items-end gap-2">
-          <Textarea
+          <textarea
             ref={inputRef}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
@@ -215,29 +387,42 @@ export function ChatPanel({
               }
             }}
             rows={2}
-            placeholder={context ? "Ask a question about the selection…" : "Ask a question about this page…"}
+            placeholder={context ? "Ask about the selection…" : "Ask a question about this page…"}
             aria-label="Your question"
             disabled={disabled}
+            className="min-h-[60px] w-full flex-1 resize-none rounded-lg border border-lx-line bg-white px-3 py-2 text-base text-lx-ink placeholder:text-lx-muted focus-visible:border-lx-coral focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent/30 disabled:opacity-50 md:text-sm"
           />
           <div className="flex flex-col gap-1.5">
             <Tooltip>
               <TooltipTrigger asChild>
-                <span tabIndex={0} className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                  <Button variant="outline" size="icon" disabled aria-label="Voice input (coming soon)" tabIndex={-1}>
-                    <Mic />
-                  </Button>
+                <span
+                  tabIndex={0}
+                  aria-label="Voice — coming next"
+                  className="inline-flex size-9 cursor-not-allowed items-center justify-center rounded-lg border border-lx-line text-lx-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent"
+                >
+                  <Mic className="size-4" aria-hidden />
                 </span>
               </TooltipTrigger>
-              <TooltipContent>Voice coming soon</TooltipContent>
+              <TooltipContent side="top">Voice — coming next</TooltipContent>
             </Tooltip>
             {pending ? (
-              <Button type="button" size="icon" variant="outline" onClick={onStop} aria-label="Stop answer">
-                <Square />
-              </Button>
+              <button
+                type="button"
+                onClick={onStop}
+                aria-label="Stop answer"
+                className="inline-flex size-9 items-center justify-center rounded-lg border border-lx-line text-lx-ink hover:bg-lx-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent"
+              >
+                <Square className="size-4" />
+              </button>
             ) : (
-              <Button type="submit" size="icon" variant="brand" disabled={!draft.trim() || disabled} aria-label="Send question">
-                <SendHorizontal />
-              </Button>
+              <button
+                type="submit"
+                disabled={!draft.trim() || disabled}
+                aria-label="Send question"
+                className="inline-flex size-9 items-center justify-center rounded-lg bg-lx-accent text-white transition-colors hover:bg-lx-accent-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent focus-visible:ring-offset-2 disabled:opacity-40"
+              >
+                <SendHorizontal className="size-4" />
+              </button>
             )}
           </div>
         </div>
