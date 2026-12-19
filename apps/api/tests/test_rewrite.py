@@ -131,9 +131,10 @@ def test_rewrite_validates_body(good_client: TestClient) -> None:
     assert r.status_code == 422
 
 
-def test_checks_indian_grouping_equals_western() -> None:
+def test_checks_indian_grouping_regrouped_is_flagged() -> None:
+    # Same value, but lakh grouping rewritten in western style: currency kept, figure flagged.
     checks = run_checks("Licence: ₹4,50,000 per year.", "Licence costs ₹450,000 per year.")
-    assert checks.numbers_preserved is True
+    assert checks.numbers_preserved is False
     assert checks.currency_preserved is True
 
 
@@ -154,3 +155,20 @@ def test_prompt_is_short_and_includes_role() -> None:
     msgs = build_messages(RewriteRequest(text=SOURCE, instruction="Simplify", role="CFO"))
     assert "Audience: CFO." in msgs[1]["content"]
     assert len(msgs[0]["content"]) < 600
+
+
+def test_indian_grouping_change_is_flagged() -> None:
+    checks = run_checks(
+        "Implementation is billed separately at INR 1,20,000 one-time.",
+        "Implementation is billed separately at INR 120,000 one-time.",
+    )
+    assert not checks.numbers_preserved
+    assert any("1,20,000" in m and "120,000" in m for m in checks.missing)
+
+
+def test_same_grouping_still_passes() -> None:
+    checks = run_checks(
+        "Implementation is billed separately at INR 1,20,000 one-time.",
+        "INR 1,20,000 one-time, billed separately, covers implementation.",
+    )
+    assert checks.numbers_preserved

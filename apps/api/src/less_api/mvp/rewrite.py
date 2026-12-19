@@ -131,6 +131,16 @@ def _display_numbers(text: str) -> dict[str, str]:
     return shown
 
 
+def _digits_only(raw: str) -> str:
+    return re.sub(r"[^0-9.]", "", raw)
+
+
+def _grouping(raw: str) -> str:
+    """Comma positions of the integer part, e.g. "1,20,000" -> "1,2,3"."""
+    integer = re.sub(r"[^0-9,]", "", raw.split(".")[0])
+    return ",".join(str(len(g)) for g in integer.split(","))
+
+
 def run_checks(
     source: str, candidate: str, preserve: list[PreserveKind] | None = None
 ) -> RewriteChecks:
@@ -145,9 +155,19 @@ def run_checks(
     if "numbers" in preserve:
         gone = [src_nums[k] for k in src_nums if k not in cand_nums]
         new = [cand_nums[k] for k in cand_nums if k not in src_nums]
-        missing += gone
+        # Same value, different digit grouping (e.g. Indian "1,20,000" -> "120,000"): readers in
+        # India read lakh grouping, so treat a regrouped figure as changed, not preserved.
+        regrouped = [
+            f"{src_nums[k]} (written as {cand_nums[k]})"
+            for k in src_nums
+            if k in cand_nums
+            and "," in src_nums[k]
+            and _digits_only(src_nums[k]) == _digits_only(cand_nums[k])
+            and _grouping(src_nums[k]) != _grouping(cand_nums[k])
+        ]
+        missing += gone + regrouped
         added += new
-        numbers_ok = not gone and not new
+        numbers_ok = not gone and not new and not regrouped
 
     currencies_missing = compare_currencies(source, candidate)
     missing += [c for c in currencies_missing if c not in missing]
