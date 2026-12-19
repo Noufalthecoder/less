@@ -18,6 +18,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { GripVertical } from "lucide-react";
+import type * as React from "react";
 import { BlockRenderer } from "./BlockRenderer";
 import { BLOCK_TYPE_LABEL } from "./blocks";
 import { RichTextEditor } from "./RichTextEditor";
@@ -25,12 +26,23 @@ import { useReducedMotion } from "@/lib/hooks";
 import type { Block } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
+export interface BlockChromeState {
+  selected: boolean;
+  editable: boolean;
+}
+
 interface Props {
   blocks: Block[];
   selectedBlockId: string | null;
   onSelect: (block: Block | null) => void;
   onChange: (blocks: Block[]) => void;
+  /** Whether a block can be edited inline. Defaults to `!block.locked`. */
+  canEdit?: (block: Block) => boolean;
+  /** Overlay per block (toolbar, lock state…). Replaces the default lock badge when it returns non-undefined. */
+  renderChrome?: (block: Block, state: BlockChromeState) => React.ReactNode;
 }
+
+const defaultCanEdit = (b: Block) => !b.locked;
 
 function headingClass(level: 1 | 2 | 3) {
   return level === 1
@@ -43,11 +55,15 @@ function headingClass(level: 1 | 2 | 3) {
 function SortableBlock({
   block,
   selected,
+  editable,
+  chrome,
   onSelect,
   onUpdate,
 }: {
   block: Block;
   selected: boolean;
+  editable: boolean;
+  chrome?: React.ReactNode;
   onSelect: (b: Block) => void;
   onUpdate: (b: Block) => void;
 }) {
@@ -57,7 +73,7 @@ function SortableBlock({
   });
 
   let editor: React.ReactNode = undefined;
-  if (!block.locked && block.type === "heading") {
+  if (editable && block.type === "heading") {
     editor = (
       <RichTextEditor
         singleLine
@@ -67,7 +83,7 @@ function SortableBlock({
         onChange={(text) => onUpdate({ ...block, content: { ...block.content, text } })}
       />
     );
-  } else if (!block.locked && block.type === "text") {
+  } else if (editable && block.type === "text") {
     editor = (
       <RichTextEditor
         ariaLabel="Edit paragraph"
@@ -86,6 +102,7 @@ function SortableBlock({
       selected={selected}
       onSelect={() => onSelect(block)}
       contentOverride={editor}
+      chrome={chrome}
       style={{ transform: CSS.Transform.toString(transform), transition: reduced ? undefined : transition }}
       className={cn("bg-background", isDragging && "z-20 opacity-80 shadow-lg")}
       leading={
@@ -105,7 +122,14 @@ function SortableBlock({
 }
 
 /** Edit-mode block list: sortable via dnd-kit, inline TipTap editing for unlocked text/heading blocks. */
-export function EditableBlockList({ blocks, selectedBlockId, onSelect, onChange }: Props) {
+export function EditableBlockList({
+  blocks,
+  selectedBlockId,
+  onSelect,
+  onChange,
+  canEdit = defaultCanEdit,
+  renderChrome,
+}: Props) {
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
@@ -129,6 +153,8 @@ export function EditableBlockList({ blocks, selectedBlockId, onSelect, onChange 
               key={b.id}
               block={b}
               selected={selectedBlockId === b.id}
+              editable={canEdit(b)}
+              chrome={renderChrome?.(b, { selected: selectedBlockId === b.id, editable: canEdit(b) })}
               onSelect={onSelect}
               onUpdate={(nb) => onChange(blocks.map((x) => (x.id === nb.id ? nb : x)))}
             />

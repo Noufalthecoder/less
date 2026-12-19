@@ -49,5 +49,13 @@ export function RichTextEditor({ value, singleLine, className, ariaLabel, onChan
     },
   });
 
+  // Keep the editor in sync with external changes (undo/redo, AI rewrite applied, properties panel).
+  React.useEffect(() => {
+    if (!editor || editor.isDestroyed) return;
+    const current = singleLine ? editor.getText() : editor.getHTML();
+    if (current === value) return;
+    editor.commands.setContent(singleLine ? `<p>${escapeHtml(value)}</p>` : value, { emitUpdate: false });
+  }, [editor, value, singleLine]);
+
   return <EditorContent editor={editor} />;
 }

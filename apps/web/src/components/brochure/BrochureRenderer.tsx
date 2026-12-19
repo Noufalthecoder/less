@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import type { Block, Brochure, Page } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { BlockRenderer, type BlockSelectInfo, type RenderMode } from "./BlockRenderer";
+import type { BlockChromeState } from "./EditableBlockList";
 
 // Studio-only code (dnd-kit + TipTap) is split out so the reader bundle stays small.
 const EditableBlockList = dynamic(() => import("./EditableBlockList").then((m) => m.EditableBlockList), {
@@ -31,6 +32,10 @@ export interface BrochureRendererProps {
   onAsk?: (target: AskTarget) => void;
   /** Edit mode: blocks were reordered or edited. */
   onBlocksChange?: (blocks: Block[]) => void;
+  /** Edit mode: whether a block may be edited inline (default `!block.locked`). */
+  canEditBlock?: (block: Block) => boolean;
+  /** Edit mode: per-block overlay (toolbar, lock state, evidence flags). */
+  renderBlockChrome?: (block: Block, state: BlockChromeState) => React.ReactNode;
   className?: string;
 }
 
@@ -61,6 +66,8 @@ export function BrochureRenderer({
   onSelectBlock,
   onAsk,
   onBlocksChange,
+  canEditBlock,
+  renderBlockChrome,
   className,
 }: BrochureRendererProps) {
   const containerRef = React.useRef<HTMLDivElement>(null);
@@ -135,6 +142,8 @@ export function BrochureRenderer({
             selectedBlockId={selectedBlockId ?? null}
             onSelect={(b) => onSelectBlock?.(b ? { pageId: page.id, block: b } : null)}
             onChange={(blocks) => onBlocksChange?.(blocks)}
+            canEdit={canEditBlock}
+            renderChrome={renderBlockChrome}
           />
         ) : (
           groupBlocks(page.blocks).map((g) =>

@@ -26,6 +26,11 @@ export interface BlockRendererProps {
   contentOverride?: React.ReactNode;
   /** Rendered before the content (e.g. Studio drag handle). */
   leading?: React.ReactNode;
+  /**
+   * Edit mode: overlay rendered inside the block (toolbar, lock state, evidence flags).
+   * When provided it replaces the default "Locked" badge.
+   */
+  chrome?: React.ReactNode;
   className?: string;
   style?: React.CSSProperties;
 }
@@ -35,7 +40,7 @@ function truncate(s: string, n: number) {
 }
 
 export const BlockRenderer = React.forwardRef<HTMLDivElement, BlockRendererProps>(function BlockRenderer(
-  { block, mode = "read", selected = false, onSelect, contentOverride, leading, className, style },
+  { block, mode = "read", selected = false, onSelect, contentOverride, leading, chrome, className, style },
   forwardedRef,
 ) {
   const innerRef = React.useRef<HTMLDivElement | null>(null);
@@ -109,7 +114,8 @@ export const BlockRenderer = React.forwardRef<HTMLDivElement, BlockRendererProps
         className,
       )}
     >
-      {mode === "edit" && block.locked && (
+      {mode === "edit" && chrome}
+      {mode === "edit" && chrome === undefined && block.locked && (
         <Badge variant="warning" className="absolute -top-2.5 right-2 z-10" aria-label="Locked block">
           <Lock aria-hidden /> Locked
         </Badge>

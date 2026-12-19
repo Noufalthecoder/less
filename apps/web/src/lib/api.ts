@@ -1,4 +1,4 @@
-import { readChatStream } from "./sse";
+import { readChatStream, SSEParser, type RawSSEMessage } from "./sse";
 import type {
   Brochure,
   ChatRequest,
@@ -116,3 +116,105 @@ export const httpReaderBackend: ReaderBackend = {
   feedback: api.sendFeedback,
   events: api.sendEvents,
 };
+
+// ---- Prompt-based rewrite (POST /rewrite, SSE: token* -> done | error) ----
+
+export type RewritePreserve = "numbers" | "dates" | "commitments" | "names";
+
+export interface RewriteRequest {
+  text: string;
+  instruction: string;
+  role?: string;
+  preserve?: RewritePreserve[];
+}
+
+/** Deterministic server-side checks comparing the rewrite with the original. */
+export interface RewriteChecks {
+  numbers_preserved: boolean;
+  dates_preserved: boolean;
+  currency_preserved: boolean;
+  /** Commitment wording ("one-time", "billed separately", SLA…) kept verbatim. */
+  commitments_preserved?: boolean;
+  /** Values/terms in the original that the rewrite lost or changed (as written, e.g. "INR 1,20,000"). */
+  missing: string[];
+  /** Values that appear only in the rewrite. */
+  added: string[];
+}
+
+export type RewriteStreamEvent =
+  | { event: "token"; data: { text: string } }
+  | { event: "done"; data: { text: string; checks: RewriteChecks } }
+  | { event: "error"; data: { message: string } };
+
+/** Convert a raw SSE message into a typed rewrite event; null for unknown/malformed messages. */
+export function toRewriteEvent(msg: RawSSEMessage): RewriteStreamEvent | null {
+  let data: unknown;
+  try {
+    data = msg.data ? JSON.parse(msg.data) : null;
+  } catch {
+    return null;
+  }
+  if (!data || typeof data !== "object") return null;
+  const d = data as Record<string, unknown>;
+  if (msg.event === "token" && typeof d.text === "string") return { event: "token", data: { text: d.text } };
+  if (msg.event === "error") return { event: "error", data: { message: String(d.message ?? "Rewrite failed") } };
+  if (msg.event === "done" && typeof d.text === "string" && d.checks && typeof d.checks === "object") {
+    const c = d.checks as Partial<RewriteChecks>;
+    return {
+      event: "done",
+      data: {
+        text: d.text,
+        checks: {
+          numbers_preserved: c.numbers_preserved === true,
+          dates_preserved: c.dates_preserved === true,
+          currency_preserved: c.currency_preserved === true,
+          commitments_preserved: c.commitments_preserved === undefined ? undefined : c.commitments_preserved === true,
+          missing: Array.isArray(c.missing) ? c.missing.map(String) : [],
+          added: Array.isArray(c.added) ? c.added.map(String) : [],
+        },
+      },
+    };
+  }
+  return null;
+}
+
+/** Read a rewrite SSE body and yield typed events. */
+export async function* readRewriteStream(
+  body: ReadableStream<Uint8Array>,
+  signal?: AbortSignal,
+): AsyncGenerator<RewriteStreamEvent> {
+  const reader = body.getReader();
+  const decoder = new TextDecoder();
+  const parser = new SSEParser();
+  const emit = function* (msgs: RawSSEMessage[]) {
+    for (const m of msgs) {
+      const ev = toRewriteEvent(m);
+      if (ev) yield ev;
+    }
+  };
+  try {
+    while (true) {
+      if (signal?.aborted) break;
+      const { value, done } = await reader.read();
+      if (done) break;
+      yield* emit(parser.push(decoder.decode(value, { stream: true })));
+    }
+    yield* emit(parser.push(decoder.decode()));
+    yield* emit(parser.flush());
+  } finally {
+    reader.releaseLock();
+  }
+}
+
+/** POST /rewrite and stream typed SSE events. Throws ApiError / TypeError when unreachable. */
+export async function* streamRewrite(body: RewriteRequest, signal?: AbortSignal): AsyncGenerator<RewriteStreamEvent> {
+  const res = await fetch(`${API_URL}/rewrite`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
+    body: json({ preserve: ["numbers", "dates", "commitments"], ...body }),
+    signal,
+  });
+  if (!res.ok) throw await parseError(res);
+  if (!res.body) throw new ApiError(res.status, "Empty response stream");
+  yield* readRewriteStream(res.body, signal);
+}
