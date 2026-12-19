@@ -1,0 +1,68 @@
+"""Text-to-speech: Kokoro-82M (English) and ai4bharat Indic Parler-TTS (Indian languages)."""
+
+from __future__ import annotations
+
+from typing import Any
+
+KOKORO_LANGS = {"en"}
+# Recommended speakers from the indic-parler-tts model card.
+INDIC_SPEAKERS = {
+    "hi": "Divya",
+    "ta": "Jaya",
+    "ml": "Anjali",
+}
+INDIC_LANGS = set(INDIC_SPEAKERS)
+SUPPORTED_LANGS = KOKORO_LANGS | INDIC_LANGS
+
+
+class KokoroEngine:
+    sample_rate = 24_000
+
+    def __init__(self, device: str, voice: str = "af_heart", lang_code: str = "a") -> None:
+        from kokoro import KPipeline
+
+        self._voice = voice
+        self._pipeline = KPipeline(lang_code=lang_code, device=device)
+
+    def synthesize(self, text: str, language: str) -> tuple[Any, int]:
+        import numpy as np
+
+        chunks = []
+        for _graphemes, _phonemes, audio in self._pipeline(text, voice=self._voice):
+            if audio is not None:
+                chunks.append(np.asarray(audio.cpu() if hasattr(audio, "cpu") else audio))
+        samples = np.concatenate(chunks) if chunks else np.zeros(0, dtype=np.float32)
+        return samples, self.sample_rate
+
+
+class IndicParlerEngine:
+    def __init__(self, model_name: str, device: str) -> None:
+        from parler_tts import ParlerTTSForConditionalGeneration
+        from transformers import AutoTokenizer
+
+        self._device = device
+        self._model = ParlerTTSForConditionalGeneration.from_pretrained(model_name).to(device)
+        self._tokenizer = AutoTokenizer.from_pretrained(model_name)
+        self._desc_tokenizer = AutoTokenizer.from_pretrained(
+            self._model.config.text_encoder._name_or_path
+        )
+        self.sample_rate = int(self._model.config.sampling_rate)
+
+    def synthesize(self, text: str, language: str) -> tuple[Any, int]:
+        import torch
+
+        speaker = INDIC_SPEAKERS.get(language, "Divya")
+        description = (
+            f"{speaker} speaks at a moderate pace with a clear, close-sounding voice "
+            "and very clear audio quality, with no background noise."
+        )
+        desc = self._desc_tokenizer(description, return_tensors="pt").to(self._device)
+        prompt = self._tokenizer(text, return_tensors="pt").to(self._device)
+        with torch.inference_mode():
+            generation = self._model.generate(
+                input_ids=desc.input_ids,
+                attention_mask=desc.attention_mask,
+                prompt_input_ids=prompt.input_ids,
+                prompt_attention_mask=prompt.attention_mask,
+            )
+        return generation.cpu().numpy().squeeze(), self.sample_rate

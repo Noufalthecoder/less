@@ -1,0 +1,90 @@
+[project]
+name = "less-ml"
+version = "0.1.0"
+description = "LESS. native ML service: document parsing, reranking, speech-to-text, text-to-speech"
+requires-python = ">=3.12,<3.14"
+license = "Apache-2.0"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    "python-multipart>=0.0.18",
+]
+
+[project.scripts]
+less-ml = "less_ml.__main__:main"
+
+# Heavy model dependencies are opt-in. Endpoints answer 503 with an install hint when
+# their extra is missing. Install with e.g. `uv sync --extra parse --extra rerank --extra voice`.
+[project.optional-dependencies]
+parse = [
+    "docling>=2.55",
+]
+rerank = [
+    "sentence-transformers>=4.1",
+    "torch>=2.6",
+]
+voice = [
+    # STT: whisper.cpp with Metal. Requires ffmpeg on PATH (brew install ffmpeg).
+    "pywhispercpp>=1.3.1",
+    "numpy>=1.26",
+    # TTS (en): Kokoro-82M. kokoro does not support Python 3.13 yet.
+    "kokoro>=0.9.4; python_version < '3.13'",
+    "soundfile>=0.12",
+    "torch>=2.6",
+    # TTS (ml/ta/hi/...): ai4bharat/indic-parler-tts
+    "parler-tts @ git+https://github.com/huggingface/parler-tts.git",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "httpx>=0.28",
+    "ruff>=0.8",
+    "mypy>=1.13",
+]
+
+[build-system]
+requires = ["uv_build>=0.8,<0.12"]
+build-backend = "uv_build"
+
+[tool.uv]
+default-groups = ["dev"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "RUF", "ASYNC", "S", "PTH"]
+ignore = ["S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S", "PTH"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "src"
+packages = ["less_ml"]
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = [
+    "docling.*",
+    "sentence_transformers.*",
+    "torch.*",
+    "pywhispercpp.*",
+    "kokoro.*",
+    "parler_tts.*",
+    "transformers.*",
+    "numpy.*",
+    "soundfile.*",
+]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
