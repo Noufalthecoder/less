@@ -1,37 +1,45 @@
-import { cn } from "@/lib/utils";
-
-import { FinalCta } from "./FinalCta";
-import { Footer } from "./Footer";
-import { Hero } from "./Hero";
-import { Navbar } from "./Navbar";
-import { Collective } from "./sections/Collective";
-import { Experience } from "./sections/Experience";
-import { FurrowShowcase } from "./sections/FurrowShowcase";
-import { Personalize } from "./sections/Personalize";
-import { StudioShowcase } from "./sections/StudioShowcase";
-import { Understand } from "./sections/Understand";
+import { Access, LandingFooter } from "@/components/landing/Access";
+import { Architecture } from "@/components/landing/Architecture";
+import { AskContent } from "@/components/landing/AskContent";
+import { Demo } from "@/components/landing/Demo";
+import { Evidence } from "@/components/landing/Evidence";
+import { Furrow } from "@/components/landing/Furrow";
+import { Hero } from "@/components/landing/Hero";
+import { HowItWorks } from "@/components/landing/HowItWorks";
+import { Nav } from "@/components/landing/Nav";
+import { Preloader } from "@/components/landing/Preloader";
+import { PricingTeaser } from "@/components/landing/PricingTeaser";
+import { Problem } from "@/components/landing/Problem";
+import { SmoothScroll } from "@/components/landing/SmoothScroll";
+import { Product } from "@/components/landing/Product";
+import { Versions } from "@/components/landing/Versions";
 
 /**
- * LESS. landing page. Narrative order:
- * hero network → understand → personalize → studio → furrow → reader experience → collective → CTA.
+ * LESS. landing page (editorial, neutral). Flow follows the landing blueprint:
+ * hero → problem → product → how it works → stakeholder demo → Furrow → ask → versions → evidence →
+ * architecture → pricing → request access.
  */
 export function HomePage() {
   return (
-    <div
-      className={cn("min-h-dvh overflow-x-clip bg-lx-canvas text-lx-ink antialiased")}
-    >
-      <Navbar />
+    <div className="min-h-dvh overflow-x-clip bg-lp-canvas text-lp-ink antialiased">
+      <Preloader />
+      <SmoothScroll />
+      <Nav />
       <main id="main">
         <Hero />
-        <Understand />
-        <Personalize />
-        <StudioShowcase />
-        <FurrowShowcase />
-        <Experience />
-        <Collective />
-        <FinalCta />
+        <Problem />
+        <Product />
+        <HowItWorks />
+        <Demo />
+        <Furrow />
+        <AskContent />
+        <Versions />
+        <Evidence />
+        <Architecture />
+        <PricingTeaser />
+        <Access />
       </main>
-      <Footer />
+      <LandingFooter />
     </div>
   );
 }
