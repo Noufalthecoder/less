@@ -1,14 +1,14 @@
 "use client";
 
-import { motion, useScroll, useTransform } from "motion/react";
+import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
 import * as React from "react";
 
 import { EASE, useReduceMotion } from "@/components/home/motion";
 import { cn } from "@/lib/utils";
 
-import { Cluster, type G, Iso } from "./cubes";
+import { CubeFaces, type G, Iso } from "./cubes";
 import { Eyebrow, FOCUS, RiseLines, WRAP, useGoTo } from "./parts";
-import { Thread } from "./scene";
+import { EASE_MOVE, Thread } from "./scene";
 
 /** The curtain preloader clears at ~1s; hero motion starts just after it. */
 const PRE = 0.9;
@@ -203,23 +203,122 @@ function Field({ anchors }: { anchors: React.RefObject<(HTMLDivElement | null)[]
   return <canvas ref={ref} aria-hidden className="pointer-events-none absolute inset-0 size-full" />;
 }
 
-/* ---------------------------------------------------------------- clusters */
+/* ---------------------------------------------------------------- conveyor */
 
-const C_CEO: G[] = [
-  [-1, 0, 0], [0, 0, 0], [1, 0, 0], [-1, 0, 1], [0, 0, 1], [1, 0, 1], [-1, 1, 0], [-1, 1, 1], [-1, 2, 0],
+/** Centre a list of cells on the origin. */
+const centre = (cells: G[]): G[] => {
+  const m = [0, 1, 2].map((a) => cells.reduce((t, c) => t + c[a]!, 0) / cells.length);
+  return cells.map((c) => [c[0] - m[0]!, c[1] - m[1]!, c[2] - m[2]!] as const);
+};
+const cells = (f: (x: number, y: number, z: number) => boolean, n = 3): G[] => {
+  const out: G[] = [];
+  for (let y = 0; y < n; y++) for (let z = 0; z < n; z++) for (let x = 0; x < n; x++) if (f(x, y, z)) out.push([x, y, z]);
+  return centre(out);
+};
+
+/** One block per stakeholder: a rising bar (business case), a framed view (product fit) and a stacked system (engineering). */
+const STAKES = [
+  { label: "CEO", need: "Business case", accent: 8, cells: cells((x, y, z) => z < 2 && y <= x) },
+  { label: "Product", need: "Customer and roadmap fit", accent: 4, cells: cells((x, y, z) => (z === 0 && !(x === 1 && y === 1)) || (z === 1 && y === 0)) },
+  { label: "Engineering", need: "Architecture, integrations, risk", accent: 10, cells: cells((x, y, z) => z < 2 && (y === 0 || (y === 1 && x > 0) || (y === 2 && x === 2 && z === 0))) },
 ];
-const C_PRODUCT: G[] = [
-  [-1, 0, -1], [0, 0, -1], [1, 0, -1], [-1, 1, -1], [1, 1, -1], [-1, 2, -1], [0, 2, -1], [1, 2, -1],
-  [-1, 0, 0], [1, 0, 0], [-1, 1, 0], [1, 1, 0], [0, 0, 0],
-];
-const C_ENG: G[] = [
-  [-1, 0, 0], [0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0], [1, 2, 0], [1, 0, 1], [0, 0, 1], [1, 1, 1],
-];
-const CLUSTERS = [
-  { label: "CEO", need: "Business case", cells: C_CEO },
-  { label: "Product", need: "Customer and roadmap fit", cells: C_PRODUCT },
-  { label: "Engineering", need: "Architecture, integrations, risk", cells: C_ENG },
-];
+const CS = 25; // cube size
+const SLOT_X = [-340, 0, 340, 600]; // assembling → in the bracket → leaving → gone
+const STEP_MS = 2800;
+const mod = (n: number, m: number) => ((n % m) + m) % m;
+const rnd = (a: number, b: number) => {
+  const v = Math.sin(a * 91.17 + b * 12.9898) * 43758.5453;
+  return v - Math.floor(v);
+};
+
+function BlockCube({ g, k, i, assemble, accent }: { g: G; k: number; i: number; assemble: boolean; accent: boolean }) {
+  // Cubes fly in from the particle stream on the left and click into place.
+  const from = { x: g[0] * CS - 160 - Math.round(rnd(k, i) * 140), y: -g[1] * CS + Math.round(rnd(i, k) * 160 - 80), z: g[2] * CS + Math.round(rnd(k + i, 3) * 120 - 60), opacity: 0 };
+  return (
+    <motion.div
+      className="lp-cube"
+      initial={assemble ? from : false}
+      animate={{ x: g[0] * CS, y: -g[1] * CS, z: g[2] * CS, opacity: 1 }}
+      transition={{ duration: 0.9, ease: EASE_MOVE, delay: 0.05 + i * 0.045 }}
+    >
+      <CubeFaces s={CS} accent={accent} />
+    </motion.div>
+  );
+}
+
+function Block({ k, pos, assemble }: { k: number; pos: number; assemble: boolean }) {
+  const st = STAKES[mod(k, 3)]!;
+  return (
+    <motion.div
+      className="absolute top-0 left-0"
+      initial={assemble ? { x: SLOT_X[0], opacity: 1 } : false}
+      animate={{ x: SLOT_X[Math.min(pos, 3)], opacity: pos >= 3 ? 0 : pos === 2 ? 0.55 : 1 }}
+      transition={{ duration: 0.95, ease: EASE_MOVE }}
+    >
+      <Iso className="top-0 left-0">
+        {st.cells.map((g, i) => (
+          <BlockCube key={i} g={g} k={k} i={i} assemble={assemble} accent={pos === 1 && i === st.accent} />
+        ))}
+      </Iso>
+    </motion.div>
+  );
+}
+
+/** Blocks build up from the particle stream, slide into the bracket where they are named, then move on. */
+function Conveyor({ anchor }: { anchor: (el: HTMLDivElement | null) => void }) {
+  const reduce = useReduceMotion();
+  const [tick, setTick] = React.useState(1);
+  React.useEffect(() => {
+    if (reduce) return;
+    const id = window.setInterval(() => setTick((t) => t + 1), STEP_MS);
+    return () => clearInterval(id);
+  }, [reduce]);
+  const cur = STAKES[mod(tick, 3)]!;
+  const keys = [tick + 1, tick, tick - 1, tick - 2];
+
+  return (
+    <div
+      role="img"
+      aria-label="One source document becomes three stakeholder experiences: CEO, Product and Engineering."
+      className="pointer-events-none absolute top-[clamp(17rem,47vh,26rem)] left-[54%] hidden lg:block"
+    >
+      {/* where the particle stream flows to */}
+      <div ref={anchor} className="absolute -top-8 size-16" style={{ left: SLOT_X[0]! - 32 }} />
+
+      {keys.map((k) => (
+        <Block key={k} k={k} pos={tick - k + 1} assemble={k > 2} /* blocks on screen at load start assembled */ />
+      ))}
+
+      {/* The bracket in the middle: crop marks, the stakeholder tag and a live dot */}
+      <div className="absolute -top-[110px] -left-[130px] h-[220px] w-[260px]">
+        {["top-0 left-0 border-t border-l", "top-0 right-0 border-t border-r", "bottom-0 left-0 border-b border-l", "right-0 bottom-0 border-r border-b"].map((c) => (
+          <span key={c} className={cn("absolute size-3 border-lp-accent", c)} />
+        ))}
+        <span className="absolute right-5 bottom-5 size-1.5">
+          <span className="lp-pulse absolute inset-0 rounded-full bg-lp-accent" />
+          <span className="absolute inset-0 rounded-full bg-lp-accent" />
+        </span>
+        <div className="absolute -top-11 left-1/2 -translate-x-1/2">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={cur.label}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.25 }}
+              className="flex items-center gap-3 border border-lp-line bg-lp-canvas/90 px-3 py-1.5 font-mono text-[11px] tracking-[0.12em] whitespace-nowrap uppercase"
+            >
+              <span className="size-1.5 bg-lp-accent" />
+              <span className="font-medium text-lp-ink">{cur.label}</span>
+              <span className="text-lp-muted">{cur.need}</span>
+              <span className="text-lp-muted">{mod(tick, 3) + 1} / 3</span>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 /* ---------------------------------------------------------------- hero */
 
@@ -263,7 +362,7 @@ export function Hero() {
             </h1>
           </div>
 
-          <motion.aside className="self-start border-l border-lp-accent bg-lp-canvas/70 pl-5 lg:col-span-3 lg:mt-12" {...fade(0.6)} style={{ y: lift }}>
+          <motion.aside className="relative z-10 self-start border-l border-lp-accent bg-lp-canvas/70 pl-5 lg:col-span-3 lg:mt-12" {...fade(0.6)} style={{ y: lift }}>
             <p className="text-[0.98rem] leading-6 font-medium text-lp-ink">
               Turn one business document into clear, evidence-backed experiences for every person involved in the decision.
             </p>
@@ -290,42 +389,14 @@ export function Hero() {
           </motion.aside>
         </div>
 
-        {/* The stream of cubes from the source settles into one block per stakeholder. */}
-        <div
-          role="img"
-          aria-label="One source document branches into three stakeholder experiences: CEO, Product and Engineering."
-          className="pointer-events-none absolute top-[clamp(13.5rem,39vh,21rem)] left-[31%] hidden gap-[2.6vw] lg:flex"
-        >
-          {CLUSTERS.map((c, i) => (
-            <motion.div key={c.label} className="flex flex-col items-center" {...fade(0.5 + i * 0.15)}>
-              <div
-                ref={(el) => {
-                  anchors.current[i] = el;
-                }}
-                className="relative h-28 w-36"
-              >
-                <Iso className="top-[64%] left-1/2">
-                  <Cluster cells={c.cells} s={19} accent={i === 1 ? [12] : []} />
-                </Iso>
-                {i === 1 && (
-                  <>
-                    {["-top-3 -left-3 border-t border-l", "-top-3 -right-3 border-t border-r", "-bottom-1 -left-3 border-b border-l", "-right-3 -bottom-1 border-r border-b"].map(
-                      (k) => (
-                        <span key={k} className={cn("absolute size-2.5 border-lp-accent", k)} />
-                      ),
-                    )}
-                    <span className="absolute -top-9 left-1/2 flex -translate-x-1/2 items-center gap-2 font-mono text-[10px] tracking-[0.14em] whitespace-nowrap text-lp-ink uppercase">
-                      <span className="size-1.5 rounded-full bg-lp-accent" />
-                      One source <span className="text-lp-muted">· three journeys</span>
-                    </span>
-                  </>
-                )}
-              </div>
-              <p className="mt-3 font-mono text-[10px] tracking-[0.16em] text-lp-ink uppercase">{c.label}</p>
-              <p className="mt-0.5 text-[11px] text-lp-muted">{c.need}</p>
-            </motion.div>
-          ))}
-        </div>
+        {/* The stream of cubes builds one block per stakeholder; each is named as it reaches the bracket. */}
+        <motion.div {...fade(0.5)}>
+          <Conveyor
+            anchor={(el) => {
+              anchors.current[0] = el;
+            }}
+          />
+        </motion.div>
 
         <motion.div className="mt-auto flex items-end justify-between gap-6 pt-10 font-mono text-[11px] tracking-[0.18em] text-lp-muted uppercase" {...fade(0.9)}>
           <Scramble text="IN / One source document" every={5200} start={PRE + 1.6} />

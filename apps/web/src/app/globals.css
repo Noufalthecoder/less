@@ -204,7 +204,7 @@ h1, h2, h3, h4 {
 /* CSS 3D isometric blocks (landing/cubes.tsx) */
 .lp-iso { position: absolute; left: 0; top: 0; transform-style: preserve-3d; transform: rotateX(-35.264deg) rotateY(45deg); }
 .lp-cube { position: absolute; left: 0; top: 0; transform-style: preserve-3d; }
-.lp-face { position: absolute; backface-visibility: hidden; border: 1px solid rgb(25 27 24 / 0.1); }
+.lp-face { position: absolute; backface-visibility: hidden; border: 1px solid rgb(25 27 24 / 0.1); transition: background-color 0.5s; }
 .lp-face-top { background: #fdfcf8; }
 .lp-face-a { background: #e6e4db; }
 .lp-face-b { background: #cdcac0; }
