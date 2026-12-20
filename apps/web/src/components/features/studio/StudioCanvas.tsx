@@ -166,7 +166,7 @@ export function StudioCanvas(props: CanvasProps) {
             id="studio-page-title"
             value={page.title}
             onChange={(e) => props.onTitleChange(e.target.value)}
-            className="min-w-[11rem] flex-1 rounded bg-transparent px-1 text-[14px] font-semibold text-lx-ink hover:bg-white/70 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#b5dbe9]"
+            className="min-w-[11rem] flex-1 rounded bg-transparent px-1 text-[14px] font-semibold text-lx-ink hover:bg-white/70 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#c5c9d9]"
           />
           <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Stakeholder paths for this page">
             <span className="mr-0.5 text-[11px] text-lx-muted">First for</span>
@@ -180,7 +180,7 @@ export function StudioCanvas(props: CanvasProps) {
                   onClick={() => props.onToggleRole(r)}
                   className={cn(
                     "rounded-full border px-1.5 py-px text-[10.5px] transition-colors",
-                    on ? "border-[#b5dbe9] bg-lx-cream text-lx-ink" : "border-dashed border-[#c7dfe8] bg-white/60 text-lx-muted hover:text-lx-ink",
+                    on ? "border-[#c5c9d9] bg-lx-cream text-lx-ink" : "border-dashed border-[#d1d4de] bg-white/60 text-lx-muted hover:text-lx-ink",
                   )}
                 >
                   {r === "Product Manager" ? "PM" : r}
@@ -213,7 +213,7 @@ export function StudioCanvas(props: CanvasProps) {
             </p>
           )}
           {mode === "preview" && translation.error && (
-            <p role="alert" className="mb-4 flex items-center gap-2 rounded-md border border-[#c9e5ef] bg-[#f5fafc] px-3 py-2 text-[12px] text-[#9c2a12]">
+            <p role="alert" className="mb-4 flex items-center gap-2 rounded-md border border-[#d4d8e4] bg-[#f7f8fa] px-3 py-2 text-[12px] text-[#9c2a12]">
               <span className="flex-1">{translation.error} Untranslated text stays in English until then.</span>
               <button type="button" onClick={translation.retry} className="inline-flex items-center gap-1 font-medium hover:underline">
                 <RotateCw className="size-3" aria-hidden /> Retry
@@ -235,7 +235,7 @@ export function StudioCanvas(props: CanvasProps) {
           {mode === "edit" && (
             <div className="mt-8">
               {addOpen ? (
-                <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-dashed border-[#b5dbe9] bg-lx-canvas/60 p-2" role="group" aria-label="Add a block">
+                <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-dashed border-[#c5c9d9] bg-lx-canvas/60 p-2" role="group" aria-label="Add a block">
                   {ADDABLE_BLOCKS.map((t) => (
                     <button
                       key={t.type}
@@ -244,7 +244,7 @@ export function StudioCanvas(props: CanvasProps) {
                         props.onAdd(t.type);
                         setAddOpen(false);
                       }}
-                      className="rounded-md border border-lx-line bg-white px-2.5 py-1 text-[12px] text-lx-ink hover:border-[#b5dbe9] hover:bg-lx-cream/50"
+                      className="rounded-md border border-lx-line bg-white px-2.5 py-1 text-[12px] text-lx-ink hover:border-[#c5c9d9] hover:bg-lx-cream/50"
                     >
                       {t.label}
                     </button>
@@ -257,7 +257,7 @@ export function StudioCanvas(props: CanvasProps) {
                 <button
                   type="button"
                   onClick={() => setAddOpen(true)}
-                  className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-lx-line py-2.5 text-[12.5px] text-lx-muted transition-colors hover:border-[#b5dbe9] hover:bg-lx-canvas/60 hover:text-lx-ink"
+                  className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-lx-line py-2.5 text-[12.5px] text-lx-muted transition-colors hover:border-[#c5c9d9] hover:bg-lx-canvas/60 hover:text-lx-ink"
                 >
                   <Plus className="size-3.5" aria-hidden /> Add block{selectedBlockId ? " below selection" : ""}
                 </button>

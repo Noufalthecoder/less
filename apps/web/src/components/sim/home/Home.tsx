@@ -44,8 +44,8 @@ interface Seat {
 }
 
 const STANCE: Record<Stance, { label: string; dot: string; pill: string; ring: string; order: number }> = {
-  question: { label: "Waiting on you", dot: "bg-[#e08a1e]", pill: "bg-[#e2f1f7] text-[#94560c]", ring: "#e08a1e", order: 0 },
-  unseen: { label: "Not opened yet", dot: "bg-[#94c1d1]", pill: "bg-lx-cream text-[#7a5a24]", ring: "#b8ddeb", order: 1 },
+  question: { label: "Waiting on you", dot: "bg-[#e08a1e]", pill: "bg-[#e8eaf1] text-[#94560c]", ring: "#e08a1e", order: 0 },
+  unseen: { label: "Not opened yet", dot: "bg-[#94c1d1]", pill: "bg-lx-cream text-[#7a5a24]", ring: "#c7ccdc", order: 1 },
   aligned: { label: "With you", dot: "bg-[#2f8f5b]", pill: "bg-[#e6f4ea] text-[#1f6b41]", ring: "#2f8f5b", order: 2 },
 };
 
@@ -103,7 +103,7 @@ function ConsensusRing({ seats, aligned }: { seats: Seat[]; aligned: number }) {
   return (
     <div className="relative size-40 shrink-0" role="img" aria-label={`${aligned} of ${seats.length} stakeholders aligned`}>
       <svg viewBox="0 0 160 160" className="size-full">
-        <circle cx="80" cy="80" r={r} fill="none" stroke="#dbeef4" strokeWidth="10" />
+        <circle cx="80" cy="80" r={r} fill="none" stroke="#e3e5ed" strokeWidth="10" />
         {ordered.map((s, i) => (
           <path
             key={s.role}
@@ -153,7 +153,7 @@ function ReadMeter({ read, total }: { read: number; total: number }) {
     <div className="min-w-0">
       <div className="flex gap-[3px]" aria-hidden>
         {Array.from({ length: total }, (_, i) => (
-          <span key={i} className={cn("h-1.5 flex-1 rounded-full", i < read ? "bg-lx-ink" : "bg-[#d0e8f1]")} />
+          <span key={i} className={cn("h-1.5 flex-1 rounded-full", i < read ? "bg-lx-ink" : "bg-[#dadde7]")} />
         ))}
       </div>
       <div className="mt-1.5 text-[11.5px] tabular-nums text-lx-muted">{read ? `${read} of ${total} pages` : "No pages yet"}</div>
@@ -337,8 +337,8 @@ export function SimHome() {
     <div className="space-y-6">
       {/* ------------------------------------------------ hero: where the deal stands */}
       <section className="lx-rise relative overflow-hidden rounded-2xl border border-lx-line bg-white">
-        <div aria-hidden className="pointer-events-none absolute -right-24 -top-32 size-[420px] rounded-full bg-[radial-gradient(closest-side,#e3f5f9,transparent)]" />
-        <div aria-hidden className="pointer-events-none absolute -bottom-40 left-1/3 size-[360px] rounded-full bg-[radial-gradient(closest-side,#e6f4f7,transparent)]" />
+        <div aria-hidden className="pointer-events-none absolute -right-24 -top-32 size-[420px] rounded-full bg-[radial-gradient(closest-side,#f1f2fb,transparent)]" />
+        <div aria-hidden className="pointer-events-none absolute -bottom-40 left-1/3 size-[360px] rounded-full bg-[radial-gradient(closest-side,#f1f2f7,transparent)]" />
 
         <div className="relative flex flex-col gap-8 p-6 sm:p-8 lg:flex-row lg:items-center lg:gap-10">
           <ConsensusRing seats={seats} aligned={aligned.length} />

@@ -3,9 +3,9 @@ import { cn } from "@/lib/utils";
 
 /** Warm ramp from canvas to rose-red; 0 is "no friction found". */
 function heat(score: number, max: number): string {
-  if (score <= 0) return "#E3F2F7";
+  if (score <= 0) return "#E9EBF1";
   const t = Math.min(1, score / Math.max(1, max));
-  const ramp = ["#D0E8F1", "#FFD3AE", "#F9AE8C", "#EE8070", "#D7261E"];
+  const ramp = ["#DADDE7", "#FFD3AE", "#F9AE8C", "#EE8070", "#D7261E"];
   return ramp[Math.min(ramp.length - 1, Math.floor(t * (ramp.length - 1) + 0.0001))]!;
 }
 
@@ -55,7 +55,7 @@ export function FrictionHeat({
         <span className="inline-flex items-center gap-1.5">
           Low
           <span aria-hidden className="flex gap-px">
-            {["#E3F2F7", "#D0E8F1", "#FFD3AE", "#F9AE8C", "#EE8070", "#D7261E"].map((c) => (
+            {["#E9EBF1", "#DADDE7", "#FFD3AE", "#F9AE8C", "#EE8070", "#D7261E"].map((c) => (
               <span key={c} className="h-2 w-3 first:rounded-l-sm last:rounded-r-sm" style={{ backgroundColor: c }} />
             ))}
           </span>

@@ -30,16 +30,16 @@ export function LessMark({
     >
       <defs>
         <linearGradient id={`${id}-a`} x1="20" y1="5" x2="20" y2="35" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#3CC6D9" />
-          <stop offset="1" stopColor="#0F9AB3" />
+          <stop offset="0" stopColor="#8B8BF5" />
+          <stop offset="1" stopColor="#5B5BD6" />
         </linearGradient>
         <linearGradient id={`${id}-b`} x1="20" y1="5" x2="20" y2="35" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#CDEEF4" />
-          <stop offset="1" stopColor="#A9DDE8" />
+          <stop offset="0" stopColor="#E4E6FB" />
+          <stop offset="1" stopColor="#C9CBF5" />
         </linearGradient>
         <linearGradient id={`${id}-c`} x1="20" y1="5" x2="20" y2="35" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#BFEAF2" />
-          <stop offset="1" stopColor="#A9DDE8" />
+          <stop offset="0" stopColor="#DFE1FB" />
+          <stop offset="1" stopColor="#C9CBF5" />
         </linearGradient>
       </defs>
       <path d={petal} transform="rotate(-38 20 35) translate(0 1.5) scale(1 0.96)" fill={`url(#${id}-b)`} opacity="0.9" />
@@ -47,8 +47,8 @@ export function LessMark({
       <path d={petal} fill={`url(#${id}-a)`} opacity="0.92" />
       {!bare && (
         <>
-          <circle cx="20" cy="35" r="3.1" fill={onDark ? "#FFFFFF" : "#0A2540"} />
-          <circle cx="20" cy="35" r="1.1" fill={onDark ? "#0A2540" : "#F5FBFC"} />
+          <circle cx="20" cy="35" r="3.1" fill={onDark ? "#FFFFFF" : "#151823"} />
+          <circle cx="20" cy="35" r="1.1" fill={onDark ? "#151823" : "#F7F8FA"} />
         </>
       )}
     </svg>
@@ -58,10 +58,10 @@ export function LessMark({
 /** Mark + "LESS." wordmark with an orange-red period. */
 export function LessLogo({ className, markClassName }: { className?: string; markClassName?: string }) {
   return (
-    <span className={cn("inline-flex items-center gap-[0.45em] font-semibold tracking-[-0.04em] text-[#0A2540]", className)}>
+    <span className={cn("inline-flex items-center gap-[0.45em] font-semibold tracking-[-0.04em] text-[#151823]", className)}>
       <LessMark className={cn("text-[1.45em]", markClassName)} />
       <span>
-        LESS<span className="text-[#0F9AB3]">.</span>
+        LESS<span className="text-[#5B5BD6]">.</span>
       </span>
     </span>
   );

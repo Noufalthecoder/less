@@ -254,7 +254,7 @@ function Preview({ brochureId, onEdit, onRelease }: { brochureId: string; onEdit
                   aria-current={active === p.id ? "true" : undefined}
                   className={cn(
                     "relative flex w-full items-start gap-2 rounded-md px-2 py-1.5 text-left text-[13px] transition-colors",
-                    active === p.id ? "bg-white font-medium text-lx-ink ring-1 ring-inset ring-[#b6dcea]" : "text-lx-ink/80 hover:bg-white/70",
+                    active === p.id ? "bg-white font-medium text-lx-ink ring-1 ring-inset ring-[#c6cada]" : "text-lx-ink/80 hover:bg-white/70",
                   )}
                 >
                   {active === p.id && <span className="absolute inset-y-1.5 left-0 w-[2px] rounded-full bg-lx-accent-ink" aria-hidden />}

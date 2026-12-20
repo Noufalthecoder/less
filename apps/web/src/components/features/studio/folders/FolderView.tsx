@@ -92,7 +92,7 @@ export function FolderView({ folderId }: { folderId: string }) {
           <Loader2 className="mr-2 size-4 animate-spin" aria-hidden /> Loading…
         </div>
       ) : count === 0 ? (
-        <div className="rounded-xl border border-dashed border-[#b5dbe9] bg-white">
+        <div className="rounded-xl border border-dashed border-[#c5c9d9] bg-white">
           <EmptyState
             icon={<Sparkles aria-hidden />}
             title={isZh ? `Generate brochures from ${ZH_FILENAME}` : "No brochures yet"}
@@ -141,7 +141,7 @@ function BrochureRow({ item, onPublish }: { item: FolderBrochure; onPublish: () 
   const href = brochureHref(id);
 
   return (
-    <li className="group relative rounded-xl border border-lx-line bg-white p-4 transition-colors hover:border-[#b5dbe9] sm:p-5">
+    <li className="group relative rounded-xl border border-lx-line bg-white p-4 transition-colors hover:border-[#c5c9d9] sm:p-5">
       <div className="flex flex-col gap-4 md:flex-row md:items-center">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
@@ -163,7 +163,7 @@ function BrochureRow({ item, onPublish }: { item: FolderBrochure; onPublish: () 
             </li>
             {item.hasDraft && (
               <li>
-                <Link href={href} className="inline-flex items-center gap-1 rounded-full border border-dashed border-[#b5dbe9] bg-lx-cream/50 px-2 py-0.5 text-[11.5px] font-medium text-lx-ink hover:bg-lx-cream">
+                <Link href={href} className="inline-flex items-center gap-1 rounded-full border border-dashed border-[#c5c9d9] bg-lx-cream/50 px-2 py-0.5 text-[11.5px] font-medium text-lx-ink hover:bg-lx-cream">
                   Unsaved edits
                 </Link>
               </li>

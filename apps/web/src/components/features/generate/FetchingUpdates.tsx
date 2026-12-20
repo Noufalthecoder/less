@@ -131,7 +131,7 @@ export function NewBadge({ kind, className }: { kind: "new" | "updated"; classNa
     <span
       className={cn(
         "inline-flex h-[18px] shrink-0 items-center rounded-full px-1.5 text-[10px] font-semibold tracking-[0.02em]",
-        kind === "new" ? "bg-lx-accent text-white" : "bg-[#E1F1F6] text-lx-accent-ink",
+        kind === "new" ? "bg-lx-accent text-white" : "bg-[#E7E9F0] text-lx-accent-ink",
         className,
       )}
       title={kind === "new" ? "New section" : "New passages in this section"}

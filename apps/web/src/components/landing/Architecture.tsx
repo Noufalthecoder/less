@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, type MotionValue, useScroll, useTransform } from "motion/react";
+import { animate, motion, type MotionValue, useMotionValueEvent, useScroll, useTransform } from "motion/react";
 import * as React from "react";
 
 import { useReduceMotion } from "@/components/home/motion";
@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 
 import { block, type G, Iso, MorphCube } from "./cubes";
 import { SectionHead, WRAP } from "./parts";
-import { Scene, Thread, useSeg } from "./scene";
+import { Scene } from "./scene";
 
 const FLOW = ["Source files", "Extraction", "Structured knowledge", "Evidence retrieval", "Stakeholder experience", "Reader interaction", "Furrow AI insights"];
 
@@ -60,16 +60,93 @@ function StateLabel({ p, s }: { p: MotionValue<number>; s: (typeof STATES)[numbe
   );
 }
 
+/** Where the drop lands: the top corner of the assembled block (block centre sits at 58%). */
+const LAND = "calc(58% - 72px)";
+const AQUA = "rgb(60 198 217";
+
+/**
+ * The thread falls from the section top, accelerating, and the drop hits the block just as it assembles:
+ * the drop squashes, the block dips, and rings spread across its top face. Scroll back up and it lifts off again.
+ */
+function Drop({ p, block }: { p: MotionValue<number>; block: React.RefObject<HTMLDivElement | null> }) {
+  const fall = useTransform(p, [0, 0.08], [0, 1], { clamp: true, ease: (t) => t * t });
+  const head = useTransform(fall, (g) => `${g * 100}%`);
+  const stretch = useTransform(fall, [0, 0.8, 0.97, 1], [1, 1.6, 1.8, 1]);
+  const lineO = useTransform(p, [0.16, 0.24], [1, 0.25]);
+  const dotO = useTransform(p, [0.15, 0.2], [1, 0]);
+  const squash = React.useRef<HTMLSpanElement>(null);
+  const [hits, setHits] = React.useState(0);
+  const [landed, setLanded] = React.useState(false);
+
+  useMotionValueEvent(fall, "change", (g) => {
+    if (g >= 1 && !landed) {
+      setLanded(true);
+      setHits((h) => h + 1);
+      if (squash.current) animate(squash.current, { scaleX: [1, 1.7, 0.9, 1], scaleY: [1, 0.45, 1.15, 1] }, { duration: 0.5, ease: "easeOut" });
+      if (block.current) animate(block.current, { y: [0, 9, -3, 0] }, { duration: 0.55, ease: "easeOut" });
+    } else if (g < 0.97 && landed) setLanded(false);
+  });
+
+  return (
+    <div aria-hidden className="pointer-events-none absolute top-0 left-1/2 z-10 w-0" style={{ height: LAND }}>
+      {/* the thread */}
+      <motion.div
+        className="absolute top-0 -left-px w-[2px] rounded-full bg-gradient-to-b from-sea-aqua/0 via-sea-aqua/60 to-sea-aqua"
+        style={{ height: head, opacity: lineO, boxShadow: `0 0 12px 1px ${AQUA} / 0.55)` }}
+      />
+      {/* the drop: its bottom edge rides the thread tip, so it touches the block exactly on landing */}
+      <motion.div className="absolute left-0" style={{ top: head, opacity: dotO }}>
+        <span ref={squash} className="absolute bottom-0 -left-[9px] block size-[18px] origin-bottom">
+          <motion.span
+            className="absolute inset-0 origin-bottom rounded-full bg-sea-aqua"
+            style={{ scaleY: stretch, boxShadow: `0 0 0 4px ${AQUA} / 0.18), 0 0 26px 8px ${AQUA} / 0.5)` }}
+          />
+          <span className="absolute top-[4px] left-[5px] size-[5px] rounded-full bg-white/80" />
+        </span>
+        {landed && (
+          <motion.span
+            className="absolute -left-[18px] -top-[9px] h-[18px] w-[36px] rounded-[50%] border border-sea-aqua"
+            initial={{ scale: 0.6, opacity: 0.7 }}
+            animate={{ scale: 2.4, opacity: 0 }}
+            transition={{ duration: 1.6, repeat: Infinity, ease: "easeOut" }}
+          />
+        )}
+      </motion.div>
+      {/* impact: a flash and three rings lying flat on the block's top face */}
+      <div className="absolute top-full left-0">
+        {hits > 0 && (
+          <React.Fragment key={hits}>
+            <motion.span
+              className="absolute -left-[40px] -top-[20px] h-[40px] w-[80px] rounded-[50%]"
+              style={{ background: `radial-gradient(closest-side, ${AQUA} / 0.9), ${AQUA} / 0))` }}
+              initial={{ scale: 0.3, opacity: 1 }}
+              animate={{ scale: 2.2, opacity: 0 }}
+              transition={{ duration: 0.6, ease: "easeOut" }}
+            />
+            {[0, 1, 2].map((i) => (
+              <motion.span
+                key={i}
+                className="absolute -left-[30px] -top-[15px] h-[30px] w-[60px] rounded-[50%] border-2 border-sea-aqua"
+                initial={{ scale: 0.2, opacity: 0.95 }}
+                animate={{ scale: 4.2 + i, opacity: 0 }}
+                transition={{ duration: 1.1, delay: i * 0.14, ease: [0.2, 0.7, 0.3, 1] }}
+              />
+            ))}
+          </React.Fragment>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function Morph({ p }: { p: MotionValue<number> }) {
-  const thread = useSeg(p, 0, 0.1);
   const split = useTransform(p, [0.74, 0.8, 0.9, 0.95], [0, 1, 1, 0]);
+  const block = React.useRef<HTMLDivElement>(null);
   return (
     <div className="relative h-full bg-lp-dark text-white">
-      <div className="absolute top-0 left-1/2 h-[22%] w-px">
-        <Thread grow={thread} className="inset-0" dark />
-      </div>
+      <Drop p={p} block={block} />
 
-      <div className="absolute top-[58%] left-1/2">
+      <div ref={block} className="absolute top-[58%] left-1/2">
         <Iso className="top-0 left-0">
           {PATHS.map((path, i) => (
             <MorphCube key={i} p={p} stops={STOPS} path={PICK.map((k) => path[k] ?? null)} s={S} accent={i === ACCENT} />

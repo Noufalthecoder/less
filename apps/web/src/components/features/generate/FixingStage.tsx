@@ -60,7 +60,7 @@ export function FixingStage({ t, editorLabel, reduce, showLog = true }: { t: num
   const [pos, setPos] = useState<Partial<Record<FixId, { x: number; y: number }>>>({});
 
   const cursors: Cursor[] = [
-    { id: "furrow", name: "furrow-01", color: "#0F9AB3", path: [[0, "rest"], [150, "modules"], [1900, "plus70"], [3300, "rest"]] },
+    { id: "furrow", name: "furrow-01", color: "#5B5BD6", path: [[0, "rest"], [150, "modules"], [1900, "plus70"], [3300, "rest"]] },
     { id: "editor", name: `editor-${editorLabel.toLowerCase().replace(/[^a-z]+/g, "")}`, color: "#B7791F", path: [[0, "rest"], [350, "dense"], [2600, "rest"]] },
     { id: "proof", name: "proof-01", color: "#0F8A5F", path: [[0, "rest"], [100, "managemen"], [1350, "maintanence"], [2450, "asset"], [3600, "rest"]] },
     { id: "evidence", name: "evidence-01", color: "#3E63B8", path: [[0, "rest"], [300, "ev1"], [1300, "ev2"], [2300, "ev3"], [3400, "rest"]] },
@@ -114,11 +114,11 @@ export function FixingStage({ t, editorLabel, reduce, showLog = true }: { t: num
         <Block evidence="p. 1" shown={t >= FIX.ev1!.apply} fix="ev1">
           <h3 className="text-[19px] leading-tight font-semibold tracking-[-0.02em] text-lx-ink sm:text-[22px]">The hospital, finally on one OS</h3>
           <div className="mt-3 flex flex-wrap gap-2">
-            <Stat fix="modules" selected={sel("modules")} state={modules.state} color="#0F9AB3">
+            <Stat fix="modules" selected={sel("modules")} state={modules.state} color="#5B5BD6">
               {modules.text}
             </Stat>
             <Stat>1 login for everything</Stat>
-            <Stat fix="plus70" selected={sel("plus70")} color="#0F9AB3" flagged={flagged}>
+            <Stat fix="plus70" selected={sel("plus70")} color="#5B5BD6" flagged={flagged}>
               +70 clients
             </Stat>
           </div>
@@ -242,7 +242,7 @@ function Stat({ children, fix, selected, state, color, flagged }: { children: Re
       {children}
       {state === "typing" && <span className="h-3.5 w-px animate-pulse bg-lx-ink" />}
       {flagged && (
-        <span className="inline-flex items-center gap-0.5 rounded bg-[#0F9AB3]/12 px-1 text-[10.5px] text-[#0B7D93]">
+        <span className="inline-flex items-center gap-0.5 rounded bg-[#5B5BD6]/12 px-1 text-[10.5px] text-[#4A48C4]">
           <Flag className="size-2.5" aria-hidden /> needs source
         </span>
       )}
@@ -257,7 +257,7 @@ function Word({ children, fix, selected, state, mono }: { children: React.ReactN
       className={cn(
         "inline-flex items-center rounded-md px-2 py-1 transition-colors",
         mono && "font-mono text-[11.5px]",
-        selected ? "bg-[#0F8A5F]/15 ring-1 ring-[#0F8A5F]" : state === "done" ? "bg-emerald-50 text-emerald-800" : state === "before" ? "bg-[#FDE3DE] text-[#9B2C14] underline decoration-wavy decoration-[#0F9AB3]/60 underline-offset-2" : "bg-lx-canvas",
+        selected ? "bg-[#0F8A5F]/15 ring-1 ring-[#0F8A5F]" : state === "done" ? "bg-emerald-50 text-emerald-800" : state === "before" ? "bg-[#FDE3DE] text-[#9B2C14] underline decoration-wavy decoration-[#5B5BD6]/60 underline-offset-2" : "bg-lx-canvas",
       )}
     >
       {children}

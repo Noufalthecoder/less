@@ -15,7 +15,7 @@ export const btn = cva(
       variant: {
         primary: "bg-lx-ink text-white hover:bg-lx-ink/90",
         accent: "bg-lx-accent text-white hover:bg-lx-accent-ink",
-        outline: "border border-lx-line bg-white text-lx-ink hover:border-[#b5dbe9] hover:bg-lx-canvas",
+        outline: "border border-lx-line bg-white text-lx-ink hover:border-[#c5c9d9] hover:bg-lx-canvas",
         ghost: "text-lx-ink hover:bg-lx-cream/70",
         danger: "border border-[#f5c2b8] bg-white text-[#9c2a12] hover:bg-[#fff1ee]",
         subtle: "bg-lx-cream/70 text-lx-ink hover:bg-lx-cream",
@@ -141,7 +141,7 @@ export function Switch({
         onClick={() => onChange(!checked)}
         className={cn(
           "relative mt-0.5 inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent-ink/40 focus-visible:ring-offset-2 disabled:opacity-50",
-          checked ? "bg-lx-ink" : "bg-[#c7dfe8]",
+          checked ? "bg-lx-ink" : "bg-[#d1d4de]",
         )}
       >
         <span className={cn("inline-block size-4 rounded-full bg-white shadow transition-transform", checked ? "translate-x-[18px]" : "translate-x-0.5")} />

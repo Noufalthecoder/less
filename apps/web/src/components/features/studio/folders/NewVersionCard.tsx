@@ -58,7 +58,7 @@ export function NewVersionCard({ view }: { view: FolderView }) {
                   : "Update the brochures with new product capabilities."}
             </p>
           </div>
-          {!applied && <span className="rounded-full bg-[#E1F1F6] px-2 py-0.5 text-[11px] font-semibold text-lx-accent-ink">New</span>}
+          {!applied && <span className="rounded-full bg-[#E7E9F0] px-2 py-0.5 text-[11px] font-semibold text-lx-accent-ink">New</span>}
         </div>
 
         <div className="mt-4 grid gap-2 sm:grid-cols-2">

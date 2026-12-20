@@ -99,7 +99,7 @@ export function PropertiesPanel({
               disabled={dis}
               checked={block.content.ordered}
               onChange={(e) => set({ ...block, content: { ...block.content, ordered: e.target.checked } }, "ordered")}
-              className="size-3.5 accent-[#0a2540]"
+              className="size-3.5 accent-[#151823]"
             />
             Numbered list
           </label>

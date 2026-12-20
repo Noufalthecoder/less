@@ -9,7 +9,7 @@ import { EASE, useReduceMotion } from "../motion";
 
 /** Skeleton text line. */
 function Line({ w, className }: { w: string; className?: string }) {
-  return <span className={cn("block h-[0.42em] rounded-full bg-[#DAEDF4]", className)} style={{ width: w }} />;
+  return <span className={cn("block h-[0.42em] rounded-full bg-[#E2E4EC]", className)} style={{ width: w }} />;
 }
 
 /**
@@ -71,13 +71,13 @@ export function FloatingDocument({ active, play }: { active: boolean; play: bool
             <svg viewBox="0 0 120 44" className="h-[2.9em] w-[60%]" aria-hidden>
               <defs>
                 <linearGradient id="doc-area" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stopColor="#3CC6D9" stopOpacity="0.28" />
-                  <stop offset="1" stopColor="#3CC6D9" stopOpacity="0" />
+                  <stop offset="0" stopColor="#8B8BF5" stopOpacity="0.28" />
+                  <stop offset="1" stopColor="#8B8BF5" stopOpacity="0" />
                 </linearGradient>
               </defs>
               <path d="M0 38 C 18 34, 26 30, 40 27 S 66 24, 78 16 S 104 8, 120 4 L120 44 L0 44 Z" fill="url(#doc-area)" />
-              <path d="M0 38 C 18 34, 26 30, 40 27 S 66 24, 78 16 S 104 8, 120 4" fill="none" stroke="#0F9AB3" strokeWidth="2" strokeLinecap="round" />
-              <circle cx="120" cy="4" r="3" fill="#0F9AB3" />
+              <path d="M0 38 C 18 34, 26 30, 40 27 S 66 24, 78 16 S 104 8, 120 4" fill="none" stroke="#5B5BD6" strokeWidth="2" strokeLinecap="round" />
+              <circle cx="120" cy="4" r="3" fill="#5B5BD6" />
             </svg>
             <div className="flex flex-1 items-end justify-end gap-[0.25em]">
               {[38, 56, 44, 72, 90].map((h, i) => (
@@ -95,7 +95,7 @@ export function FloatingDocument({ active, play }: { active: boolean; play: bool
           <div className="relative mt-[0.95em] flex items-center justify-between rounded-[0.5em] px-[0.6em] py-[0.42em]">
             <motion.span
               aria-hidden
-              className="absolute inset-0 origin-left rounded-[0.5em] bg-gradient-to-r from-lx-cream via-[#DBEEF4] to-lx-blush/45"
+              className="absolute inset-0 origin-left rounded-[0.5em] bg-gradient-to-r from-lx-cream via-[#E3E5ED] to-lx-blush/45"
               initial={reduce ? false : { scaleX: 0 }}
               animate={{ scaleX: 1 }}
               transition={{ duration: 1.1, ease: EASE, delay: 1.6 }}

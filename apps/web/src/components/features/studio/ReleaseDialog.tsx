@@ -235,7 +235,7 @@ export function ReleaseDialog({ brochureId, open, onOpenChange }: { brochureId: 
               )}
               <Row state={approved ? "ok" : "fail"} title="Author approval">
                 <label className="mt-1.5 flex items-start gap-2 text-[12.5px] leading-5 text-lx-ink">
-                  <input type="checkbox" checked={approved} onChange={(e) => setApproved(e.target.checked)} className="mt-0.5 size-3.5 accent-[#0B7D93]" />
+                  <input type="checkbox" checked={approved} onChange={(e) => setApproved(e.target.checked)} className="mt-0.5 size-3.5 accent-[#4A48C4]" />
                   I’ve reviewed this brochure and approve it for anyone with the link.
                 </label>
               </Row>

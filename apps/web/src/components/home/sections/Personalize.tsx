@@ -178,7 +178,7 @@ export function Personalize() {
               <svg aria-hidden className="absolute top-40 -right-10 hidden h-40 w-28 lg:block" viewBox="0 0 112 160" fill="none">
                 <motion.path
                   d="M2 20 C 60 20, 50 140, 110 140"
-                  stroke="#3CC6D9"
+                  stroke="#8B8BF5"
                   strokeOpacity={0.5}
                   strokeWidth={1.2}
                   initial={reduce ? false : { pathLength: 0 }}
@@ -186,7 +186,7 @@ export function Personalize() {
                   viewport={{ once: true }}
                   transition={{ duration: 1.2, ease: EASE, delay: 0.4 }}
                 />
-                <circle cx="110" cy="140" r="3" fill="#0F9AB3" />
+                <circle cx="110" cy="140" r="3" fill="#5B5BD6" />
               </svg>
             </Reveal>
           </div>
@@ -320,9 +320,9 @@ function PerspectiveVisual({ kind, hex }: { kind: PerspectiveView["visual"]; hex
   if (kind === "outcome")
     return (
       <svg aria-hidden viewBox="0 0 280 112" className={common} fill="none">
-        <path d="M4 100 C 70 96, 110 80, 150 58 S 230 14, 276 8" stroke="#0F9AB3" strokeWidth="2" />
+        <path d="M4 100 C 70 96, 110 80, 150 58 S 230 14, 276 8" stroke="#5B5BD6" strokeWidth="2" />
         <path d="M4 100 C 70 96, 110 80, 150 58 S 230 14, 276 8 L276 112 L4 112Z" fill={hex} fillOpacity=".35" />
-        <circle cx="150" cy="58" r="5" fill="#fff" stroke="#0F9AB3" strokeWidth="2" />
+        <circle cx="150" cy="58" r="5" fill="#fff" stroke="#5B5BD6" strokeWidth="2" />
         <text x="160" y="80" className="fill-lx-ink/60 font-mono text-[9px]">GO-LIVE · WK 10</text>
       </svg>
     );
@@ -335,20 +335,20 @@ function PerspectiveVisual({ kind, hex }: { kind: PerspectiveView["visual"]; hex
           [196, 40, "AUDIT"],
         ].map(([x, y, t]) => (
           <g key={t as string}>
-            <rect x={x as number} y={y as number} width="74" height="32" rx="10" fill="#fff" stroke="#D5E8EE" />
+            <rect x={x as number} y={y as number} width="74" height="32" rx="10" fill="#fff" stroke="#E6E8EE" />
             <text x={(x as number) + 37} y={(y as number) + 20} textAnchor="middle" className="fill-lx-ink/70 font-mono text-[9px]">{t}</text>
           </g>
         ))}
-        <rect x="108" y="30" width="64" height="52" rx="16" fill="#0F9AB3" fillOpacity=".12" stroke="#0F9AB3" strokeOpacity=".4" />
+        <rect x="108" y="30" width="64" height="52" rx="16" fill="#5B5BD6" fillOpacity=".12" stroke="#5B5BD6" strokeOpacity=".4" />
         <text x="140" y="60" textAnchor="middle" className="fill-lx-accent text-[11px] font-semibold">LESS.</text>
-        <path d="M84 30 C 96 30, 96 46, 108 46 M84 82 C 96 82, 96 66, 108 66 M172 56 L196 56" stroke="#3CC6D9" strokeOpacity=".6" />
+        <path d="M84 30 C 96 30, 96 46, 108 46 M84 82 C 96 82, 96 66, 108 66 M172 56 L196 56" stroke="#8B8BF5" strokeOpacity=".6" />
       </svg>
     );
   if (kind === "cost")
     return (
       <svg aria-hidden viewBox="0 0 280 112" className={common} fill="none">
         <rect x="20" y="20" width="70" height="88" rx="10" fill={hex} fillOpacity=".7" />
-        <rect x="20" y="64" width="70" height="44" rx="10" fill="#0F9AB3" fillOpacity=".18" />
+        <rect x="20" y="64" width="70" height="44" rx="10" fill="#5B5BD6" fillOpacity=".18" />
         <rect x="120" y="40" width="70" height="68" rx="10" fill={hex} fillOpacity=".7" />
         <rect x="220" y="40" width="50" height="68" rx="10" fill={hex} fillOpacity=".7" />
         <text x="55" y="12" textAnchor="middle" className="fill-lx-ink/60 font-mono text-[9px]">YEAR 1</text>
@@ -359,27 +359,27 @@ function PerspectiveVisual({ kind, hex }: { kind: PerspectiveView["visual"]; hex
   if (kind === "roadmap")
     return (
       <svg aria-hidden viewBox="0 0 280 112" className={common} fill="none">
-        <path d="M10 70 H270" stroke="#0A2540" strokeOpacity=".12" strokeWidth="2" strokeDasharray="2 6" strokeLinecap="round" />
-        <path d="M10 70 H190" stroke="#0F9AB3" strokeWidth="2" />
+        <path d="M10 70 H270" stroke="#151823" strokeOpacity=".12" strokeWidth="2" strokeDasharray="2 6" strokeLinecap="round" />
+        <path d="M10 70 H190" stroke="#5B5BD6" strokeWidth="2" />
         {[
           [40, "WK 2"],
           [140, "WK 6"],
           [250, "WK 10"],
         ].map(([x, t], i) => (
           <g key={t as string}>
-            <circle cx={x as number} cy="70" r="9" fill={i < 2 ? "#0F9AB3" : "#fff"} stroke="#0F9AB3" strokeWidth="2" />
+            <circle cx={x as number} cy="70" r="9" fill={i < 2 ? "#5B5BD6" : "#fff"} stroke="#5B5BD6" strokeWidth="2" />
             <text x={x as number} y="44" textAnchor="middle" className="fill-lx-ink/60 font-mono text-[9px]">{t}</text>
           </g>
         ))}
       </svg>
     );
   return (
-    <div aria-hidden className="w-full max-w-[300px] rounded-2xl bg-[#0A2540] p-4 font-mono text-[10.5px] leading-[1.7] text-white/80 shadow-xl md:ml-auto">
-      <span className="text-[#A9DDE8]">POST</span> /v1/documents
+    <div aria-hidden className="w-full max-w-[300px] rounded-2xl bg-[#151823] p-4 font-mono text-[10.5px] leading-[1.7] text-white/80 shadow-xl md:ml-auto">
+      <span className="text-[#C9CBF5]">POST</span> /v1/documents
       <br />
-      <span className="text-white/40">{"{"}</span> <span className="text-[#CDEEF4]">&quot;source&quot;</span>: <span className="text-[#E6F4F7]">&quot;proposal.pdf&quot;</span>,
+      <span className="text-white/40">{"{"}</span> <span className="text-[#E4E6FB]">&quot;source&quot;</span>: <span className="text-[#F1F2F7]">&quot;proposal.pdf&quot;</span>,
       <br />
-      &nbsp;&nbsp;<span className="text-[#CDEEF4]">&quot;audiences&quot;</span>: [<span className="text-[#E6F4F7]">&quot;cto&quot;</span>, <span className="text-[#E6F4F7]">&quot;cfo&quot;</span>] <span className="text-white/40">{"}"}</span>
+      &nbsp;&nbsp;<span className="text-[#E4E6FB]">&quot;audiences&quot;</span>: [<span className="text-[#F1F2F7]">&quot;cto&quot;</span>, <span className="text-[#F1F2F7]">&quot;cfo&quot;</span>] <span className="text-white/40">{"}"}</span>
     </div>
   );
 }

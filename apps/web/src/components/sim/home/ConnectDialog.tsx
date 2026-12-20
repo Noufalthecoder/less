@@ -95,7 +95,7 @@ export function ConnectDialog({ connector, open, onOpenChange }: { connector: Co
                         type="checkbox"
                         checked={on}
                         onChange={() => setPicked((xs) => (on ? xs.filter((x) => x !== i.id) : [...xs, i.id]))}
-                        className="size-4 accent-[#0A2540]"
+                        className="size-4 accent-[#151823]"
                       />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-medium text-lx-ink">{i.title}</span>

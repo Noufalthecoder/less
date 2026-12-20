@@ -253,7 +253,7 @@ export function PublishScreen({ brochureId }: { brochureId: string }) {
                       ))}
                     </ul>
                     <label className="mt-2.5 flex items-start gap-2 text-[12.5px] leading-5 text-lx-ink">
-                      <input type="checkbox" checked={lockedApproved} onChange={(e) => setLockedApproved(e.target.checked)} className="mt-0.5 size-3.5 accent-[#0B7D93]" />
+                      <input type="checkbox" checked={lockedApproved} onChange={(e) => setLockedApproved(e.target.checked)} className="mt-0.5 size-3.5 accent-[#4A48C4]" />
                       Finance and Legal have approved these changes.
                     </label>
                   </>
@@ -319,7 +319,7 @@ export function PublishScreen({ brochureId }: { brochureId: string }) {
                     type="checkbox"
                     checked={authorApproved}
                     onChange={(e) => setAuthorApproved(e.target.checked)}
-                    className="mt-0.5 size-3.5 accent-[#0B7D93]"
+                    className="mt-0.5 size-3.5 accent-[#4A48C4]"
                   />
                   I&apos;ve reviewed this version and approve it for {settings.anonymousAccess ? "anyone with the link" : "invited readers"}.
                 </label>
@@ -448,7 +448,7 @@ export function PublishScreen({ brochureId }: { brochureId: string }) {
                           key={l.code}
                           className={cn(
                             "flex cursor-pointer items-center gap-2 rounded-md border px-2.5 py-1.5 text-[12.5px]",
-                            on ? "border-[#b5dbe9] bg-lx-cream/60 text-lx-ink" : "border-lx-line bg-white text-lx-muted",
+                            on ? "border-[#c5c9d9] bg-lx-cream/60 text-lx-ink" : "border-lx-line bg-white text-lx-muted",
                             required && "cursor-default",
                           )}
                         >
@@ -459,7 +459,7 @@ export function PublishScreen({ brochureId }: { brochureId: string }) {
                             onChange={(e) =>
                               set({ languages: e.target.checked ? [...settings.languages, l.code] : settings.languages.filter((c) => c !== l.code) })
                             }
-                            className="size-3.5 accent-[#0a2540]"
+                            className="size-3.5 accent-[#151823]"
                           />
                           <span>
                             {l.name} <span className="text-lx-muted">{l.code !== "en" ? LANG_NATIVE[l.code] : ""}</span>
@@ -496,7 +496,7 @@ export function PublishScreen({ brochureId }: { brochureId: string }) {
                     </button>
                   ))}
                 </div>
-                <div className="mt-3 rounded-lg border border-dashed border-[#b5dbe9] bg-lx-canvas/60 px-3.5 py-3">
+                <div className="mt-3 rounded-lg border border-dashed border-[#c5c9d9] bg-lx-canvas/60 px-3.5 py-3">
                   <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-lx-muted">Consent notice readers see</p>
                   <p className="mt-1 text-[13px] leading-5 text-lx-ink">
                     {settings.analytics === "off"

@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { type Report, SIGNAL_LABEL, SIGNAL_ORDER, signalBand } from "./model";
 
 /** Sequential single-hue ramp (light → dark) for signal counts. Text stays ink on every step. */
-const RAMP = ["#F5FBFC", "#E5F2F7", "#D1E9F2", "#F9BC9C", "#F09A74"];
+const RAMP = ["#F7F8FA", "#EAECF2", "#DBDEE8", "#F9BC9C", "#F09A74"];
 
 function step(count: number, max: number) {
   if (!count || !max) return 0;

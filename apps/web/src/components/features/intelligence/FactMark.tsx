@@ -1,8 +1,8 @@
 import type { FactKind } from "./numberCheck";
 
 const FACT_STYLE: Record<FactKind, string> = {
-  money: "bg-[#D4EAF2] text-lx-ink font-medium",
-  percent: "bg-[#D4EAF2] text-lx-ink font-medium",
+  money: "bg-[#DDE0E9] text-lx-ink font-medium",
+  percent: "bg-[#DDE0E9] text-lx-ink font-medium",
   date: "bg-lx-peach text-lx-ink font-medium",
   duration: "bg-lx-cream text-lx-ink font-medium shadow-[inset_0_-1px_0_#E0A82E]",
   number: "",

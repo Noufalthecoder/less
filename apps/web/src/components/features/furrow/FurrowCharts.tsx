@@ -10,12 +10,12 @@ import { countByCategory, countBySeverity, frictionByPage } from "./model";
 
 /** Chart tokens. Severity / readiness use the app's status hues (validated: no adjacent pair under ΔE 12 for CVD). */
 export const FC = {
-  ink: "#0A2540",
-  axis: "#4B6478",
-  grid: "#D5E8EE",
+  ink: "#151823",
+  axis: "#5D6475",
+  grid: "#E6E8EE",
   surface: "#FFFFFF",
   bar: "#E58A52",
-  barMuted: "#C2E2ED",
+  barMuted: "#CFD3E0",
   high: "#D7261E",
   medium: "#D99A1E",
   low: "#73909B",
@@ -235,7 +235,7 @@ export function ReadinessBars({ rows }: { rows: ReadinessRow[] }) {
 
 // ------------------------------------------------------------------ friction by page (heat strip)
 
-const HEAT = ["#F0F8FA", "#FBE3DC", "#F6BFB2", "#EE8F7C", "#D7261E"] as const;
+const HEAT = ["#F5F6F9", "#FBE3DC", "#F6BFB2", "#EE8F7C", "#D7261E"] as const;
 const heatStep = (score: number) => (score === 0 ? 0 : score <= 1 ? 1 : score <= 2 ? 2 : score <= 4 ? 3 : 4);
 
 export function PageStrip({ findings, pageCount, onPage }: { findings: FurrowFinding[]; pageCount: number; onPage?: (page: number) => void }) {

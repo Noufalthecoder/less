@@ -67,8 +67,8 @@ function UpdateBanner({ applied }: { applied: boolean }) {
   const open = useOpenGenerate();
   const sections = Object.keys(ZH_UPDATE_SECTIONS).length;
   return (
-    <div className="mb-5 flex flex-col gap-3 rounded-xl border border-[#C1E1ED] bg-gradient-to-r from-[#F0F8FB] to-white p-4 sm:flex-row sm:items-center" data-testid="update-banner">
-      <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-white text-lx-accent-ink shadow-[0_0_0_1px_#C1E1ED]">
+    <div className="mb-5 flex flex-col gap-3 rounded-xl border border-[#CED2E0] bg-gradient-to-r from-[#F3F4F8] to-white p-4 sm:flex-row sm:items-center" data-testid="update-banner">
+      <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-white text-lx-accent-ink shadow-[0_0_0_1px_#CED2E0]">
         <RefreshCw className="size-4" aria-hidden />
       </span>
       <div className="min-w-0 flex-1">

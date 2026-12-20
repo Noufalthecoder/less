@@ -201,7 +201,7 @@ export function ChatEditPanel({
           <button
             type="button"
             onClick={() => onFocusBlock(page.id, target.block.id)}
-            className="mt-1 flex w-full items-start gap-2 rounded-md border border-lx-line bg-lx-canvas/60 px-2.5 py-1.5 text-left hover:border-[#b5dbe9]"
+            className="mt-1 flex w-full items-start gap-2 rounded-md border border-lx-line bg-lx-canvas/60 px-2.5 py-1.5 text-left hover:border-[#c5c9d9]"
             title="Show on the canvas"
           >
             <span className="mt-px shrink-0 rounded bg-white px-1.5 py-px text-[10.5px] font-semibold uppercase tracking-wider text-lx-muted ring-1 ring-lx-line">
@@ -230,7 +230,7 @@ export function ChatEditPanel({
       {/* conversation */}
       <div ref={listRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4" aria-live="polite">
         {messages.length === 0 && (
-          <div className="rounded-lg border border-dashed border-[#b5dbe9] bg-lx-canvas/50 px-3.5 py-3">
+          <div className="rounded-lg border border-dashed border-[#c5c9d9] bg-lx-canvas/50 px-3.5 py-3">
             <div className="flex items-center gap-2">
               <MessageSquareText className="size-4 text-lx-accent-ink" aria-hidden />
               <p className="text-[13px] font-medium text-lx-ink">Ask for a change in plain words</p>
@@ -278,7 +278,7 @@ export function ChatEditPanel({
                   disabled={busy || !target || locked}
                   onClick={() => void send(s.instruction)}
                   title={s.instruction}
-                  className="rounded-full border border-lx-line bg-white px-2.5 py-1 text-[11.5px] text-lx-ink transition-colors hover:border-[#b5dbe9] hover:bg-lx-canvas disabled:opacity-45"
+                  className="rounded-full border border-lx-line bg-white px-2.5 py-1 text-[11.5px] text-lx-ink transition-colors hover:border-[#c5c9d9] hover:bg-lx-canvas disabled:opacity-45"
                 >
                   {s.label}
                 </button>
@@ -375,7 +375,7 @@ function AssistantBubble({
               <>
                 {!passed && (
                   <label className="flex items-start gap-2 text-[12px] leading-5 text-lx-ink">
-                    <input type="checkbox" checked={!!m.reviewed} onChange={(e) => onReview(e.target.checked)} className="mt-0.5 size-3.5 accent-[#0B7D93]" />
+                    <input type="checkbox" checked={!!m.reviewed} onChange={(e) => onReview(e.target.checked)} className="mt-0.5 size-3.5 accent-[#4A48C4]" />
                     I’ve reviewed the flagged values and approve this change.
                   </label>
                 )}

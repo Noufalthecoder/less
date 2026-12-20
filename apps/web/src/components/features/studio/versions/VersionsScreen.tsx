@@ -29,7 +29,7 @@ const STATUS_STYLE: Record<ChangeStatus, { label: string; cls: string; bar: stri
   same: { label: "Unchanged", cls: "bg-lx-canvas text-lx-muted ring-1 ring-inset ring-lx-line", bar: "bg-transparent" },
   changed: { label: "Changed", cls: "bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-200/70", bar: "bg-amber-400" },
   added: { label: "Added", cls: "bg-emerald-50 text-emerald-800 ring-1 ring-inset ring-emerald-200/70", bar: "bg-emerald-500" },
-  removed: { label: "Removed", cls: "bg-lx-rose text-[#A3241B] ring-1 ring-inset ring-[#A9DDE8]/50", bar: "bg-[#d7261e]" },
+  removed: { label: "Removed", cls: "bg-lx-rose text-[#A3241B] ring-1 ring-inset ring-[#C9CBF5]/50", bar: "bg-[#d7261e]" },
 };
 
 function StatusTag({ status }: { status: ChangeStatus }) {
@@ -422,7 +422,7 @@ export function VersionsScreen({ brochureId }: { brochureId: string }) {
                       {activePage.moved && <Pill>Moved</Pill>}
                     </div>
                     <label className="flex items-center gap-1.5 text-[12.5px] text-lx-muted">
-                      <input type="checkbox" checked={showSame} onChange={(e) => setShowSame(e.target.checked)} className="size-3.5 accent-[#0a2540]" />
+                      <input type="checkbox" checked={showSame} onChange={(e) => setShowSame(e.target.checked)} className="size-3.5 accent-[#151823]" />
                       Show unchanged blocks
                     </label>
                   </div>

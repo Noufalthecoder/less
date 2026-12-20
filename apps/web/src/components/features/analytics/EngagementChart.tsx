@@ -5,11 +5,11 @@ import { fmtDuration } from "@/lib/sim/seed";
 import type { Report } from "./model";
 
 export const CHART = {
-  current: "#0F9AB3",
+  current: "#5B5BD6",
   previous: "#AAD1DF",
-  grid: "#D5E8EE",
-  axis: "#4B6478",
-  ink: "#0A2540",
+  grid: "#E6E8EE",
+  axis: "#5D6475",
+  ink: "#151823",
 };
 
 interface Row {

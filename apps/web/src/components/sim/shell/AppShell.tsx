@@ -16,14 +16,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <TopBarSlotProvider>
       <div className="min-h-dvh bg-lx-canvas text-lx-ink">
-        <aside className="fixed inset-y-0 left-0 z-40 hidden w-60 border-r border-lx-line bg-[#E9F4F8] lg:block">
+        <aside className="fixed inset-y-0 left-0 z-40 hidden w-60 border-r border-lx-line bg-[#EEEFF4] lg:block">
           <Sidebar />
         </aside>
 
         <DialogPrimitive.Root open={menuOpen} onOpenChange={setMenuOpen}>
           <DialogPrimitive.Portal>
             <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-lx-ink/25 lg:hidden" />
-            <DialogPrimitive.Content aria-describedby={undefined} className="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] border-r border-lx-line bg-[#E9F4F8] shadow-xl focus:outline-none lg:hidden">
+            <DialogPrimitive.Content aria-describedby={undefined} className="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] border-r border-lx-line bg-[#EEEFF4] shadow-xl focus:outline-none lg:hidden">
               <DialogPrimitive.Title className="sr-only">Navigation</DialogPrimitive.Title>
               <Sidebar onNavigate={() => setMenuOpen(false)} />
             </DialogPrimitive.Content>

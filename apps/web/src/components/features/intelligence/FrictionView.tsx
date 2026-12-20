@@ -214,7 +214,7 @@ function Filters({ filter, setFilter }: { filter: FrictionFilter; setFilter: (f:
               onClick={() => toggleCat(c)}
               className={cn(
                 "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-[12px] transition-colors",
-                on ? "border-lx-ink bg-white text-lx-ink shadow-[0_0_0_1px_#0a2540]" : "border-lx-line bg-white text-lx-ink/75 hover:border-[#b2dae9]",
+                on ? "border-lx-ink bg-white text-lx-ink shadow-[0_0_0_1px_#151823]" : "border-lx-line bg-white text-lx-ink/75 hover:border-[#c3c8d9]",
                 FOCUS_RING,
               )}
             >
@@ -255,7 +255,7 @@ function Filters({ filter, setFilter }: { filter: FrictionFilter; setFilter: (f:
             type="checkbox"
             checked={!filter.showResolved}
             onChange={(e) => setFilter({ ...filter, showResolved: !e.target.checked })}
-            className="size-4 rounded border-lx-line accent-[#0a2540]"
+            className="size-4 rounded border-lx-line accent-[#151823]"
           />
           Open only
         </label>

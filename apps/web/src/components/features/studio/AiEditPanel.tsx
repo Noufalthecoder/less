@@ -153,7 +153,7 @@ export function AiEditPanel({
                     setInstruction(s.instruction);
                     inputRef.current?.focus();
                   }}
-                  className="rounded-full border border-lx-line bg-white px-2.5 py-1 text-[11.5px] text-lx-ink transition-colors hover:border-[#b5dbe9] hover:bg-lx-canvas"
+                  className="rounded-full border border-lx-line bg-white px-2.5 py-1 text-[11.5px] text-lx-ink transition-colors hover:border-[#c5c9d9] hover:bg-lx-canvas"
                   title={s.instruction}
                 >
                   {s.label}
@@ -237,7 +237,7 @@ export function AiEditPanel({
                   type="checkbox"
                   checked={reviewed}
                   onChange={(e) => setReviewed(e.target.checked)}
-                  className="mt-0.5 size-3.5 accent-[#0B7D93]"
+                  className="mt-0.5 size-3.5 accent-[#4A48C4]"
                 />
                 I&apos;ve reviewed the flagged values and approve this change as the author.
               </label>

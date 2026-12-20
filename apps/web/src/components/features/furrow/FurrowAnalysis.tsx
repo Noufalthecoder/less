@@ -167,7 +167,7 @@ function Chip({ on, onClick, label, count }: { on: boolean; onClick: () => void;
       onClick={onClick}
       className={cn(
         "inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-[12px] font-medium transition-colors",
-        on ? "border-lx-ink bg-lx-ink text-white" : "border-lx-line bg-white text-lx-ink/80 hover:border-[#B2DAE9] hover:bg-lx-canvas",
+        on ? "border-lx-ink bg-lx-ink text-white" : "border-lx-line bg-white text-lx-ink/80 hover:border-[#C3C8D9] hover:bg-lx-canvas",
         FOCUS_RING,
       )}
     >

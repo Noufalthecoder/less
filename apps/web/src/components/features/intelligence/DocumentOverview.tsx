@@ -180,7 +180,7 @@ function Overview({ studioHref, generate, src, initialChunk }: { studioHref?: st
             );
             if (!src.newChunkIds?.has(c.id)) return body;
             return (
-              <div className="-mx-2 rounded-lg border-l-2 border-lx-accent bg-[#F0F8FB] px-2 py-1.5" data-new-chunk>
+              <div className="-mx-2 rounded-lg border-l-2 border-lx-accent bg-[#F3F4F8] px-2 py-1.5" data-new-chunk>
                 <span className="mb-1 flex items-center gap-1.5 text-[10.5px] font-semibold tracking-[0.06em] text-lx-accent-ink uppercase">
                   <span className="size-1.5 rounded-full bg-lx-accent" aria-hidden /> New · product update
                 </span>
@@ -206,7 +206,7 @@ function Overview({ studioHref, generate, src, initialChunk }: { studioHref?: st
                 aria-current={p.number === page ? "page" : undefined}
                 className={cn(
                   "relative flex h-11 w-9 flex-col items-center justify-end rounded-[5px] border bg-white pb-1 text-[10px] transition-colors",
-                  p.number === page ? "border-lx-accent text-lx-accent-ink" : "border-lx-line text-lx-muted hover:border-[#b2dae9]",
+                  p.number === page ? "border-lx-accent text-lx-accent-ink" : "border-lx-line text-lx-muted hover:border-[#c3c8d9]",
                   FOCUS_RING,
                 )}
               >
@@ -232,7 +232,7 @@ function NewMark({ kind }: { kind: "new" | "updated" }) {
       title={kind === "new" ? "New section" : "New passages in this section"}
       className={cn(
         "mb-0.5 flex w-fit items-center rounded-full px-1.5 text-[9.5px] leading-[16px] font-semibold tracking-[0.04em] uppercase",
-        kind === "new" ? "bg-lx-accent text-white" : "bg-[#E1F1F6] text-lx-accent-ink",
+        kind === "new" ? "bg-lx-accent text-white" : "bg-[#E7E9F0] text-lx-accent-ink",
       )}
     >
       New

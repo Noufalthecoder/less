@@ -29,19 +29,18 @@
 
 :root {
   --background: #ffffff;
-  /* Base (shadcn) tokens follow the warm lx-* palette from the logo (near-black ink, cream surfaces, orange accent) so the landing page,
-     brochure renderer, reader and product shell read as one product. */
-  --foreground: #0a2540;
-  --muted: #f0f8fa;
-  --muted-foreground: #4b6478;
-  --border: #d5e8ee;
-  --input: #d5e8ee;
-  --ring: #9fd8e4;
+  /* Base (shadcn) tokens follow the app lx-* palette: white and cloud-grey surfaces, neutral ink, iris accent. */
+  --foreground: #151823;
+  --muted: #f5f6f9;
+  --muted-foreground: #5d6475;
+  --border: #e6e8ee;
+  --input: #e6e8ee;
+  --ring: #b9bdf0;
   --card: #ffffff;
-  --primary: #0a2540;
+  --primary: #151823;
   --primary-foreground: #ffffff;
-  --secondary: #e6f4f7;
-  --accent: #e6f4f7;
+  --secondary: #f1f2f7;
+  --accent: #f1f2f7;
   --destructive: #dc2626;
   /* Brochure accent; overridden per brochure via theme.primary */
   --brand: #2563eb;
@@ -95,11 +94,11 @@ body {
 }
 
 :root {
-  --lx-ink: #0a2540;
-  --lx-paper: #f5fbfc;
-  --lx-accent: #0b7d93;        /* deep orange-red — text-safe on white */
-  --lx-accent-strong: #075f70; /* darker orange-red for hover / active text */
-  --lx-accent-soft: #e6f4f7;   /* cream tint */
+  --lx-ink: #151823;
+  --lx-paper: #f7f8fa;
+  --lx-accent: #4a48c4;        /* iris — text-safe on white */
+  --lx-accent-strong: #3a38a8; /* darker iris for hover / active text */
+  --lx-accent-soft: #eef0ff;   /* iris tint */
 }
 
 body {
@@ -151,23 +150,23 @@ h1, h2, h3, h4 {
 }
 
 /* ---------------------------------------------------------------- LESS. product palette (sea) */
-/* Cream + white surfaces, near-black ink, orange accent (matches the logo); red only for errors and risk. */
+/* App palette: white + cloud-grey surfaces, neutral ink, iris accent; red only for errors and risk. */
 @theme {
-  --color-lx-canvas: #f5fbfc;       /* cream page background */
+  --color-lx-canvas: #f7f8fa;       /* cloud page background */
   --color-lx-white: #ffffff;
-  --color-lx-cream: #e6f4f7;        /* soft surface tint */
-  --color-lx-butter: #bfeaf2;       /* light yellow accent */
-  --color-lx-accent: #0f9ab3;       /* orange-red primary (fills, large text, lines) */
-  --color-lx-accent-bright: #3cc6d9;
-  --color-lx-accent-ink: #0b7d93;   /* accent for small text: 5.3:1 on white, AA */
+  --color-lx-cream: #f1f2f7;        /* soft surface tint */
+  --color-lx-butter: #dfe1fb;       /* light iris accent */
+  --color-lx-accent: #5b5bd6;       /* iris primary (fills, large text, lines) */
+  --color-lx-accent-bright: #8b8bf5;
+  --color-lx-accent-ink: #4a48c4;   /* accent for small text: AA on white */
   --color-lx-red: #d7261e;
-  --color-lx-coral: #a9dde8;        /* soft lines / rules */
-  --color-lx-blush: #cdeef4;
-  --color-lx-peach: #e3f5f9;
+  --color-lx-coral: #c9cbf5;        /* soft lines / rules */
+  --color-lx-blush: #e4e6fb;
+  --color-lx-peach: #f1f2fb;
   --color-lx-rose: #fde3de;         /* pale red tint */
-  --color-lx-ink: #0a2540;          /* warm near-black text */
-  --color-lx-muted: #4b6478;
-  --color-lx-line: #d5e8ee;
+  --color-lx-ink: #151823;          /* neutral near-black text */
+  --color-lx-muted: #5d6475;
+  --color-lx-line: #e6e8ee;
 }
 
 /* Landing page selection */
