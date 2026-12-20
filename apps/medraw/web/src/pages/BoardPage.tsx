@@ -1,13 +1,14 @@
 import { CaptureUpdateAction, Excalidraw, FONT_FAMILY, MainMenu, newElementWith, restoreElements } from '@excalidraw/excalidraw';
 import '@excalidraw/excalidraw/index.css';
-import type { AppState, ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types';
-import { ArrowLeft, BedDouble, Box } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import type { AppState, ExcalidrawImperativeAPI, NormalizedZoomValue } from '@excalidraw/excalidraw/types';
+import { ArrowLeft, BedDouble, Box, Presentation } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { api } from '../api/client';
 import { ApiError } from '../api/http';
 import type { BoardDetail } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
+import type { View } from '../board/presence';
 import { useBoardSync } from '../board/useBoardSync';
 import { Logo } from '../components/AppHeader';
 import { Avatars } from '../components/Avatars';
@@ -99,6 +100,58 @@ export function BoardPage() {
   const [error, setError] = useState<string | null>(null);
   const [excalidraw, setExcalidraw] = useState<ExcalidrawImperativeAPI | null>(null);
   const sync = useBoardSync(detail ? excalidraw : null, boardId, user);
+
+  // ---------------------------------------------------------------- Present / follow
+  // ?present=1 opens the board presenting (everyone else follows this view); ?follow=1 follows whoever presents.
+  const [params] = useSearchParams();
+  const [presenting, setPresenting] = useState(params.get('present') === '1');
+  /** Person id being followed, or "presenter" to follow whoever is presenting. */
+  const [following, setFollowing] = useState<string | null>(params.get('follow') === '1' ? 'presenter' : null);
+  const applyingUntil = useRef(0);
+  const lastApplied = useRef('');
+  const { subscribeViews, setView: shareView, setPresenting: sharePresenting, ready } = sync;
+  const presenter = sync.people.find((p) => !p.isMe && p.presenting) ?? null;
+  const followedId = following === 'presenter' ? presenter?.id ?? null : following;
+  const followed = followedId ? sync.people.find((p) => p.id === followedId) ?? null : null;
+
+  useEffect(() => {
+    if (ready) sharePresenting(presenting);
+  }, [ready, presenting, sharePresenting]);
+
+  // Follow: put the followed person's view centre in the middle of this screen, at their zoom.
+  useEffect(() => {
+    if (!excalidraw || !followedId) return;
+    lastApplied.current = '';
+    return subscribeViews((views) => {
+      const v = views.get(followedId);
+      if (!v) return;
+      const key = `${v.cx.toFixed(1)}:${v.cy.toFixed(1)}:${v.zoom.toFixed(3)}`;
+      if (key === lastApplied.current) return; // awareness also changes for cursors; only move on a new view
+      lastApplied.current = key;
+      const st = excalidraw.getAppState();
+      applyingUntil.current = performance.now() + 300;
+      excalidraw.updateScene({
+        appState: {
+          scrollX: -(v.cx - st.width / (2 * v.zoom)),
+          scrollY: -(v.cy - st.height / (2 * v.zoom)),
+          zoom: { value: v.zoom as NormalizedZoomValue },
+        },
+        captureUpdate: CaptureUpdateAction.NEVER,
+      });
+    });
+  }, [excalidraw, followedId, subscribeViews]);
+
+  const onScrollChange = useCallback(
+    (scrollX: number, scrollY: number, zoom: { value: number }) => {
+      if (!excalidraw) return;
+      const st = excalidraw.getAppState();
+      const view: View = { cx: -scrollX + st.width / (2 * zoom.value), cy: -scrollY + st.height / (2 * zoom.value), zoom: zoom.value };
+      shareView(view);
+      // Moving the canvas yourself stops following (the banner offers to follow again).
+      if (following && performance.now() > applyingUntil.current) setFollowing(null);
+    },
+    [excalidraw, shareView, following],
+  );
   const [pickingModel, setPickingModel] = useState(false);
   const closePicker = useCallback(() => setPickingModel(false), []);
   const [privacyNoteSeen, setPrivacyNoteSeen] = useState(false);
@@ -240,11 +293,45 @@ export function BoardPage() {
             <Box size={14} aria-hidden="true" /> <span className="md-topbar__action-label">3D model</span>
           </button>
         )}
-        <Avatars people={sync.people} />
+        {canEdit && sync.ready && (
+          <button
+            type="button"
+            className={`hms-btn-secondary is-sm md-topbar__action${presenting ? ' is-presenting' : ''}`}
+            aria-pressed={presenting}
+            onClick={() => {
+              setPresenting((p) => !p);
+              setFollowing(null);
+            }}
+            data-testid="present"
+            title={presenting ? 'Stop presenting' : 'Everyone on this board follows your view'}
+          >
+            <Presentation size={14} aria-hidden="true" /> <span className="md-topbar__action-label">{presenting ? 'Presenting' : 'Present'}</span>
+          </button>
+        )}
+        <Avatars
+          people={sync.people}
+          followingId={followedId}
+          onFollow={(id) => {
+            setFollowing((f) => (f === id || followedId === id ? null : id));
+            setPresenting(false);
+          }}
+        />
         <StatusPill pill={sync.pill} />
         <NameButton />
       </header>
 
+      {followed && (
+        <div className="hms-alert is-blue md-banner" role="status" data-testid="following-banner">
+          Following {followed.name}{followed.presenting ? ' (presenting)' : ''}. Move the canvas to look around on your own.
+          <button type="button" className="hms-btn-secondary is-sm" onClick={() => setFollowing(null)}>Stop following</button>
+        </div>
+      )}
+      {!followed && presenter && !presenting && (
+        <div className="hms-alert is-blue md-banner" role="status" data-testid="presenter-banner">
+          {presenter.name} is presenting.
+          <button type="button" className="hms-btn-primary is-sm" onClick={() => setFollowing('presenter')}>Follow {presenter.name}</button>
+        </div>
+      )}
       {sync.notice === 'outdated-client' && (
         <div className="hms-alert is-amber md-banner" role="alert">
           A newer version of medraw is available. This board is view-only until you refresh.
@@ -314,6 +401,7 @@ export function BoardPage() {
             viewModeEnabled={!canEdit}
             isCollaborating
             onPointerUpdate={sync.onPointerUpdate}
+            onScrollChange={onScrollChange}
             generateIdForFile={sync.registerImageFile}
             validateEmbeddable={isModelLink}
             renderEmbeddable={renderModel}

@@ -27,6 +27,15 @@ export interface Person {
   name: string;
   colorIndex: number;
   isMe: boolean;
+  /** Asked everyone to follow their view (Present). */
+  presenting?: boolean;
+}
+
+/** What someone is looking at: the scene point at the centre of their screen, and their zoom. */
+export interface View {
+  cx: number;
+  cy: number;
+  zoom: number;
 }
 
 export interface CursorPayload {
@@ -49,9 +58,12 @@ interface PresenceState {
   button?: CursorPayload['button'];
   selectedElementIds?: Record<string, true>;
   editingTextId?: string | null;
+  view?: View;
+  presenting?: boolean;
 }
 
 const CURSOR_INTERVAL_MS = 60;
+const VIEW_INTERVAL_MS = 80;
 
 /**
  * Live presence over Yjs awareness: who is here, their cursors and selections.
@@ -64,12 +76,21 @@ export class Presence {
   private lastSelection: unknown = null;
   private editingTextId: string | null = null;
   private destroyed = false;
+  private presenting = false;
+  private viewSent = 0;
+  private viewPending: View | null = null;
+  private viewTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly onChange: () => void;
 
   constructor(
     private readonly awareness: Awareness,
     private readonly me: { id: string; name: string },
-    private readonly render: (collaborators: Map<string, RemoteCollaborator>, people: Person[], alsoTyping: string[]) => void,
+    private readonly render: (
+      collaborators: Map<string, RemoteCollaborator>,
+      people: Person[],
+      alsoTyping: string[],
+      views: Map<string, View>,
+    ) => void,
   ) {
     awareness.setLocalStateField('user', { id: me.id, name: me.name, color: colorIndexFor(me.id) });
     this.onChange = () => this.publish();
@@ -80,7 +101,32 @@ export class Presence {
   destroy() {
     this.destroyed = true;
     if (this.timer) clearTimeout(this.timer);
+    if (this.viewTimer) clearTimeout(this.viewTimer);
     this.awareness.off('change', this.onChange);
+  }
+
+  /** Share this user's view (throttled; the trailing view is always sent) so others can follow it. */
+  setView(view: View) {
+    if (this.destroyed) return;
+    this.viewPending = view;
+    const wait = VIEW_INTERVAL_MS - (Date.now() - this.viewSent);
+    if (wait <= 0) this.flushView();
+    else if (!this.viewTimer) this.viewTimer = setTimeout(() => this.flushView(), wait);
+  }
+
+  /** Present: ask everyone on the board to follow this user's view. */
+  setPresenting(on: boolean) {
+    if (this.destroyed || on === this.presenting) return;
+    this.presenting = on;
+    this.awareness.setLocalStateField('presenting', on);
+  }
+
+  private flushView() {
+    this.viewTimer = null;
+    if (!this.viewPending || this.destroyed) return;
+    this.viewSent = Date.now();
+    this.awareness.setLocalStateField('view', this.viewPending);
+    this.viewPending = null;
   }
 
   setCursor(payload: CursorPayload) {
@@ -122,15 +168,19 @@ export class Presence {
     const collaborators = new Map<string, RemoteCollaborator>();
     const people = new Map<string, Person>();
     const alsoTyping = new Set<string>();
-    people.set(this.me.id, { id: this.me.id, name: this.me.name, colorIndex: colorIndexFor(this.me.id), isMe: true });
+    const views = new Map<string, View>();
+    people.set(this.me.id, { id: this.me.id, name: this.me.name, colorIndex: colorIndexFor(this.me.id), isMe: true, presenting: this.presenting });
     for (const [clientId, raw] of this.awareness.getStates()) {
       const state = raw as PresenceState;
       const id = state.user?.id;
       if (!id) continue;
       const colorIndex = colorIndexFor(id);
       const name = state.user?.name ?? 'Someone';
-      if (!people.has(id)) people.set(id, { id, name, colorIndex, isMe: false });
       if (clientId === this.awareness.clientID) continue;
+      const existing = people.get(id);
+      if (!existing) people.set(id, { id, name, colorIndex, isMe: false, presenting: !!state.presenting });
+      else if (state.presenting) existing.presenting = true;
+      if (state.view && id !== this.me.id) views.set(id, state.view);
       if (this.editingTextId && state.editingTextId === this.editingTextId) alsoTyping.add(name);
       collaborators.set(String(clientId), {
         id,
@@ -141,6 +191,6 @@ export class Presence {
         selectedElementIds: state.selectedElementIds,
       });
     }
-    this.render(collaborators, [...people.values()], [...alsoTyping]);
+    this.render(collaborators, [...people.values()], [...alsoTyping], views);
   }
 }

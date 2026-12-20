@@ -14,7 +14,7 @@ import { ExcalidrawYjsBinding, LOCAL_ORIGIN, type GestureState, type SceneAdapte
 import { ModelCameraPresence } from '../model3d/cameraPresence';
 import { GhostInk } from './ghostInk';
 import { ImageSync, type ImageScene, type ImageState } from './imageSync';
-import { Presence, type CursorPayload, type Person } from './presence';
+import { Presence, type CursorPayload, type Person, type View } from './presence';
 import { isSafeElement } from './sanitize';
 import { SyncStatusTracker, type SyncPill } from './syncStatus';
 import { createUploadQueue } from './uploadQueue';
@@ -38,6 +38,12 @@ export interface BoardSync {
   /** Excalidraw's generateIdForFile hook: content hash as id (same picture twice = one file). */
   registerImageFile: (file: File) => Promise<string>;
   onPointerUpdate: (payload: CursorPayload) => void;
+  /** Share this user's view so others can follow it. */
+  setView: (view: View) => void;
+  /** Present: ask everyone to follow this user's view. */
+  setPresenting: (on: boolean) => void;
+  /** Latest view of everyone else, by person id; called on every change. Returns an unsubscribe. */
+  subscribeViews: (fn: (views: Map<string, View>) => void) => () => void;
 }
 
 function syncUrl(): string {
@@ -121,6 +127,8 @@ export function useBoardSync(api: ExcalidrawImperativeAPI | null, boardId: strin
   const imageSyncRef = useRef<ImageSync | null>(null);
   const originalsRef = useRef(new Map<string, Blob>());
   const presenceRef = useRef<Presence | null>(null);
+  const viewsRef = useRef<Map<string, View>>(new Map());
+  const viewListeners = useRef(new Set<(views: Map<string, View>) => void>());
   const userId = user?.id ?? null;
   const userName = user?.displayName ?? null;
 
@@ -274,11 +282,15 @@ export function useBoardSync(api: ExcalidrawImperativeAPI | null, boardId: strin
       });
       provider.attach();
       if (provider.awareness) {
-        presence = new Presence(provider.awareness, { id: userId, name: userName }, (collaborators, list, typing) => {
+        presence = new Presence(provider.awareness, { id: userId, name: userName }, (collaborators, list, typing, views) => {
           api.updateScene({ collaborators: collaborators as never });
-          // Cursor moves arrive many times a second; the avatar list only changes when someone joins, leaves or renames.
+          // Cursor moves arrive many times a second; the avatar list only changes when someone joins, leaves, renames or presents.
           setPeople((prev) =>
-            prev.length === list.length && prev.every((p, i) => p.id === list[i].id && p.name === list[i].name) ? prev : list);
+            prev.length === list.length && prev.every((p, i) => p.id === list[i].id && p.name === list[i].name && !!p.presenting === !!list[i].presenting)
+              ? prev
+              : list);
+          viewsRef.current = views;
+          viewListeners.current.forEach((fn) => fn(views));
           setAlsoTyping((prev) => (prev.join('|') === typing.join('|') ? prev : typing));
         });
         presenceRef.current = presence;
@@ -323,6 +335,15 @@ export function useBoardSync(api: ExcalidrawImperativeAPI | null, boardId: strin
 
   const retryImages = useCallback(() => imageSyncRef.current?.retry(), []);
   const onPointerUpdate = useCallback((payload: CursorPayload) => presenceRef.current?.setCursor(payload), []);
+  const setView = useCallback((view: View) => presenceRef.current?.setView(view), []);
+  const setPresenting = useCallback((on: boolean) => presenceRef.current?.setPresenting(on), []);
+  const subscribeViews = useCallback((fn: (views: Map<string, View>) => void) => {
+    viewListeners.current.add(fn);
+    fn(viewsRef.current);
+    return () => {
+      viewListeners.current.delete(fn);
+    };
+  }, []);
   const registerImageFile = useCallback(async (file: File) => {
     const id = (await sha256Hex(await file.arrayBuffer())) ?? randomId().replace(/-/g, '');
     originalsRef.current.set(id, file);
@@ -341,5 +362,8 @@ export function useBoardSync(api: ExcalidrawImperativeAPI | null, boardId: strin
     retryImages,
     registerImageFile,
     onPointerUpdate,
+    setView,
+    setPresenting,
+    subscribeViews,
   };
 }

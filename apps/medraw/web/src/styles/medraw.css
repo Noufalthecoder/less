@@ -1036,3 +1036,10 @@
     margin: 12vh auto 0;
     align-items: center;
 }
+
+/* Present / follow */
+button.md-avatar { cursor: pointer; padding: 0; font: inherit; color: #fff; }
+button.md-avatar:focus-visible { outline: 2px solid #0B6E78; outline-offset: 2px; }
+.md-avatar.is-presenting { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #f59e0b; }
+.md-avatar.is-followed { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #0B6E78; }
+.md-topbar__action.is-presenting { background: #fff7ed; border-color: #f59e0b; color: #9a3412; }
