@@ -9,21 +9,40 @@
 export type MotionPreset = "aurora" | "flow" | "cells";
 export type MotionVariant = "hero" | "band";
 
+/** A palette token (e.g. "accent" → --color-lx-accent) with the hex used when it can't be read. */
+export interface Swatch {
+  token: string;
+  fallback: string;
+}
+
 export interface MotionSpec {
   preset: MotionPreset;
   /** Shifts the noise field so each page looks different. */
   seed: number;
-  /** Three sRGB hex colours: base, mid, highlight. */
-  colors: readonly [string, string, string];
+  /** Base, mid and highlight colours, read from the app palette so a theme switch carries over. */
+  colors: readonly [Swatch, Swatch, Swatch];
   /** "hero": tall cover backdrop. "band": slim strip on the other pages. */
   variant: MotionVariant;
 }
 
-export const MOTION_PRESETS: Record<MotionPreset, { label: string; colors: readonly [string, string, string] }> = {
-  aurora: { label: "Aurora", colors: ["#FFF4D9", "#FFE9A8", "#EB5027"] }, // cream → butter → accent
-  flow: { label: "Flow", colors: ["#FFE7D6", "#FDE3DE", "#EB5027"] }, // peach → rose → accent
-  cells: { label: "Cells", colors: ["#FFFBF0", "#FFE7D6", "#C23A14"] }, // canvas → peach → accent ink
+const sw = (token: string, fallback: string): Swatch => ({ token, fallback });
+
+/** Fallback hexes are the sea palette (globals.css); the live tokens win when present. */
+export const MOTION_PRESETS: Record<MotionPreset, { label: string; colors: readonly [Swatch, Swatch, Swatch] }> = {
+  aurora: { label: "Aurora", colors: [sw("cream", "#e6f4f7"), sw("butter", "#bfeaf2"), sw("accent", "#0f9ab3")] },
+  flow: { label: "Flow", colors: [sw("peach", "#e3f5f9"), sw("blush", "#cdeef4"), sw("accent", "#0f9ab3")] },
+  cells: { label: "Cells", colors: [sw("canvas", "#f5fbfc"), sw("peach", "#e3f5f9"), sw("accent-ink", "#0b7d93")] },
 };
+
+/** CSS for a swatch: the live palette variable, falling back to its hex. */
+export const cssColor = (s: Swatch) => `var(--color-lx-${s.token}, ${s.fallback})`;
+
+/** The swatch's current hex, read from the document (browser only). */
+export function resolveColor(s: Swatch, root?: Element): string {
+  if (typeof window === "undefined") return s.fallback;
+  const v = getComputedStyle(root ?? document.documentElement).getPropertyValue(`--color-lx-${s.token}`).trim();
+  return /^#[0-9a-f]{3,8}$/i.test(v) ? v : s.fallback;
+}
 
 /** Which preset each stakeholder's brochure uses. Anything else gets Aurora. */
 const ROLE_PRESET: Record<string, MotionPreset> = {
@@ -71,7 +90,7 @@ export function hexToRgb(hex: string): [number, number, number] {
 
 /** CSS stand-in shown before WebGPU starts, when it is unavailable, or for reduced motion. */
 export function fallbackBackground({ colors, seed }: Pick<MotionSpec, "colors" | "seed">): string {
-  const [a, b, c] = colors;
+  const [a, b, c] = colors.map(cssColor) as [string, string, string];
   const x = 60 + Math.round((seed * 13) % 35);
-  return `radial-gradient(120% 140% at ${x}% 0%, ${c}33 0%, transparent 55%), radial-gradient(90% 120% at 10% 100%, ${b} 0%, transparent 60%), linear-gradient(120deg, ${a}, ${b})`;
+  return `radial-gradient(120% 140% at ${x}% 0%, color-mix(in srgb, ${c} 20%, transparent) 0%, transparent 55%), radial-gradient(90% 120% at 10% 100%, ${b} 0%, transparent 60%), linear-gradient(120deg, ${a}, ${b})`;
 }

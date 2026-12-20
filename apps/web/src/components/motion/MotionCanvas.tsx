@@ -6,7 +6,7 @@ import * as React from "react";
 import { useReduceMotion } from "@/components/home/motion";
 import { cn } from "@/lib/utils";
 
-import { fallbackBackground, hexToRgb, type MotionPreset, type MotionSpec } from "./presets";
+import { fallbackBackground, hexToRgb, type MotionPreset, type MotionSpec, resolveColor } from "./presets";
 
 const SHADERS: Record<MotionPreset, () => Promise<{ default: import("vgpu").ShaderSource }>> = {
   aurora: () => import("./shaders/aurora.wgsl"),
@@ -46,7 +46,7 @@ export function MotionCanvas({ spec, className, children }: { spec: MotionSpec; 
   const reduce = useReduceMotion();
   const [live, setLive] = React.useState(false);
   const { preset, seed, colors } = spec;
-  const colorKey = colors.join(",");
+  const colorKey = colors.map((c) => `${c.token}:${c.fallback}`).join(",");
 
   React.useEffect(() => {
     const canvas = canvasRef.current;
@@ -62,7 +62,11 @@ export function MotionCanvas({ spec, className, children }: { spec: MotionSpec; 
 
       // Transparent when empty: the warm CSS gradient shows through instead of a black canvas.
       const s = vgpu.surface(gpu, canvas, { dpr: [1, 1.5], alphaMode: "premultiplied", clearColor: [0, 0, 0, 0] });
-      const [a, b, c] = colorKey.split(",").map(hexToRgb) as [number, number, number][];
+      const swatches = colorKey.split(",").map((k) => {
+        const [token = "", fallback = ""] = k.split(":");
+        return { token, fallback };
+      });
+      const [a, b, c] = swatches.map((sw) => hexToRgb(resolveColor(sw, canvas))) as [number, number, number][];
       const aspect = () => Math.max(canvas.clientWidth, 1) / Math.max(canvas.clientHeight, 1);
       const fx = vgpu.effect(gpu, shader.default, {
         label: `motion-${preset}`,
