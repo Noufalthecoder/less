@@ -1,5 +1,5 @@
 /**
- * Recorded reader activity (demo data). v1: 6 Meridian stakeholder sessions, 25 questions.
+ * Recorded reader activity (demo data). v1: 6 SRM Hospitals stakeholder sessions, 25 questions.
  * v2: 5 sessions, 9 questions — fewer unresolved, especially on pricing.
  */
 import { BROCHURE_ID, MONEY, OPS, PAYBACK_MONTHS, YEAR1_TOTAL, ANNUAL_SAVINGS_V2, inr, num, pct } from "../constants";
@@ -19,7 +19,7 @@ const S = (
   brochureId: BROCHURE_ID,
   version,
   role,
-  readerName: `${role === "pm" ? "PM" : role === "ops" ? "Operations" : role === "procurement" ? "Procurement" : role.toUpperCase()} · Meridian`,
+  readerName: `${role === "pm" ? "PM" : role === "ops" ? "Operations" : role === "procurement" ? "Procurement" : role.toUpperCase()} · SRM Hospitals`,
   priorities,
   language: o.language ?? "en",
   startedAt,
@@ -191,6 +191,6 @@ export const QUESTIONS: ReaderQuestion[] = [
     `${OPS.hypercareWeeks} weeks after full rollout.`,
     ["chk_ad_04"], "helpful", false, "2026-12-16T10:08:00+05:30"),
   Q("q_v2_09", "ses_v2_ops", "pg_rollout", "blk_ro_resp", "Who runs change management for our agents?",
-    "Meridian does. ZenoHosp provides two train-the-trainer sessions and self-paced material.",
+    "SRM Hospitals does. ZenoHosp provides two train-the-trainer sessions and self-paced material.",
     ["chk_06_03"], "helpful", false, "2026-12-16T10:11:00+05:30"),
 ];

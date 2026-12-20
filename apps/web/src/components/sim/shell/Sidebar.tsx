@@ -140,7 +140,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       >
         <ul className="space-y-2.5 text-[13px] leading-relaxed text-lx-ink">
           <li>
-            <strong className="font-medium">Sample client.</strong> Meridian Multispeciality Hospital is a fictional client. All people, numbers and documents in its proposal are illustrative.
+            <strong className="font-medium">Sample client.</strong> SRM Hospitals is the demo client. The people, numbers and documents in its proposal are illustrative, not SRM Hospitals data.
           </li>
           <li>
             <strong className="font-medium">Demo data.</strong> Reader sessions, analytics and insights are simulated and marked with a <span className="rounded-full border border-dashed border-lx-muted/40 px-1.5 text-[10px] uppercase tracking-wide text-lx-muted">Demo data</span> label.
@@ -159,7 +159,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         onOpenChange={setConfirm}
         size="sm"
         title="Reset the demo?"
-        description="This removes uploads, Studio edits, saved versions and live reader questions from this browser, and restores the Meridian seed data."
+        description="This removes uploads, Studio edits, saved versions and live reader questions from this browser, and restores the SRM Hospitals seed data."
         footer={
           <>
             <SimButton onClick={() => setConfirm(false)}>Cancel</SimButton>

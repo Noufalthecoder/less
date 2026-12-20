@@ -67,7 +67,7 @@ export const COLLECTIVE_INSIGHT: CollectiveInsight = {
     {
       id: "act_payback",
       title: "Add a payback model with stated assumptions",
-      detail: "The 40% claim has no baseline and the reference case kept headcount flat. Replace it with a model Meridian finance can check.",
+      detail: "The 40% claim has no baseline and the reference case kept headcount flat. Replace it with a model SRM Hospitals finance can check.",
       basis: "recommendation",
       roles: ["ceo", "cfo"],
       requirementIds: ["req_ceo_payback"],
@@ -208,8 +208,8 @@ export const REWRITE_PROPOSALS: RewriteProposal[] = [
       type: "list",
       content: {
         items: [
-          "Meridian commits a project owner and two experts for about 6 hours a week each",
-          "ZenoHosp trains the trainers; Meridian leads change within its support teams",
+          "SRM Hospitals commits a project owner and two experts for about 6 hours a week each",
+          "ZenoHosp trains the trainers; SRM Hospitals leads change within its support teams",
         ],
         ordered: false,
       },
@@ -220,11 +220,11 @@ export const REWRITE_PROPOSALS: RewriteProposal[] = [
     validation: {
       checks: [
         { kind: "number", label: "Expert time", before: "~6 h/week each", after: "about 6 hours a week each", status: "preserved" },
-        { kind: "commitment", label: "Change management owner", before: "Meridian", after: "Meridian", status: "preserved" },
+        { kind: "commitment", label: "Change management owner", before: "SRM Hospitals", after: "SRM Hospitals", status: "preserved" },
         { kind: "commitment", label: "API access and pilot agents", before: "Listed", after: null, status: "missing" },
       ],
       requiresReview: true,
-      note: "Number-preserving checks pass, but two Meridian responsibilities were dropped. Review before applying.",
+      note: "Number-preserving checks pass, but two SRM Hospitals responsibilities were dropped. Review before applying.",
     },
     status: "proposed",
   },
@@ -250,20 +250,20 @@ export const PUBLISH_SETTINGS: PublishSettings = {
 // ------------------------------------------------------------------ activity feed (newest first)
 
 export const ACTIVITY: ActivityEvent[] = [
-  { id: "ev_14", at: "2026-12-16T10:11:00+05:30", kind: "question", actor: "Operations · Meridian", text: "asked “Who runs change management for our agents?” on Rollout & support", href: `/app/brochures/${BROCHURE_ID}/analytics`, demo: true },
-  { id: "ev_13", at: "2026-12-15T12:24:00+05:30", kind: "question", actor: "Procurement · Meridian", text: "left an unresolved question on Terms & next steps", href: `/app/brochures/${BROCHURE_ID}/analytics`, demo: true },
-  { id: "ev_12", at: "2026-12-12T16:05:00+05:30", kind: "reader", actor: "CTO · Meridian", text: "read the new Security & data residency page", href: `/app/brochures/${BROCHURE_ID}/analytics`, demo: true },
-  { id: "ev_11", at: "2026-12-10T11:34:00+05:30", kind: "reader", actor: "CFO · Meridian", text: "opened v2 — pricing questions answered from the source", href: `/app/brochures/${BROCHURE_ID}/analytics`, demo: true },
+  { id: "ev_14", at: "2026-12-16T10:11:00+05:30", kind: "question", actor: "Operations · SRM Hospitals", text: "asked “Who runs change management for our agents?” on Rollout & support", href: `/app/brochures/${BROCHURE_ID}/analytics`, demo: true },
+  { id: "ev_13", at: "2026-12-15T12:24:00+05:30", kind: "question", actor: "Procurement · SRM Hospitals", text: "left an unresolved question on Terms & next steps", href: `/app/brochures/${BROCHURE_ID}/analytics`, demo: true },
+  { id: "ev_12", at: "2026-12-12T16:05:00+05:30", kind: "reader", actor: "CTO · SRM Hospitals", text: "read the new Security & data residency page", href: `/app/brochures/${BROCHURE_ID}/analytics`, demo: true },
+  { id: "ev_11", at: "2026-12-10T11:34:00+05:30", kind: "reader", actor: "CFO · SRM Hospitals", text: "opened v2 — pricing questions answered from the source", href: `/app/brochures/${BROCHURE_ID}/analytics`, demo: true },
   { id: "ev_10", at: DATES.v2Published, kind: "publish", actor: AUTHOR.name, text: "published v2 to the same link", href: `/app/brochures/${BROCHURE_ID}/versions` },
   { id: "ev_09", at: DATES.addendumAdded, kind: "edit", actor: AUTHOR.name, text: "added an addendum: usage definition, payback model, data residency", href: `/app/documents/${DOC_ID}` },
   { id: "ev_08", at: "2026-12-06T09:00:00+05:30", kind: "insight", actor: "LESS.", text: "Collective insight: 5 unmet requirements across 6 stakeholders", href: `/app/brochures/${BROCHURE_ID}/collective`, demo: true },
   { id: "ev_07", at: "2026-12-02T09:52:00+05:30", kind: "friction", actor: "Furrow AI", text: "Repeated friction on Pricing — 4 of 6 questions unresolved", href: `/app/brochures/${BROCHURE_ID}/analytics`, demo: true },
-  { id: "ev_06", at: "2026-11-27T11:05:00+05:30", kind: "reader", actor: "CFO · Meridian", text: "opened the proposal and revisited Pricing three times", href: `/app/brochures/${BROCHURE_ID}/analytics`, demo: true },
+  { id: "ev_06", at: "2026-11-27T11:05:00+05:30", kind: "reader", actor: "CFO · SRM Hospitals", text: "opened the proposal and revisited Pricing three times", href: `/app/brochures/${BROCHURE_ID}/analytics`, demo: true },
   { id: "ev_05", at: DATES.v1Published, kind: "publish", actor: AUTHOR.name, text: "published v1 with six role entry links", href: `/app/brochures/${BROCHURE_ID}/publish` },
   { id: "ev_04", at: DATES.v1Generated, kind: "generate", actor: "LESS.", text: `generated a ${BROCHURE_V1.pages.length}-page brochure linked to ${V1_LINKED_CHUNKS} source passages`, href: `/app/brochures/${BROCHURE_ID}/studio` },
   { id: "ev_03", at: DATES.documentAnalysed, kind: "friction", actor: "Furrow AI", text: `found ${FRICTION_FINDINGS.length} source friction points, ${HIGH_FINDINGS} high severity`, href: `/app/documents/${DOC_ID}/friction` },
   { id: "ev_02", at: DATES.documentAnalysed, kind: "analysis", actor: "LESS.", text: `mapped ${REQUIREMENTS.length} requirements for ${ROLE_IDS.length} stakeholders — ${GAP_COUNT} gaps`, href: `/app/documents/${DOC_ID}/intelligence` },
-  { id: "ev_01", at: DATES.documentUploaded, kind: "upload", actor: AUTHOR.name, text: "uploaded Meridian_ZenoHosp_Proposal_v3.pdf (12 pages)", href: `/app/documents/${DOC_ID}` },
+  { id: "ev_01", at: DATES.documentUploaded, kind: "upload", actor: AUTHOR.name, text: "uploaded SRM_Hospitals_ZenoHosp_Proposal_v3.pdf (12 pages)", href: `/app/documents/${DOC_ID}` },
 ];
 
 // ------------------------------------------------------------------ workspace
@@ -311,7 +311,7 @@ export const CONNECTORS: ConnectorInfo[] = [
     name: "Google Drive",
     description: "Pick PDFs, Docs and Slides from a shared drive.",
     sampleItems: [
-      { id: "gd_1", title: "Meridian — Discovery call notes", filename: "Meridian_Discovery_Notes.docx", sizeBytes: 210_000, updated: "2026-11-12" },
+      { id: "gd_1", title: "SRM Hospitals — Discovery call notes", filename: "SRM_Hospitals_Discovery_Notes.docx", sizeBytes: 210_000, updated: "2026-11-12" },
       { id: "gd_2", title: "Implementation playbook (10 weeks)", filename: "Implementation_Playbook.pdf", sizeBytes: 1_120_000, updated: "2026-11-20" },
     ],
   },
@@ -320,8 +320,8 @@ export const CONNECTORS: ConnectorInfo[] = [
     name: "Salesforce",
     description: "Attach files and opportunity context from CRM records.",
     sampleItems: [
-      { id: "sf_1", title: "Opportunity: Meridian Multispeciality Hospital — Support Automation", filename: "Meridian_Opportunity_Files.pdf", sizeBytes: 640_000, updated: "2026-12-05" },
-      { id: "sf_2", title: "Mutual action plan — Meridian", filename: "Meridian_Mutual_Action_Plan.docx", sizeBytes: 180_000, updated: "2026-12-08" },
+      { id: "sf_1", title: "Opportunity: SRM Hospitals — Support Automation", filename: "SRM_Hospitals_Opportunity_Files.pdf", sizeBytes: 640_000, updated: "2026-12-05" },
+      { id: "sf_2", title: "Mutual action plan — SRM Hospitals", filename: "SRM_Hospitals_Mutual_Action_Plan.docx", sizeBytes: 180_000, updated: "2026-12-08" },
     ],
   },
 ];

@@ -1,6 +1,6 @@
 /**
  * One shape for the Furrow AI Analysis screen, built from either use case:
- * Meridian (seed FRICTION_FINDINGS + REQUIREMENTS) or ZenoHosp (zenohosp/analysis.ts).
+ * SRM Hospitals (seed FRICTION_FINDINGS + REQUIREMENTS) or ZenoHosp (zenohosp/analysis.ts).
  */
 import { BROCHURE_ID, DOC_ID } from "@/lib/sim/constants";
 import { CHUNKS_BY_ID, FRICTION_FINDINGS, REQUIREMENTS, SOURCE_CHUNKS, SOURCE_DOCUMENT, STAKEHOLDERS } from "@/lib/sim/seed";
@@ -63,7 +63,7 @@ export interface FurrowFinding {
   roles: FurrowRole[];
   page: number;
   section: string;
-  /** Brochure version that fixed it (Meridian seed), if any. */
+  /** Brochure version that fixed it (SRM Hospitals seed), if any. */
   fixedInVersion?: number;
 }
 
@@ -82,9 +82,9 @@ export interface FurrowDataset {
   chunks: SourceChunk[];
   chunkById: Record<string, SourceChunk>;
   readiness: ReadinessRow[];
-  /** "Fixed in v2" for Meridian; "Rewrites ready" for a brochure not generated yet. */
+  /** "Fixed in v2" for SRM Hospitals; "Rewrites ready" for a brochure not generated yet. */
   doneKpi: "fixed" | "rewrites";
-  /** Link to the editor for a finding (Meridian only — ZenoHosp brochures are not generated yet). */
+  /** Link to the editor for a finding (SRM Hospitals only — ZenoHosp brochures are not generated yet). */
   studioHref?: (findingId: string) => string;
 }
 
@@ -154,7 +154,7 @@ export function northwindDataset(): FurrowDataset {
   });
   nwCache = {
     docId: DOC_ID,
-    docLabel: "Meridian × ZenoHosp · Proposal",
+    docLabel: "SRM Hospitals × ZenoHosp · Proposal",
     pageCount: SOURCE_DOCUMENT.pageCount,
     findings: inReadingOrder(findings, SOURCE_CHUNKS),
     chunks: SOURCE_CHUNKS,

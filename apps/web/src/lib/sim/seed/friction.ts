@@ -1,4 +1,4 @@
-/** Furrow AI source-level friction findings (§6.1) for the Meridian proposal. */
+/** Furrow AI source-level friction findings (§6.1) for the SRM Hospitals proposal. */
 import { MONEY, OPS, inr, num } from "../constants";
 import type { FrictionCategory, FrictionFinding } from "../types";
 

@@ -61,13 +61,13 @@ export function breadcrumbFor(pathname: string, folderNames: Record<string, stri
     const prev = parts[i - 1];
     let label = SEGMENT_LABEL[seg] ?? seg;
     if (seg === "folder" && prev === "brochures") continue; // /app/brochures/folder/[id] → "Brochures / ZenoHosp"
-    if (prev === "documents") label = seg === DOC_ID ? "Meridian proposal (PDF)" : seg === ZH_DOC_ID ? "ZenoHosp brochure (PDF)" : "Document";
+    if (prev === "documents") label = seg === DOC_ID ? "SRM Hospitals proposal (PDF)" : seg === ZH_DOC_ID ? "ZenoHosp brochure (PDF)" : "Document";
     if (prev === "folder") label = folderNames[seg] ?? FOLDERS.find((f) => f.id === seg)?.name ?? "Folder";
     if (prev === "brochures" && seg !== "generating" && seg !== "updates") {
       const zh = ZH_ROLES.find((r) => r.brochureId === seg);
       const folder = zh ? FOLDERS.find((f) => f.brochureIds.includes(seg)) : undefined;
       if (folder) crumbs.push({ label: folderNames[folder.id] ?? folder.name, href: `/app/brochures/folder/${folder.id}` });
-      label = seg === BROCHURE_ID ? "Meridian proposal" : zh ? (zh.id === "general" ? "General brochure" : `For the ${zh.label}`) : "Brochure";
+      label = seg === BROCHURE_ID ? "SRM Hospitals proposal" : zh ? (zh.id === "general" ? "General brochure" : `For the ${zh.label}`) : "Brochure";
     }
     crumbs.push({ label, href });
   }

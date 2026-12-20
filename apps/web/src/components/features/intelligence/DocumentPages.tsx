@@ -65,7 +65,7 @@ function ZhOverview() {
   );
 }
 
-/** Meridian overview; after "Create new version" it shows the fetched data merged in, with New markers. */
+/** SRM Hospitals overview; after "Create new version" it shows the fetched data merged in, with New markers. */
 function NwOverview() {
   const update = useSimStore((s) => s.nwUpdate);
   const fetched = !!update;
@@ -169,7 +169,7 @@ function NotAnalysed({ docId }: { docId: string }) {
       <EmptyState
         icon={<ScanSearch />}
         title="Furrow AI analysis runs on the sample documents in this demo"
-        description="We don't simulate analysis of your file. Open the Meridian proposal, or upload zenohosp-brochure.pdf, to see what Furrow AI finds."
+        description="We don't simulate analysis of your file. Open the SRM Hospitals proposal, or upload zenohosp-brochure.pdf, to see what Furrow AI finds."
         action={
           <SimButton asChild variant="primary" size="sm">
             <Link href={`/app/documents/${SAMPLE_DOC_ID}/furrow`}>Open the sample analysis</Link>

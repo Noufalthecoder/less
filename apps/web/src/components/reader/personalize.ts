@@ -90,17 +90,17 @@ export const ROLE_INTRO: Record<ReaderRole, string> = {
   cto: "Architecture, integrations and data handling come first. Every statement links back to the source.",
   pm: "Customer value, rollout and channel roadmap come first. Every statement links back to the source.",
   procurement: "Commercial terms, service levels and contractual commitments come first, worded as the source states them.",
-  ops: "The implementation plan, Meridian’s effort and post-go-live support come first.",
+  ops: "The implementation plan, SRM Hospitals’ effort and post-go-live support come first.",
   other: "You’re seeing the proposal in its original order. Select anything to ask about it.",
 };
 
 /** Starter questions in the chat, per role. */
 export const ROLE_STARTERS: Record<ReaderRole, string[]> = {
-  ceo: ["What payback can Meridian expect?", "How long until we are live?"],
+  ceo: ["What payback can SRM Hospitals expect?", "How long until we are live?"],
   cfo: ["Does the price include implementation?", "What is the total Year-1 cost?"],
-  cto: ["Where will Meridian’s data be stored?", "How does it integrate with our ticketing desk?"],
+  cto: ["Where will SRM Hospitals’ data be stored?", "How does it integrate with our ticketing desk?"],
   pm: ["Which channels and languages are supported at launch?", "What results did the reference customer see?"],
   procurement: ["What is the contract term and notice period?", "What is the liability cap?"],
-  ops: ["What does Meridian need to provide during implementation?", "What are the support response times?"],
+  ops: ["What does SRM Hospitals need to provide during implementation?", "What are the support response times?"],
   other: ["What does this proposal cover?", "How long is the implementation?"],
 };

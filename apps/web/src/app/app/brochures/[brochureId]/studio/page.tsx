@@ -7,7 +7,7 @@ import { BROCHURE_ID } from "@/lib/sim/constants";
 export const metadata: Metadata = { title: "Studio" };
 
 /**
- * Classic Studio for the Meridian proposal (Furrow AI findings deep-link with ?finding=).
+ * Classic Studio for the SRM Hospitals proposal (Furrow AI findings deep-link with ?finding=).
  * Other brochures edit in place on their preview page (?mode=edit).
  */
 export default async function StudioPage({

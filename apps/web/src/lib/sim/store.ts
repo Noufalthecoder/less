@@ -19,7 +19,7 @@ import { createJSONStorage, persist } from "zustand/middleware";
 import { useShallow } from "zustand/react/shallow";
 import type { Page } from "@/lib/types";
 import { FOLDERS, defaultPublishSettings, seedVersionsFor, simBrochureFor, type BrochureFolder } from "./registry";
-import { AUTHOR, DOC_ID } from "./constants";
+import { AUTHOR, BUYER, DOC_ID } from "./constants";
 import {
   BROCHURE_ID,
   PUBLISH_SETTINGS,
@@ -111,7 +111,7 @@ export interface SimData {
   findingStatus: Record<string, FindingStatus>;
   tour: TourState;
   zenohosp: ZenoHospState;
-  /** Meridian "Create new version" update (ZenoHosp keeps its own in `zenohosp.update`). */
+  /** SRM Hospitals "Create new version" update (ZenoHosp keeps its own in `zenohosp.update`). */
   nwUpdate?: FolderUpdateState;
   /** Every publish during the demo, newest last (for "Published 2 min ago"). */
   publishLog: PublishEvent[];
@@ -154,9 +154,9 @@ export interface SimActions {
   zhGenerate(input: { roles: ZhRoleId[]; keywords: string[]; update?: boolean; client?: string }): void;
   /** Fetch the product update; the document overview then marks new sections. */
   zhFetchUpdates(): void;
-  /** Meridian: fetch the product update; the overview then marks new sections. */
+  /** SRM Hospitals: fetch the product update; the overview then marks new sections. */
   nwFetchUpdates(): void;
-  /** Meridian: write the next version (latest pages + "What's new") as a draft. Returns its number. */
+  /** SRM Hospitals: write the next version (latest pages + "What's new") as a draft. Returns its number. */
   nwApplyUpdate(): number | null;
   // reset
   resetDemo(): void;
@@ -371,7 +371,7 @@ export const useSimStore = create<SimState>()(
           const at = now();
           const prev = s.zenohosp.generation?.roles ?? [];
           // A new client replaces the stored one; a new version without a client keeps it.
-          const forClient = cleanClient(client ?? "") || s.zenohosp.generation?.client;
+          const forClient = cleanClient(client ?? "") || s.zenohosp.generation?.client || BUYER;
           if (!update || !s.zenohosp.update) {
             return { zenohosp: { ...s.zenohosp, generation: { roles: [...new Set(roles)], keywords, at, client: forClient } } };
           }
@@ -673,8 +673,8 @@ export function useFolders(): FolderView[] {
       });
       const dates = brochures.flatMap((b) => b.versions.map((v) => v.publishedAt ?? v.createdAt));
       if (f.id === ZH_FOLDER_ID && generation) dates.push(generation.at);
-      // Stored as <product>_<client>, e.g. "ZenoHosp_Meridian Multispeciality Hospital".
-      const name = f.id === ZH_FOLDER_ID ? zhBrochureName(generation?.client) : f.name;
+      // Stored as <product>_<client>, e.g. "ZenoHosp_SRM Hospitals".
+      const name = f.id === ZH_FOLDER_ID ? zhBrochureName(generation?.client || BUYER) : f.name;
       return { ...f, name, brochures, updatedAt: dates.sort().at(-1) };
     }).filter((f) => f.brochures.length > 0);
   }, [userVersions, publish, drafts, generation]);

@@ -1,7 +1,7 @@
 /**
  * Everything the Studio, preview and publish screens need to know about a brochure, for either
- * use case (Meridian proposal or the ZenoHosp stakeholder brochures). Use this instead of the
- * Meridian constants so screens work for any brochure id.
+ * use case (SRM Hospitals proposal or the ZenoHosp stakeholder brochures). Use this instead of the
+ * SRM Hospitals constants so screens work for any brochure id.
  */
 import { folderFor, simBrochureFor } from "@/lib/sim/registry";
 import {
@@ -46,7 +46,7 @@ export interface BrochureMeta {
   roleOptions: string[];
   /** Stakeholder this brochure is written for (ZenoHosp); undefined for multi-role brochures. */
   zhRole: ZhRole | undefined;
-  /** Furrow AI findings, locks and rewrite proposals exist for Meridian only. */
+  /** Furrow AI findings, locks and rewrite proposals exist for SRM Hospitals only. */
   isNorthwind: boolean;
   chatSuggestions: ChatSuggestion[];
 }

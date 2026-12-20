@@ -24,7 +24,7 @@ export const NORTHWIND_BRANDING: ReaderBranding = {
 
 const resolveCitation = (c: Citation, pages: Page[]) => resolveBrochureCitation(c, pages, CHUNKS_BY_ID);
 
-/** The Meridian proposal (seed brochure, live version from the sim store) as a buyer sees it. */
+/** The SRM Hospitals proposal (seed brochure, live version from the sim store) as a buyer sees it. */
 export function SimReader({ initialRole = null, banner }: { initialRole?: ReaderRole | null; banner?: React.ReactNode }) {
   const hydrated = useSimHydrated();
   const activityReady = useReaderActivityHydrated();

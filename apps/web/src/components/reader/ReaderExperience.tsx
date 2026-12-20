@@ -58,7 +58,7 @@ interface Props {
   banner?: React.ReactNode;
   /**
    * Brochure written for one stakeholder (e.g. ZenoHosp for the CEO): skips the role welcome and
-   * uses this label, intro line and starter questions instead of the Meridian role set.
+   * uses this label, intro line and starter questions instead of the SRM Hospitals role set.
    */
   audience?: { label: string; intro: string; starters: string[] };
 }

@@ -18,7 +18,7 @@ import { IngestionStages } from "./IngestionStages";
 import { factSpans } from "./segments";
 import { Mono, SourceSheet, chunkDomId } from "./SourceSheet";
 
-/** The source a document overview shows (Meridian seed by default; ZenoHosp passes its own). */
+/** The source a document overview shows (SRM Hospitals seed by default; ZenoHosp passes its own). */
 export interface DocSource {
   doc: SourceDocument;
   chunks: SourceChunk[];

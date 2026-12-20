@@ -186,7 +186,7 @@ export function DocumentsIndex() {
         </Table>
       </div>
       <p className="mt-3 text-[12px] text-lx-muted">
-        Furrow AI analysis runs on the two sample documents in this demo (the Meridian proposal and zenohosp-brochure.pdf). Uploaded files show the real extraction status from the ingestion service.
+        Furrow AI analysis runs on the two sample documents in this demo (the SRM Hospitals proposal and zenohosp-brochure.pdf). Uploaded files show the real extraction status from the ingestion service.
       </p>
     </div>
   );
@@ -224,7 +224,7 @@ function Row({
               onClick={(e) => e.stopPropagation()}
               className={cn("block truncate text-[13.5px] font-medium text-lx-ink hover:underline", FOCUS_RING, "rounded-sm")}
             >
-              {doc.isSeed ? "Meridian proposal" : doc.title}
+              {doc.isSeed ? "SRM Hospitals proposal" : doc.title}
             </Link>
             <p className="truncate text-[12px] text-lx-muted">
               {doc.filename} · {formatBytes(doc.sizeBytes)} · {ORIGIN_LABEL[doc.origin] ?? doc.origin}

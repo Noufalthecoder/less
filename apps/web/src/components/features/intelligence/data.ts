@@ -17,7 +17,7 @@ export function getSourceDoc(docId: string): SourceDocument | null {
   return isSampleDoc(docId) ? SOURCE_DOCUMENT : null;
 }
 
-export const DOC_LABEL = "Meridian × ZenoHosp · Proposal";
+export const DOC_LABEL = "SRM Hospitals × ZenoHosp · Proposal";
 
 /** Pages 1–12 are the original upload; page 13 is the author's addendum (added after v1). */
 export const ORIGINAL_PAGES: SourcePage[] = SOURCE_DOCUMENT.pages.filter((p) => p.number <= SOURCE_DOCUMENT.pageCount);

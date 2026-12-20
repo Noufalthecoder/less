@@ -1,5 +1,5 @@
 /**
- * The seed dataset for use case 1 (Meridian Multispeciality Hospital × ZenoHosp). Import from here:
+ * The seed dataset for use case 1 (SRM Hospitals × ZenoHosp). Import from here:
  *
  *   import { SOURCE_DOCUMENT, BROCHURE_V2, QUESTIONS, citationFor } from "@/lib/sim/seed";
  *

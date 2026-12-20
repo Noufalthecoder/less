@@ -17,7 +17,7 @@ export interface DraftInput {
   brochureTitle: string;
   /** Who sends it ("ZenoHosp"). */
   company: string;
-  /** Who it is for ("Meridian Multispeciality Hospital"); optional. */
+  /** Who it is for ("SRM Hospitals"); optional. */
   recipientOrg?: string;
   /** Stakeholder role label as used in page role_tags ("CFO"). */
   role: string;

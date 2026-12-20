@@ -1,11 +1,11 @@
 /**
  * Brochure + folder registry across both use cases.
  *
- * - Folder "northwind": the Meridian proposal brochure (v1, v2 seed; live = v2).
+ * - Folder "northwind": the SRM Hospitals proposal brochure (v1, v2 seed; live = v2).
  * - Folder "zenohosp": CEO / Product Manager / Developer brochures, revealed by the Generate flow.
  *
  * Use `seedVersionsFor`, `simBrochureFor`, `defaultPublishSettings` instead of importing the
- * Meridian constants when code should work for any brochure.
+ * SRM Hospitals constants when code should work for any brochure.
  */
 import { BROCHURE_ID, BUYER, DOC_ID, PUBLISH_SETTINGS, SEED_VERSIONS, SELLER, SIM_BROCHURE } from "./seed";
 import type { BrochureVersion, PublishSettings, SimBrochure } from "./types";

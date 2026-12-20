@@ -9,6 +9,7 @@ import { SimButton } from "@/components/sim/ui/Button";
 import { roleTint } from "@/components/sim/ui/RoleChip";
 import type { StakeholderRoleId } from "@/lib/sim/types";
 import { useSimStore, useZhPendingUpdate } from "@/lib/sim/store";
+import { BUYER } from "@/lib/sim/constants";
 import { cleanClient, ZH_DOC_ID, ZH_PAGE_COUNT, ZH_ROLES, zhBrochureName, type ZhRoleId } from "@/lib/sim/zenohosp/constants";
 import { ZH_UPDATE, ZH_UPDATE_CHUNKS } from "@/lib/sim/zenohosp/updates";
 import { cn } from "@/lib/utils";
@@ -58,7 +59,8 @@ function GenerateDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (
   const router = useRouter();
   const update = useZhPendingUpdate();
   // The client is usually a hospital; a new version starts from the one already stored.
-  const storedClient = useSimStore((s) => s.zenohosp.generation?.client ?? "");
+  // SRM Hospitals is filled in by default, so nobody has to type it for the demo.
+  const storedClient = useSimStore((s) => s.zenohosp.generation?.client || BUYER);
   const [client, setClient] = useState(storedClient);
   const [clientTouched, setClientTouched] = useState(false);
   const clientName = cleanClient(client);
@@ -152,7 +154,7 @@ function GenerateDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (
               value={client}
               onChange={(e) => setClient(e.target.value)}
               onBlur={() => setClientTouched(true)}
-              placeholder="e.g. Meridian Multispeciality Hospital"
+              placeholder="e.g. SRM Hospitals"
               autoComplete="organization"
               autoFocus
               required

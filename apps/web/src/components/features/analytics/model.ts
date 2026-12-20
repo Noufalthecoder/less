@@ -262,7 +262,7 @@ function lowerFirst(s: string) {
 const PAGE_TOPIC: Record<string, string> = {
   pg_pricing: "what the licence includes and how implementation and usage are billed",
   pg_impact: "how the savings and payback are calculated",
-  pg_architecture: "where Meridian's data is stored and processed",
+  pg_architecture: "where SRM Hospitals' data is stored and processed",
   pg_security: "data residency and access controls",
   pg_rollout: "the go-live timeline and support after launch",
   pg_terms: "renewal pricing and contract terms",

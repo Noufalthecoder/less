@@ -40,7 +40,7 @@ export function DocShell({ docId, children }: { docId: string; children: ReactNo
       <>
         <DocHeader
           docId={docId}
-          title="Meridian proposal"
+          title="SRM Hospitals proposal"
           generateHref={studioHref()}
           counts={{ furrow: FRICTION_FINDINGS.length }}
           meta={

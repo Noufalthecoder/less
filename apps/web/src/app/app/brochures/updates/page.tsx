@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Fetching new data" };
 
 /**
  * /app/brochures/updates?folder=<id> — "Create new version": fetch new data for the folder's source, then back to
- * the document overview with New markers. `&step=generate` writes the next version (Meridian) and opens the folder.
+ * the document overview with New markers. `&step=generate` writes the next version (SRM Hospitals) and opens the folder.
  */
 export default function UpdatesPage() {
   return (

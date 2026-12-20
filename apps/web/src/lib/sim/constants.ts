@@ -17,9 +17,9 @@ export const SHARE_PATH = `/b/${SHARE_TOKEN}`;
 // ------------------------------------------------------------------ parties (fictional)
 
 export const SELLER = "ZenoHosp";
-export const BUYER = "Meridian Multispeciality Hospital";
-export const PROPOSAL_TITLE = `${BUYER} × ${SELLER} — AI Customer Support Automation Proposal`;
-export const PROPOSAL_SHORT_TITLE = "AI Customer Support Automation Proposal";
+export const BUYER = "SRM Hospitals";
+export const PROPOSAL_TITLE = `${SELLER} Proposal for ${BUYER}`;
+export const PROPOSAL_SHORT_TITLE = `${BUYER} Proposal`;
 export const AUTHOR = { name: "Kavya Menon", title: "Solutions Lead", initials: "KM" } as const;
 
 // ------------------------------------------------------------------ money (INR, excl. GST)
@@ -33,7 +33,7 @@ export const MONEY = {
   includedConversationsPerMonth: 25_000,
   overagePerConversation: 4,
   gstRate: 0.18,
-  /** Meridian baseline used by the v2 payback model (author-supplied assumptions). */
+  /** SRM Hospitals baseline used by the v2 payback model (author-supplied assumptions). */
   loadedCostPerAgentPerYear: 480_000,
   avoidedHires: 8,
 } as const;

@@ -19,7 +19,7 @@ export const ZH_UPDATES_RETURN = updateFor(ZH_FOLDER_ID)!.returnHref;
 /**
  * /app/brochures/updates?folder=<id> — "Create new version".
  * Default: fetch new data, then back to the document overview (New markers in the outline).
- * `&step=generate` (Meridian): write the next version from the fetched data, then open the folder.
+ * `&step=generate` (SRM Hospitals): write the next version from the fetched data, then open the folder.
  */
 export function FetchingUpdates() {
   const params = useSearchParams();
@@ -82,7 +82,7 @@ function Fetch({ folderId }: { folderId: string }) {
   );
 }
 
-/** Meridian: write the next version (latest pages + "What's new"), then open the folder. */
+/** SRM Hospitals: write the next version (latest pages + "What's new"), then open the folder. */
 function GenerateNext() {
   const router = useRouter();
   const apply = useSimStore((s) => s.nwApplyUpdate);
@@ -104,7 +104,7 @@ function GenerateNext() {
   return (
     <LoaderCard
       title={`Generating v${next}`}
-      subtitle={`${updateFor(NW_FOLDER_ID)!.label} → Meridian proposal`}
+      subtitle={`${updateFor(NW_FOLDER_ID)!.label} → SRM Hospitals proposal`}
       icon={<Sparkles className="size-[18px]" aria-hidden />}
       steps={steps}
       step={step}

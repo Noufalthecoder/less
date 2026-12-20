@@ -13,7 +13,7 @@ export const ZH_FOLDER_ID = "zenohosp";
 export const ZH_COMPANY = "ZenoHosp";
 /** Clients are usually hospitals. Trimmed, single-spaced, at most 80 characters. */
 export const cleanClient = (s: string) => s.replace(/\s+/g, " ").trim().slice(0, 80);
-/** How generated brochures are stored and shown: `<product>_<client>`, e.g. "ZenoHosp_Meridian Multispeciality Hospital". */
+/** How generated brochures are stored and shown: `<product>_<client>`, e.g. "ZenoHosp_SRM Hospitals". */
 export const zhBrochureName = (client?: string) => (client && cleanClient(client) ? `${ZH_COMPANY}_${cleanClient(client)}` : ZH_COMPANY);
 export const ZH_TITLE = "ZenoHosp — The Operating System for Hospitals";
 export const ZH_PAGE_COUNT = 17;

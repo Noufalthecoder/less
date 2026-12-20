@@ -78,7 +78,7 @@ const CANNED: Canned[] = [
   { match: /gst|tax/i, text: `All prices exclude GST at ${pct(MONEY.gstRate)}.`, chunks: ["chk_07_04"] },
   { match: /total|year.?1|first.?year|cost|price|how much/i, text: `Year-1 cost is ${inr(YEAR1_TOTAL)} before GST: platform licence ${inr(MONEY.platformLicencePerYear)}, ${MONEY.agentSeats} agent seats at ${inr(MONEY.seatPerAgentPerMonth)} per month, and ${inr(MONEY.implementationOneTime)} implementation.`, chunks: ["chk_07_01", "chk_07_02"] },
   { match: /payback|roi|return|saving/i, text: `About ${PAYBACK_MONTHS} months after go-live. The model assumes ${MONEY.avoidedHires} avoided peak-season hires (${inr(ANNUAL_SAVINGS_V2)} a year) against the Year-1 cost of ${inr(YEAR1_TOTAL)}. No headcount reduction is assumed.`, chunks: ["chk_ad_02"] },
-  { match: /residen|where.*(data|stored)|india|region|embedding/i, text: "All Meridian data, including conversation logs and embeddings, is stored and processed in India — Mumbai primary, Hyderabad for disaster recovery.", chunks: ["chk_ad_03"] },
+  { match: /residen|where.*(data|stored)|india|region|embedding/i, text: "All SRM Hospitals data, including conversation logs and embeddings, is stored and processed in India — Mumbai primary, Hyderabad for disaster recovery.", chunks: ["chk_ad_03"] },
   { match: /sso|saml|access|audit/i, text: "SAML 2.0 single sign-on is included for all agent and admin users, with role-based access control and an audit log of admin actions.", chunks: ["chk_05_01"] },
   { match: /encrypt|secur|iso|pen.?test/i, text: "Data is encrypted in transit (TLS 1.2+) and at rest (AES-256). ZenoHosp is ISO/IEC 27001 certified and runs an annual third-party penetration test.", chunks: ["chk_05_02", "chk_05_03"] },
   { match: /api|rate limit|oauth|integrat|connector/i, text: "Connectors cover the ticketing desk (REST), order management (REST, read-only), carrier tracking (webhook) and the billing ledger (nightly export). The API uses OAuth 2.0 client credentials with a default limit of 50 requests per second.", chunks: ["chk_04_02", "chk_04_03"] },
@@ -135,11 +135,11 @@ export function createSimReaderBackend(
     share?: ShareResponse;
     live?: boolean;
     tokenDelayMs?: number;
-    /** Brochure the questions are recorded against (default: Meridian). */
+    /** Brochure the questions are recorded against (default: SRM Hospitals). */
     brochureId?: string;
-    /** Source chunks for grounding and citations (default: Meridian proposal). */
+    /** Source chunks for grounding and citations (default: SRM Hospitals proposal). */
     chunks?: Record<string, SourceChunk>;
-    /** Canned answers when not live (default: Meridian). */
+    /** Canned answers when not live (default: SRM Hospitals). */
     canned?: Canned[];
     /** Citations for canned answers. */
     citations?: (ids: string[]) => Citation[];

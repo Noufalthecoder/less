@@ -46,14 +46,14 @@ export interface PrivacySettings {
 
 // ------------------------------------------------------------------ stakeholders
 
-/** The six Meridian stakeholder roles used throughout the simulation. */
+/** The six SRM Hospitals stakeholder roles used throughout the simulation. */
 export type StakeholderRoleId = "ceo" | "cfo" | "cto" | "pm" | "procurement" | "ops";
 
 export interface StakeholderProfile {
   role: StakeholderRoleId;
   /** Human label, also used as the reader-facing role string and in Page.role_tags. */
   label: string;
-  /** Fictional reader at Meridian Multispeciality Hospital. */
+  /** Fictional reader at SRM Hospitals. */
   person: { name: string; title: string };
   priorities: string[];
   /** Requirement ids (see Requirement). */
@@ -255,7 +255,7 @@ export interface ReaderSession {
   brochureId: string;
   version: number;
   role: StakeholderRoleId;
-  readerName: string; // pseudonymous display, e.g. "CFO · Meridian"
+  readerName: string; // pseudonymous display, e.g. "CFO · SRM Hospitals"
   priorities: string[];
   language: string;
   startedAt: ISODate;
