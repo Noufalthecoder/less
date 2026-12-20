@@ -1,0 +1,6 @@
+# /etc/nginx/conf.d/medraw-limits.conf  (http context; shared by the medraw site file)
+# Per-address ceilings. They are generous because a whole hospital can sit behind one address;
+# their job is to stop a single client from flooding the small backend, not to shape normal use.
+limit_req_zone  $binary_remote_addr zone=medraw_api:10m  rate=60r/s;
+limit_req_zone  $binary_remote_addr zone=medraw_auth:10m rate=10r/s;
+limit_conn_zone $binary_remote_addr zone=medraw_ws:10m;

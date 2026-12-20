@@ -54,6 +54,24 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           {NAV.map((item) => {
             const active = item.match(pathname);
             const Icon = item.icon;
+            if (item.external) {
+              return (
+                <li key={item.label}>
+                  <a
+                    href={item.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    onClick={onNavigate}
+                    className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13.5px] font-medium text-lx-muted transition-colors hover:bg-white/70 hover:text-lx-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent/40"
+                  >
+                    <Icon aria-hidden className="size-4 text-lx-muted" />
+                    {item.label}
+                    <ArrowUpRight aria-hidden className="ml-auto size-3.5 opacity-60" />
+                    <span className="sr-only">(opens in a new tab)</span>
+                  </a>
+                </li>
+              );
+            }
             return (
               <li key={item.label}>
                 <Link

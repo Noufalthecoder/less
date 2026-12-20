@@ -1,0 +1,116 @@
+# /etc/nginx/sites-available/medraw, same style as the other ZenoHosp sites on this VPS.
+# Enable:  ln -s /etc/nginx/sites-available/medraw /etc/nginx/sites-enabled/medraw && nginx -t && systemctl reload nginx
+# Limits:  copy deploy/nginx-medraw-limits.conf.example to /etc/nginx/conf.d/medraw-limits.conf first
+# TLS:     certbot --nginx -d medraw.zenohosp.com   (after the DNS record points here)
+# One origin serves everything: the built web app, the API and the WebSocket sync.
+
+map $http_upgrade $medraw_connection_upgrade {
+    default upgrade;
+    ''      close;
+}
+
+server {
+    server_name medraw.zenohosp.com;
+    root /var/www/medraw;
+    index index.html;
+
+    include snippets/deny-sensitive.conf;
+    include snippets/security-headers.conf;
+
+    # The board scripts are several megabytes; nginx compresses only HTML unless the types are listed.
+    gzip on;
+    gzip_vary on;
+    gzip_proxied any;
+    gzip_comp_level 5;
+    gzip_min_length 1024;
+    gzip_types text/css text/plain application/javascript application/json application/wasm image/svg+xml;
+
+    # The two upload routes are the only requests that may be large (the backend limit is 25 MB).
+    location ~ ^/api/(models|boards/[0-9a-fA-F-]+/images)$ {
+        client_max_body_size 26m;
+        limit_req zone=medraw_api burst=300 nodelay;
+        limit_req_status 429;
+        proxy_pass http://127.0.0.1:8111;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 180s;
+        proxy_send_timeout 180s;
+    }
+
+    # The development sign-in must never be reachable on a server, whatever the backend is configured to do.
+    location ^~ /api/auth/dev/ { return 404; }
+    location = /api/auth/mfa   { return 404; }
+
+    # Signing in creates or looks up an identity: a tighter ceiling than the rest of the API.
+    location ^~ /api/auth/ {
+        client_max_body_size 16k;
+        limit_req zone=medraw_auth burst=60 nodelay;
+        limit_req_status 429;
+        proxy_pass http://127.0.0.1:8111;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # Everything else on the API is small JSON. A tight body limit keeps anyone from posting megabytes at it.
+    location /api/ {
+        client_max_body_size 64k;
+        limit_req zone=medraw_api burst=300 nodelay;
+        limit_req_status 429;
+        proxy_pass http://127.0.0.1:8111;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        # The client address is set here, not appended: whatever the client sent in this header is discarded.
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        # The database is remote; allow slow calls instead of cutting them off.
+        proxy_read_timeout 120s;
+    }
+
+    # Never reachable from outside: the sync server calls the backend on the Docker network.
+    location /internal/ { return 404; }
+    location /actuator/ { return 404; }
+
+    # The sync server's own notification endpoint is for the backend only (it also needs the shared secret).
+    location ^~ /sync/internal/ { return 404; }
+
+    # WebSocket sync. Long timeouts keep an idle board connected.
+    location /sync {
+        rewrite ^/sync/?(.*)$ /$1 break;
+        proxy_pass http://127.0.0.1:8112;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $medraw_connection_upgrade;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        # One address may hold this many live boards open at once (a ward's worth of devices behind one router).
+        limit_conn medraw_ws 200;
+        proxy_read_timeout 3600s;
+        proxy_send_timeout 3600s;
+    }
+
+    # Hashed build files never change.
+    location /assets/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+        include snippets/security-headers.conf;
+        try_files $uri =404;
+    }
+    location /fonts/  { expires 30d; include snippets/security-headers.conf; try_files $uri =404; }
+    location /models/ { expires 1d;  include snippets/security-headers.conf; try_files $uri =404; }
+    # 3D decoders change only with a library upgrade.
+    location ~ ^/(draco|basis)/ { expires 7d; include snippets/security-headers.conf; try_files $uri =404; }
+
+    # Single-page app: every other path is the app shell, which must not be cached.
+    location / {
+        add_header Cache-Control "no-cache";
+        include snippets/security-headers.conf;
+        try_files $uri /index.html;
+    }
+
+    listen 80;
+}

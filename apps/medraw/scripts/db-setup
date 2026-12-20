@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Creates medraw roles and the medraw + medraw_test databases on the local PostgreSQL.
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+ENV_FILE="$ROOT/.env"
+
+if [ ! -f "$ENV_FILE" ]; then
+  rnd() { LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom | head -c "$1"; }
+  sed -e "s/change-me-owner/$(rnd 24)/" \
+      -e "s/change-me-app/$(rnd 24)/" \
+      -e "s/change-me-at-least-32-bytes-long-secret-value/$(rnd 48)/" \
+      -e "s/change-me-internal-secret/$(rnd 32)/" \
+      "$ROOT/.env.example" > "$ENV_FILE"
+  echo "created $ENV_FILE with random local secrets"
+fi
+set -a; . "$ENV_FILE"; set +a
+
+# Connect as a superuser: PGUSER/PGPASSWORD may be set, else the OS user (Homebrew default).
+PSQL=(psql -v ON_ERROR_STOP=1 -h "${MEDRAW_DB_HOST}" -p "${MEDRAW_DB_PORT}" -d postgres -q)
+if ! "${PSQL[@]}" -c 'select 1' >/dev/null 2>&1; then
+  read -r -p "postgres superuser name [postgres]: " su; export PGUSER="${su:-postgres}"
+  read -r -s -p "password for $PGUSER: " pw; echo; export PGPASSWORD="$pw"
+fi
+
+"${PSQL[@]}" <<SQL
+DO \$\$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '${MEDRAW_DB_OWNER}') THEN
+    CREATE ROLE ${MEDRAW_DB_OWNER} LOGIN PASSWORD '${MEDRAW_DB_OWNER_PASSWORD}';
+  ELSE
+    ALTER ROLE ${MEDRAW_DB_OWNER} LOGIN PASSWORD '${MEDRAW_DB_OWNER_PASSWORD}';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '${MEDRAW_DB_APP}') THEN
+    CREATE ROLE ${MEDRAW_DB_APP} LOGIN NOSUPERUSER NOBYPASSRLS PASSWORD '${MEDRAW_DB_APP_PASSWORD}';
+  ELSE
+    ALTER ROLE ${MEDRAW_DB_APP} LOGIN NOSUPERUSER NOBYPASSRLS PASSWORD '${MEDRAW_DB_APP_PASSWORD}';
+  END IF;
+END \$\$;
+SQL
+
+for db in "${MEDRAW_DB_NAME}" "${MEDRAW_DB_TEST_NAME}"; do
+  if [ "$("${PSQL[@]}" -Atc "SELECT 1 FROM pg_database WHERE datname='${db}'")" != "1" ]; then
+    "${PSQL[@]}" -c "CREATE DATABASE ${db} OWNER ${MEDRAW_DB_OWNER} ENCODING 'UTF8' TEMPLATE template0"
+    echo "created database ${db}"
+  fi
+  psql -v ON_ERROR_STOP=1 -h "${MEDRAW_DB_HOST}" -p "${MEDRAW_DB_PORT}" -d "${db}" -q <<SQL
+ALTER SCHEMA public OWNER TO ${MEDRAW_DB_OWNER};
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+REVOKE ALL ON DATABASE ${db} FROM PUBLIC;
+GRANT CONNECT, TEMPORARY ON DATABASE ${db} TO ${MEDRAW_DB_APP};
+GRANT USAGE ON SCHEMA public TO ${MEDRAW_DB_APP};
+ALTER DEFAULT PRIVILEGES FOR ROLE ${MEDRAW_DB_OWNER} IN SCHEMA public
+  GRANT SELECT, INSERT, UPDATE ON TABLES TO ${MEDRAW_DB_APP};
+ALTER DEFAULT PRIVILEGES FOR ROLE ${MEDRAW_DB_OWNER} IN SCHEMA public
+  GRANT USAGE, SELECT ON SEQUENCES TO ${MEDRAW_DB_APP};
+SQL
+done
+echo "db-setup done: roles ${MEDRAW_DB_OWNER}, ${MEDRAW_DB_APP}; databases ${MEDRAW_DB_NAME}, ${MEDRAW_DB_TEST_NAME}"

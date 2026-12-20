@@ -1,0 +1,18 @@
+{
+  "patients": [
+    { "ref": "zgh-p-1001", "displayName": "Test Patient Alpha", "age": 58, "sex": "M" },
+    { "ref": "zgh-p-1002", "displayName": "Test Patient Bravo", "age": 34, "sex": "F" },
+    { "ref": "zgh-p-1003", "displayName": "Test Patient Charlie", "age": 71, "sex": "M" },
+    { "ref": "zgh-p-1004", "displayName": "Test Patient Delta", "age": 46, "sex": "F" }
+  ],
+  "cases": [
+    { "caseRef": "zgh-c-2001", "patientRef": "zgh-p-1001", "title": "Bed 12 - post-op review", "ward": "Surgical ICU", "bed": "12", "department": "General Surgery",
+      "careTeam": ["zgh-u-consultant", "zgh-u-resident", "zgh-u-intern", "zgh-u-staff"] },
+    { "caseRef": "zgh-c-2002", "patientRef": "zgh-p-1002", "title": "Bed 4 - chest pain workup", "ward": "Cardiology", "bed": "4", "department": "Cardiology",
+      "careTeam": ["zgh-u-consultant", "zgh-u-resident-2"] },
+    { "caseRef": "zgh-c-2003", "patientRef": "zgh-p-1003", "title": "Bed 21 - knee replacement plan", "ward": "Ortho Ward B", "bed": "21", "department": "Orthopaedics",
+      "careTeam": ["zgh-u-consultant", "zgh-u-resident", "zgh-u-intern"] },
+    { "caseRef": "zgh-c-2004", "patientRef": "zgh-p-1004", "title": "Bed 7 - diabetic foot wound", "ward": "Medical Ward A", "bed": "7", "department": "General Medicine",
+      "careTeam": ["zgh-u-resident-2", "zgh-u-staff"] }
+  ]
+}

@@ -1,0 +1,54 @@
+name: Deploy medraw web to VPS
+on:
+  # Manual only for now. Once the first deploy has been checked, add:
+  #   push: { branches: [main], paths: ['web/**'] }
+  workflow_dispatch:
+
+concurrency:
+  group: medraw-vps-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      # Unlike HMS, the bundle is built here rather than on the VPS: this build needs ~700 MB of memory,
+      # which is safer to spend on the runner than next to the running HMS services.
+      - name: Build
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+          tar -czf ../medraw-web.tgz -C dist .
+      - name: Copy bundle to VPS
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          source: medraw-web.tgz
+          target: /tmp/medraw-deploy
+      - name: Swap into the web root
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          script: |
+            set -e
+            # Unpack into a staging dir and swap with two renames, so no request sees a half-copied site.
+            rm -rf /var/www/medraw.new
+            mkdir -p /var/www/medraw.new /var/www/medraw
+            tar -xzf /tmp/medraw-deploy/medraw-web.tgz -C /var/www/medraw.new
+            test -f /var/www/medraw.new/index.html
+            rm -rf /var/www/medraw.old
+            mv /var/www/medraw /var/www/medraw.old
+            mv /var/www/medraw.new /var/www/medraw
+            rm -rf /var/www/medraw.old /tmp/medraw-deploy
+            ls -la /var/www/medraw | head -6

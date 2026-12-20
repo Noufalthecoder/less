@@ -7,7 +7,10 @@
     "build": "turbo run build",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
-    "test": "turbo run test"
+    "test": "turbo run test",
+    "medraw:dev": "apps/medraw/scripts/dev-run",
+    "medraw:stop": "apps/medraw/scripts/dev-stop",
+    "medraw:test": "cd apps/medraw/backend && ./mvnw -q test && cd ../sync && npm test && cd ../web && npm test"
   },
   "devDependencies": {
     "turbo": "^2"

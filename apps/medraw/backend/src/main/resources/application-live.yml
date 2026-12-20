@@ -1,0 +1,5 @@
+# Live profile: real integrations. TODO point these at ZenoHosp SSO (OIDC JWKS) and HMS when available.
+medraw:
+  live:
+    oidc-issuer: ${MEDRAW_OIDC_ISSUER:}
+    hms-base-url: ${MEDRAW_HMS_BASE_URL:}

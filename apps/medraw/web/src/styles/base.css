@@ -1,0 +1,97 @@
+/* medraw tokens: ZenoHosp HMS design system (--hms-*) with the medraw teal accent. */
+:root {
+    --hms-brand-primary: #0B6E78;
+    --hms-brand-primary-hover: #095b63;
+    --hms-brand-primary-active: #07484f;
+    --hms-brand-primary-light: #cfe8eb;
+    --hms-brand-primary-lightest: #eef7f8;
+    --hms-brand-primary-glow: rgba(11, 110, 120, 0.14);
+    --hms-primary: #0f172a;
+    --hms-primary-hover: #1e293b;
+    --md-ink: #0F1B2D;
+
+    --hms-white: #ffffff;
+    --hms-gray-50: #f9fafb;
+    --hms-gray-100: #f3f4f6;
+    --hms-gray-200: #e5e7eb;
+    --hms-gray-300: #d1d5db;
+    --hms-gray-400: #9ca3af;
+    --hms-gray-500: #6b7280;
+    --hms-gray-600: #4b5563;
+    --hms-gray-700: #374151;
+    --hms-gray-800: #1f2937;
+    --hms-gray-900: #111827;
+
+    --hms-success: #10b981;
+    --hms-success-bg: #dcfce7;
+    --hms-success-border: #bbf7d0;
+    --hms-warning: #f59e0b;
+    --hms-warning-bg: #fef3c7;
+    --hms-warning-border: #fde68a;
+    --hms-danger: #ef4444;
+    --hms-danger-bg: #fef2f2;
+    --hms-danger-border: #fecaca;
+    --hms-info: #3b82f6;
+    --hms-info-bg: #eff6ff;
+    --hms-info-border: #dbeafe;
+
+    --hms-space-xs: 4px;
+    --hms-space-sm: 8px;
+    --hms-space-md: 16px;
+    --hms-space-lg: 24px;
+    --hms-space-xl: 32px;
+    --hms-space-2xl: 48px;
+
+    --hms-radius-sm: 4px;
+    --hms-radius: 8px;
+    --hms-radius-lg: 12px;
+    --hms-radius-xl: 16px;
+    --hms-radius-full: 9999px;
+
+    --hms-transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+    --hms-transition-normal: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+
+    --hms-shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --hms-shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.10), 0 1px 2px -1px rgba(0, 0, 0, 0.10);
+    --hms-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.10), 0 2px 4px -2px rgba(0, 0, 0, 0.10);
+    --hms-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.10), 0 4px 6px -4px rgba(0, 0, 0, 0.10);
+    --hms-shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.10), 0 8px 10px -6px rgba(0, 0, 0, 0.10);
+    --hms-shadow-card: 0 1px 3px rgba(0, 0, 0, 0.05), 0 10px 20px -5px rgba(0, 0, 0, 0.08);
+    --hms-shadow-card-hover: 0 1px 3px rgba(0, 0, 0, 0.05), 0 20px 25px -5px rgba(0, 0, 0, 0.10);
+
+    /* Lexend (HMS) bundled locally; Noto covers Hindi and Tamil labels. */
+    --hms-font-family: "Lexend", "Noto Sans Devanagari", "Noto Sans Tamil", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+
+    --hms-z-dropdown: 1000;
+    --hms-z-sticky: 1020;
+    --hms-z-modal-overlay: 1050;
+    --hms-z-modal: 1060;
+    --hms-z-toast: 1080;
+
+    --md-topbar-height: 56px;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+    height: 100%;
+}
+
+body {
+    margin: 0;
+    font-family: var(--hms-font-family);
+    background: #f8fafc;
+    color: #0f172a;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+button {
+    font-family: inherit;
+}

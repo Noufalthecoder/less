@@ -1,0 +1,44 @@
+# medraw services on the VPS. Run from the repo checkout:
+#   docker compose -f deploy/docker-compose.yml up -d --build
+# Secrets come from an env file that lives only on the VPS (see deploy/medraw.env.example).
+# Both ports bind to loopback (8111, 8112: next free in the ZenoHosp 81xx range); only nginx can reach them.
+name: medraw
+
+services:
+  medraw-backend:
+    build: ../backend
+    env_file: ${MEDRAW_ENV_FILE:-/opt/zenohosp/env/medraw.env}
+    environment:
+      SERVER_PORT: "8080"
+      MEDRAW_SYNC_URL: "http://medraw-sync:1234"
+    ports:
+      - "127.0.0.1:${MEDRAW_BACKEND_HOST_PORT:-8111}:8080"
+    # Uploaded files when MEDRAW_STORAGE_KIND=local (unused once a bucket is configured).
+    volumes:
+      - medraw-data:/data
+    restart: unless-stopped
+    mem_limit: 640m
+    logging:
+      options: { max-size: "10m", max-file: "3" }
+
+  medraw-sync:
+    build: ../sync
+    env_file: ${MEDRAW_ENV_FILE:-/opt/zenohosp/env/medraw.env}
+    environment:
+      MEDRAW_BACKEND_URL: "http://medraw-backend:8080"
+      MEDRAW_SYNC_HOST: "0.0.0.0"
+      MEDRAW_SYNC_PORT: "1234"
+    ports:
+      - "127.0.0.1:${MEDRAW_SYNC_HOST_PORT:-8112}:1234"
+    depends_on:
+      - medraw-backend
+    restart: unless-stopped
+    # Exactly one sync container: board documents are held in this process's memory.
+    deploy:
+      replicas: 1
+    mem_limit: 384m
+    logging:
+      options: { max-size: "10m", max-file: "3" }
+
+volumes:
+  medraw-data:

@@ -1,0 +1,96 @@
+spring:
+  application:
+    name: medraw
+  profiles:
+    default: local
+  config:
+    import: optional:file:../.env[.properties],optional:file:./.env[.properties]
+  datasource:
+    # MEDRAW_DB_URL overrides the host/port/name form (hosted Postgres, e.g. Supabase session pooler on :5432).
+    url: ${MEDRAW_DB_URL:jdbc:postgresql://${MEDRAW_DB_HOST:localhost}:${MEDRAW_DB_PORT:5432}/${MEDRAW_DB_NAME:medraw}}
+    username: ${MEDRAW_DB_APP_USER:${MEDRAW_DB_APP:medraw_app}}
+    password: ${MEDRAW_DB_APP_PASSWORD}
+    hikari:
+      maximum-pool-size: ${MEDRAW_DB_POOL_SIZE:20}
+      # Fail fast when the pool is exhausted instead of queueing behind callers that have already given up.
+      connection-timeout: 6000
+      data-source-properties:
+        # A remote database that stops answering (paused project, dropped link) must not hang a connection forever.
+        connectTimeout: 10
+        socketTimeout: 45
+        tcpKeepAlive: true
+      minimum-idle: ${MEDRAW_DB_POOL_MIN_IDLE:2}
+      # Recycle before a pooler or firewall drops idle connections (same values HMS uses).
+      max-lifetime: 270000
+      keepalive-time: 120000
+      # Every pooled connection resolves unqualified names in the medraw schema.
+      connection-init-sql: SET search_path TO "${MEDRAW_DB_SCHEMA:public}", public, extensions
+  flyway:
+    user: ${MEDRAW_DB_OWNER_USER:${MEDRAW_DB_OWNER:medraw_owner}}
+    password: ${MEDRAW_DB_OWNER_PASSWORD}
+    locations: classpath:db/migration
+    # Own schema + own history table: nothing of medraw lives in "public" on a shared or hosted database.
+    default-schema: ${MEDRAW_DB_SCHEMA:public}
+    schemas: ${MEDRAW_DB_SCHEMA:public}
+    table: ${MEDRAW_FLYWAY_TABLE:flyway_schema_history}
+    placeholders:
+      appRole: ${MEDRAW_DB_APP:medraw_app}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: ${MEDRAW_DB_SCHEMA:public}
+        jdbc:
+          time_zone: UTC
+  servlet:
+    multipart:
+      max-file-size: 25MB
+      max-request-size: 26MB
+server:
+  port: 8080
+  shutdown: graceful
+  # Behind nginx the real client address arrives in X-Forwarded-For; without this every request (and every
+  # audit row and rate limit) would be attributed to the proxy.
+  forward-headers-strategy: native
+  tomcat:
+    remoteip:
+      internal-proxies: "127\\.0\\.0\\.1|::1|0:0:0:0:0:0:0:1|172\\.(1[6-9]|2\\d|3[01])\\.\\d{1,3}\\.\\d{1,3}|10\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}|192\\.168\\.\\d{1,3}\\.\\d{1,3}"
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+medraw:
+  jwt-secret: ${MEDRAW_JWT_SECRET}
+  internal-secret: ${MEDRAW_INTERNAL_SECRET}
+  blob-dir: ${MEDRAW_BLOB_DIR:../data/blobs}
+  access-token-ttl: 15m
+  refresh-token-ttl: 12h
+  compaction-every-updates: 500
+  compaction-every: 10m
+  client-schema-version: 1
+  guest-org-ref: zgh-chennai
+  # Uploads held in memory at once (each up to 25 MB); sized for a small heap.
+  upload-concurrency: ${MEDRAW_UPLOAD_CONCURRENCY:2}
+  # Automatic snapshots kept per board (named versions are always kept). 0 turns storage compaction off.
+  keep-auto-versions: ${MEDRAW_KEEP_AUTO_VERSIONS:30}
+  # New guest identities one network address may create in ten minutes. A whole hospital can sit behind one
+  # address, so this is generous; it only stops unbounded creation. Real protection is the real login.
+  new-guests-per-ten-minutes: ${MEDRAW_NEW_GUESTS_PER_TEN_MINUTES:300}
+  # The seeded-user sign-in with an on-screen code is a development tool: it lets anyone become any listed
+  # user. Off unless switched on explicitly (scripts/db-setup does that for a laptop; never on a server).
+  dev-login-enabled: ${MEDRAW_DEV_LOGIN:false}
+  # Where the sync server listens, so it can be told at once when a board is deleted. Empty turns that off.
+  sync-url: ${MEDRAW_SYNC_URL:http://localhost:1234}
+  # Optional shared code a browser must give once before it gets a guest identity. Empty = open to anyone with the link.
+  access-code: ${MEDRAW_ACCESS_CODE:}
+  storage:
+    # local = folder on this machine; s3 = any S3-compatible bucket (Supabase Storage, MinIO)
+    kind: ${MEDRAW_STORAGE_KIND:local}
+    s3-endpoint: ${MEDRAW_S3_ENDPOINT:}
+    s3-region: ${MEDRAW_S3_REGION:ap-south-1}
+    s3-bucket: ${MEDRAW_S3_BUCKET:medraw}
+    s3-access-key: ${MEDRAW_S3_ACCESS_KEY:}
+    s3-secret-key: ${MEDRAW_S3_SECRET_KEY:}

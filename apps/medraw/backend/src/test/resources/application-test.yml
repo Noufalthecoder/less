@@ -1,0 +1,9 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://${MEDRAW_DB_HOST:localhost}:${MEDRAW_DB_PORT:5432}/${MEDRAW_DB_TEST_NAME:medraw_test}
+  flyway:
+    clean-disabled: false
+    locations: classpath:db/migration,classpath:db/seed
+medraw:
+  blob-dir: target/test-blobs
+  dev-login-enabled: true

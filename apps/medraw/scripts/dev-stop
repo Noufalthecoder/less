@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Stops the medraw dev apps: by recorded pid (and children), then anything left on the dev ports.
+set -uo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+# Web ports come from .env (MEDRAW_WEB_PORT / MEDRAW_WEB2_PORT); in less-paperflite they default to 5180/5181.
+env_port() { local v; v="$(grep -E "^$1=" "$ROOT/.env" 2>/dev/null | tail -1 | cut -d= -f2 | tr -d '[:space:]"')"; echo "${v:-$2}"; }
+WEB_PORT="$(env_port MEDRAW_WEB_PORT 5180)"
+WEB2_PORT="$(env_port MEDRAW_WEB2_PORT 5181)"
+
+kill_tree() {
+  local pid="$1" child
+  for child in $(pgrep -P "$pid" 2>/dev/null); do kill_tree "$child"; done
+  kill "$pid" 2>/dev/null || true
+}
+
+for f in "$ROOT"/data/logs/*.pid; do
+  [ -f "$f" ] || continue
+  pid="$(cat "$f")"
+  [ -n "$pid" ] && kill_tree "$pid"
+  rm -f "$f"
+done
+# A sync server stuck in shutdown no longer listens, so also match it by its script path.
+pkill -f "$ROOT/sync/node_modules/.*src/index.ts" 2>/dev/null || true
+for port in "$WEB_PORT" "$WEB2_PORT" 8080 1234; do
+  pids="$(lsof -ti tcp:"$port" -sTCP:LISTEN 2>/dev/null || true)"
+  if [ -n "$pids" ]; then
+    # shellcheck disable=SC2086
+    kill $pids 2>/dev/null || true
+    echo "stopped process on :$port"
+  fi
+done
+sleep 1
+pkill -9 -f "$ROOT/sync/node_modules/.*src/index.ts" 2>/dev/null || true
+for port in "$WEB_PORT" "$WEB2_PORT" 8080 1234; do
+  pids="$(lsof -ti tcp:"$port" -sTCP:LISTEN 2>/dev/null || true)"
+  # shellcheck disable=SC2086
+  [ -n "$pids" ] && kill -9 $pids 2>/dev/null || true
+done
+exit 0

@@ -1,0 +1,12 @@
+{
+  "patients": [
+    { "ref": "zch-p-3001", "displayName": "Test Patient Echo", "age": 63, "sex": "F" },
+    { "ref": "zch-p-3002", "displayName": "Test Patient Foxtrot", "age": 29, "sex": "M" }
+  ],
+  "cases": [
+    { "caseRef": "zch-c-4001", "patientRef": "zch-p-3001", "title": "Bed 3 - stroke follow-up", "ward": "Neuro Ward", "bed": "3", "department": "Neurology",
+      "careTeam": ["zch-u-consultant", "zch-u-resident", "zch-u-intern"] },
+    { "caseRef": "zch-c-4002", "patientRef": "zch-p-3002", "title": "Bed 9 - fracture review", "ward": "Ortho Ward", "bed": "9", "department": "Orthopaedics",
+      "careTeam": ["zch-u-consultant", "zch-u-staff"] }
+  ]
+}

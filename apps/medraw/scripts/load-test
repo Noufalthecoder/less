@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Headless Yjs clients against the running stack. Usage: scripts/load-test [editors] [viewers] [seconds]
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+if [ -s "$HOME/.nvm/nvm.sh" ]; then . "$HOME/.nvm/nvm.sh" >/dev/null; nvm use "$(cat "$ROOT/.nvmrc")" >/dev/null 2>&1 || true; fi
+cd "$ROOT/sync" && npm run --silent load-test -- "${1:-20}" "${2:-200}" "${3:-15}"

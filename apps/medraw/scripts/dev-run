@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# Starts backend (:8080), sync (:1234) and web ($WEB_PORT, plus $WEB2_PORT as a second user; 5180/5181 by default) in the background. Logs: data/logs/*.log
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+# Web ports come from .env (MEDRAW_WEB_PORT / MEDRAW_WEB2_PORT); in less-paperflite they default to 5180/5181.
+env_port() { local v; v="$(grep -E "^$1=" "$ROOT/.env" 2>/dev/null | tail -1 | cut -d= -f2 | tr -d '[:space:]"')"; echo "${v:-$2}"; }
+WEB_PORT="$(env_port MEDRAW_WEB_PORT 5180)"
+WEB2_PORT="$(env_port MEDRAW_WEB2_PORT 5181)"
+LOGS="$ROOT/data/logs"
+mkdir -p "$LOGS"
+[ -f "$ROOT/.env" ] || { echo "no .env yet: run scripts/db-setup first"; exit 1; }
+
+# Node 22+ is required; use nvm's version from .nvmrc when the default node is older.
+if [ -s "$HOME/.nvm/nvm.sh" ]; then
+  # shellcheck disable=SC1091
+  . "$HOME/.nvm/nvm.sh" >/dev/null
+  nvm use "$(cat "$ROOT/.nvmrc")" >/dev/null 2>&1 || true
+fi
+NODE_MAJOR="$(node -p 'process.versions.node.split(".")[0]')"
+[ "$NODE_MAJOR" -ge 22 ] || { echo "Node 22+ needed (found $(node -v)). Try: nvm install 24"; exit 1; }
+
+"$ROOT/scripts/dev-stop" >/dev/null 2>&1 || true
+
+start() {
+  local name="$1" dir="$2"; shift 2
+  ( cd "$dir" && nohup "$@" > "$LOGS/$name.log" 2>&1 & echo $! > "$LOGS/$name.pid" )
+  echo "started $name (pid $(cat "$LOGS/$name.pid")), log: data/logs/$name.log"
+}
+
+wait_for() {
+  local name="$1" url="$2" tries="${3:-90}"
+  for _ in $(seq 1 "$tries"); do
+    if curl -s -o /dev/null "$url"; then echo "$name is up"; return 0; fi
+    sleep 1
+  done
+  echo "$name did not come up; see data/logs/$name.log"; return 1
+}
+
+[ -d "$ROOT/sync/node_modules" ] || (cd "$ROOT/sync" && npm install)
+[ -d "$ROOT/web/node_modules" ] || (cd "$ROOT/web" && npm install)
+
+start backend "$ROOT/backend" ./mvnw -q spring-boot:run
+wait_for backend http://127.0.0.1:8080/actuator/health 120
+start sync "$ROOT/sync" npm run start
+wait_for sync http://127.0.0.1:1234 30
+start web "$ROOT/web" env MEDRAW_WEB_PORT="$WEB_PORT" npm run dev
+wait_for web "http://localhost:$WEB_PORT" 60
+# Second port = second browser identity, for testing two users on one machine.
+start web2 "$ROOT/web" env MEDRAW_WEB_CACHE=node_modules/.vite-second npx vite --port "$WEB2_PORT" --strictPort --bypass-lock
+wait_for web2 "http://localhost:$WEB2_PORT" 60
+
+echo
+echo "medraw is running: http://localhost:$WEB_PORT"
+echo "second user (separate identity): http://localhost:$WEB2_PORT"
+echo "stop with: scripts/dev-stop"

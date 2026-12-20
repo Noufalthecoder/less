@@ -1,0 +1,63 @@
+[
+  {
+    "id": "heart",
+    "title": "Heart",
+    "file": "/models/heart.glb",
+    "bytes": 575148,
+    "placeholder": true,
+    "keywords": {
+      "en": [
+        "heart",
+        "cardiac",
+        "cardiology"
+      ],
+      "hi": [
+        "दिल",
+        "हृदय"
+      ],
+      "ta": [
+        "இதயம்"
+      ]
+    }
+  },
+  {
+    "id": "knee",
+    "title": "Knee joint",
+    "file": "/models/knee.glb",
+    "bytes": 113952,
+    "placeholder": true,
+    "keywords": {
+      "en": [
+        "knee",
+        "joint",
+        "orthopaedics"
+      ],
+      "hi": [
+        "घुटना"
+      ],
+      "ta": [
+        "முழங்கால்"
+      ]
+    }
+  },
+  {
+    "id": "spine",
+    "title": "Lumbar spine",
+    "file": "/models/spine.glb",
+    "bytes": 208164,
+    "placeholder": true,
+    "keywords": {
+      "en": [
+        "spine",
+        "vertebra",
+        "back"
+      ],
+      "hi": [
+        "रीढ़"
+      ],
+      "ta": [
+        "முதுகெலும்பு"
+      ]
+    }
+  }
+]

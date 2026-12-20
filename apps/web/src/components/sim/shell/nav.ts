@@ -1,4 +1,4 @@
-import { BarChart3, FileText, Home, LayoutTemplate, type LucideIcon, Settings } from "lucide-react";
+import { BarChart3, FileText, Home, LayoutTemplate, type LucideIcon, PenTool, Settings } from "lucide-react";
 import { BROCHURE_ID, DOC_ID } from "@/lib/sim/constants";
 import { FOLDERS } from "@/lib/sim/registry";
 import { ZH_DOC_ID, ZH_ROLES } from "@/lib/sim/zenohosp/constants";
@@ -9,7 +9,12 @@ export interface NavItem {
   icon: LucideIcon;
   /** Whether the item is active for a pathname. */
   match: (path: string) => boolean;
+  /** Opens another app (e.g. medraw) in a new tab. */
+  external?: boolean;
 }
+
+/** Boards: medraw, the collaborative whiteboard (source in apps/medraw), served from its live deploy. */
+export const MEDRAW_URL = "https://medraw.zenohosp.com";
 
 const isAnalytics = (p: string) => /^\/app\/brochures\/[^/]+\/(analytics|collective)/.test(p) || p.startsWith("/app/analytics");
 
@@ -18,6 +23,7 @@ export const NAV: NavItem[] = [
   { label: "Documents", href: "/app/documents", icon: FileText, match: (p) => p.startsWith("/app/documents") },
   { label: "Brochures", href: "/app/brochures", icon: LayoutTemplate, match: (p) => p.startsWith("/app/brochures") && !isAnalytics(p) },
   { label: "Analytics", href: `/app/brochures/${BROCHURE_ID}/analytics`, icon: BarChart3, match: isAnalytics },
+  { label: "Boards", href: MEDRAW_URL, icon: PenTool, match: () => false, external: true },
   { label: "Settings", href: "/app/settings", icon: Settings, match: (p) => p.startsWith("/app/settings") },
 ];
 
