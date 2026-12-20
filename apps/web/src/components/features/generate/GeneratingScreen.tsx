@@ -34,7 +34,7 @@ const PHASES = [
   { id: "ready", label: "Ready", at: T.ready },
 ] as const;
 
-const CARD_STAGGER = 280;
+export const CARD_STAGGER = 280;
 const CARD_SPAN = T.ready - T.process - CARD_STAGGER * 2 - 200; // every card finishes before "Ready"
 const TINT_KEY: Record<ZhRoleId, StakeholderRoleId> = { ceo: "ceo", pm: "pm", dev: "dev" as StakeholderRoleId, general: "ops" };
 
@@ -300,7 +300,7 @@ function InputBeat({ roles, keywords, t, reduce }: { roles: ZhRole[]; keywords: 
 
 // ------------------------------------------------------------------ 4–8.5 s: process
 
-function RoleProgress({ role, t, reduce }: { role: ZhRole; t: number; reduce: boolean }) {
+export function RoleProgress({ role, t, reduce }: { role: ZhRole; t: number; reduce: boolean }) {
   const pages = pageTitles(role.id);
   const steps = ["Selecting passages", `Writing for ${role.label}`, "Linking evidence", "Fact check"];
   const p = Math.max(0, Math.min(1, t / CARD_SPAN));

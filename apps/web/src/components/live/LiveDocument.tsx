@@ -3,6 +3,8 @@
 import { Check, ExternalLink, Loader2, Play, RotateCcw, Sparkles } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
+import { SwarmOverlay } from "@/components/features/generate/SwarmOverlay";
+import { SWARM_MS } from "@/components/features/generate/SwarmStage";
 import { EmptyState, PageHeader, Pill, Section, SeverityPill, SimButton, StatusPill, TabPanel, Tabs } from "@/components/sim/ui";
 import {
   type BrochureSummary,
@@ -92,7 +94,19 @@ function Step({ done, active, label, hint }: { done: boolean; active: boolean; l
   );
 }
 
-function GeneratePanel({ docId, ready, onGenerated }: { docId: string; ready: boolean; onGenerated: () => void }) {
+function GeneratePanel({
+  docId,
+  ready,
+  onStart,
+  onSettled,
+  onGenerated,
+}: {
+  docId: string;
+  ready: boolean;
+  onStart: (roles: string[], keywords: string[]) => void;
+  onSettled: (ok: boolean) => void;
+  onGenerated: () => void;
+}) {
   const personas = usePoll(() => live.personas(), []);
   const [roles, setRoles] = React.useState<string[]>([]);
   const [keywords, setKeywords] = React.useState("");
@@ -106,19 +120,23 @@ function GeneratePanel({ docId, ready, onGenerated }: { docId: string; ready: bo
   const submit = async () => {
     setBusy(true);
     setError(null);
+    const kw = keywords
+      .split(",")
+      .map((k) => k.trim())
+      .filter(Boolean);
+    onStart(roles, kw);
     try {
       await live.generate(docId, {
         roles,
-        keywords: keywords
-          .split(",")
-          .map((k) => k.trim())
-          .filter(Boolean),
+        keywords: kw,
         ...(pages ? { max_pages: Number(pages) } : {}),
         ...(title.trim() ? { title: title.trim() } : {}),
       });
       onGenerated();
+      onSettled(true);
     } catch (e) {
       setError(errorText(e));
+      onSettled(false);
     } finally {
       setBusy(false);
     }
@@ -365,6 +383,12 @@ export function LiveDocument({ docId }: { docId: string }) {
   const [actionError, setActionError] = React.useState<string | null>(null);
 
   const brochures = folder.data?.brochures ?? [];
+  // The agent-swarm moment: shown from the click until the job is done, and never for less than one loop of the scene.
+  const generatingNow = brochures.some((b) => GENERATING.has(b.generation_status));
+  const [swarm, setSwarm] = React.useState<{ roles: string[]; keywords: string[] } | null>(null);
+  const [inflight, setInflight] = React.useState(false);
+  const [minElapsed, setMinElapsed] = React.useState(true);
+  const showSwarm = !!swarm && (inflight || generatingNow || !minElapsed);
   const analysed = intel.data?.status === "ready";
   const generated = brochures.some((b) => b.generation_status === "ready");
   const published = brochures.some((b) => b.versions.some((v) => v.status === "published"));
@@ -424,9 +448,21 @@ export function LiveDocument({ docId }: { docId: string }) {
       </ol>
       {intel.data?.error && <p className="text-sm text-[#A3241B]">Analysis error: {intel.data.error}</p>}
 
+      {showSwarm && swarm && <SwarmOverlay roleIds={swarm.roles} keywords={swarm.keywords} docName={d.filename} onSkip={() => setSwarm(null)} />}
+
       <GeneratePanel
         docId={docId}
         ready={ready}
+        onStart={(roles, keywords) => {
+          setInflight(true);
+          setMinElapsed(false);
+          window.setTimeout(() => setMinElapsed(true), SWARM_MS + 2000);
+          setSwarm({ roles, keywords });
+        }}
+        onSettled={(ok) => {
+          setInflight(false);
+          if (!ok) setSwarm(null);
+        }}
         onGenerated={() => {
           folder.reload();
           setTab("brochures");
