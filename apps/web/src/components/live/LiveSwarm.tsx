@@ -35,7 +35,7 @@ export function LiveSwarm({ title }: { title: string }) {
         <Loader2 className="size-5 animate-spin text-lx-muted" aria-hidden />
         <div>
           <h1 className="text-lg font-semibold text-lx-ink">Generating {title}</h1>
-          <p className="text-sm text-lx-muted">Agents are writing, citing and laying out each page. The slideshow opens when it is done.</p>
+          <p className="text-sm text-lx-muted">Agents are writing, citing and laying out each page. The brochure opens when it is done.</p>
         </div>
       </div>
       <SwarmStage

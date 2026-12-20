@@ -222,13 +222,6 @@ export function LiveStudio({ brochureId }: { brochureId: string }) {
 
   const b: LiveBrochure | null = brochure.data;
 
-  // Generation finished while watching: play the new brochure as a slideshow straight away.
-  const status = b?.generation_status ?? null;
-  const [prevStatus, setPrevStatus] = React.useState(status);
-  if (status !== prevStatus) {
-    setPrevStatus(status);
-    if (prevStatus && GENERATING.has(prevStatus) && (status === "ready" || status === undefined)) setPresenting({ autoplay: true, slide: 0 });
-  }
   const pages = React.useMemo(() => (b ? [...b.pages].sort((x, y) => x.order - y.order).map((p) => drafts[p.id] ?? p) : []), [b, drafts]);
   const current = pages.find((p) => p.id === pageId) ?? pages[0] ?? null;
   const dirty = Object.keys(drafts);

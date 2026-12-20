@@ -68,9 +68,9 @@ export function GeneratingScreen({ roles, keywords, update = false, client = "" 
     if (finished.current) return;
     finished.current = true;
     zhGenerate({ roles, keywords, update, client });
-    // Land in the first new brochure, playing as a slideshow; closing it goes on to the folder.
+    // Land in the first new brochure (its slideshow is one click away: Present).
     const first = ZH_ROLES.find((r) => roles.includes(r.id));
-    router.replace(first ? `${ZH_ROUTES.brochure(first.brochureId)}?present=1&from=generate` : ZH_ROUTES.folder);
+    router.replace(first ? ZH_ROUTES.brochure(first.brochureId) : ZH_ROUTES.folder);
   }, [zhGenerate, roles, keywords, update, client, router]);
 
   useEffect(() => {
