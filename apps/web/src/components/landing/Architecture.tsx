@@ -116,7 +116,7 @@ function Drip() {
   return (
     <div ref={ref} aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[260px]">
       <svg className="size-full" viewBox="0 0 1000 260" preserveAspectRatio="none">
-        <motion.path d={d} fill="#f5f4ef" />
+        <motion.path d={d} fill="#fff8f1" />
       </svg>
     </div>
   );
@@ -134,8 +134,8 @@ function Converge() {
       <svg className="absolute inset-0 size-full" viewBox="0 0 100 100" preserveAspectRatio="none">
         {lines.map((l) => (
           <React.Fragment key={l}>
-            <motion.path d={l} fill="none" stroke="#657765" strokeWidth={1} vectorEffect="non-scaling-stroke" style={{ pathLength: draw }} />
-            <motion.path d={l} fill="none" stroke="#657765" strokeWidth={3} vectorEffect="non-scaling-stroke" className="lp-ray" style={{ opacity: draw }} />
+            <motion.path d={l} fill="none" stroke="#eb5027" strokeWidth={1} vectorEffect="non-scaling-stroke" style={{ pathLength: draw }} />
+            <motion.path d={l} fill="none" stroke="#eb5027" strokeWidth={3} vectorEffect="non-scaling-stroke" className="lp-ray" style={{ opacity: draw }} />
           </React.Fragment>
         ))}
       </svg>

@@ -19,7 +19,7 @@ export function Eyebrow({ children, dark, className }: { children: React.ReactNo
   );
 }
 
-/** Fade + small rise when scrolled into view; static for reduced motion. */
+/** Card-style entrance when scrolled into view: rises with a slight 3D tilt while a blur clears; static for reduced motion. */
 export function Rise({
   children,
   delay = 0,
@@ -35,10 +35,11 @@ export function Rise({
   return (
     <motion.div
       className={className}
-      initial={reduce ? false : { opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={reduce ? false : { opacity: 0, y: y * 1.6, scale: 0.97, rotateX: 8, filter: "blur(8px)" }}
+      whileInView={{ opacity: 1, y: 0, scale: 1, rotateX: 0, filter: "blur(0px)", transitionEnd: { filter: "none" } }}
       viewport={{ once: true, margin: "-70px" }}
-      transition={{ duration: 0.7, ease: EASE, delay }}
+      transition={{ duration: 0.85, ease: EASE, delay }}
+      style={{ transformPerspective: 1000, transformOrigin: "50% 100%" }}
     >
       {children}
     </motion.div>

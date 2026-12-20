@@ -149,7 +149,7 @@ function Satellite({ p, i }: { p: MotionValue<number>; i: number }) {
       <svg className="pointer-events-none absolute inset-0 size-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
         <motion.path
           d={`M${HUB.x} ${HUB.y} L${sat.x} ${sat.y}`}
-          stroke="#657765"
+          stroke="#eb5027"
           strokeWidth={1}
           vectorEffect="non-scaling-stroke"
           fill="none"
@@ -157,7 +157,7 @@ function Satellite({ p, i }: { p: MotionValue<number>; i: number }) {
         />
         <motion.path
           d={`M${HUB.x} ${HUB.y} L${sat.x} ${sat.y}`}
-          stroke="#657765"
+          stroke="#eb5027"
           strokeWidth={3}
           vectorEffect="non-scaling-stroke"
           fill="none"

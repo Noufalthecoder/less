@@ -21,7 +21,7 @@ import { Versions } from "@/components/landing/Versions";
  */
 export function HomePage() {
   return (
-    <div className="min-h-dvh overflow-x-clip bg-lp-canvas text-lp-ink antialiased">
+    <div className="lp-root min-h-dvh overflow-x-clip bg-lp-canvas text-lp-ink antialiased">
       <Preloader />
       <SmoothScroll />
       <Nav />

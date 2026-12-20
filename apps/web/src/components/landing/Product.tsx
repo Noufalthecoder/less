@@ -58,8 +58,8 @@ function Ray({ p, part, i }: { p: MotionValue<number>; part: (typeof PARTS)[numb
   const d = `M${HUB.x} ${HUB.y} L${part.x} ${part.y - 4}`;
   return (
     <>
-      <motion.path d={d} fill="none" stroke="#657765" strokeWidth={1} vectorEffect="non-scaling-stroke" style={{ pathLength: draw }} />
-      <motion.path d={d} fill="none" stroke="#657765" strokeWidth={3} vectorEffect="non-scaling-stroke" className="lp-ray" style={{ opacity: live }} />
+      <motion.path d={d} fill="none" stroke="#eb5027" strokeWidth={1} vectorEffect="non-scaling-stroke" style={{ pathLength: draw }} />
+      <motion.path d={d} fill="none" stroke="#eb5027" strokeWidth={3} vectorEffect="non-scaling-stroke" className="lp-ray" style={{ opacity: live }} />
     </>
   );
 }
