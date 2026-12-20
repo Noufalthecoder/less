@@ -32,7 +32,7 @@ import { type ReaderPreferences, ReaderWelcome } from "./ReaderWelcome";
 
 export interface ReaderBranding {
   sellerName: string;
-  /** Short seller name for "Send to Lumen's team". */
+  /** Short seller name for "Send to ZenoHosp's team". */
   sellerShort: string;
   buyerName: string;
   /** Shorter title for the welcome screen (defaults to the brochure title). */
@@ -58,7 +58,7 @@ interface Props {
   banner?: React.ReactNode;
   /**
    * Brochure written for one stakeholder (e.g. ZenoHosp for the CEO): skips the role welcome and
-   * uses this label, intro line and starter questions instead of the Northwind role set.
+   * uses this label, intro line and starter questions instead of the Meridian role set.
    */
   audience?: { label: string; intro: string; starters: string[] };
 }

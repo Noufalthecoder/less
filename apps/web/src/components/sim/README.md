@@ -1,7 +1,7 @@
 # LESS. product simulation — contracts for feature screens
 
 The `/app/*` product is a pitch-ready simulation of LESS. for one use case:
-**Northwind Logistics × Lumen Support AI — AI Customer Support Automation Proposal** (fictional companies).
+**Meridian Multispeciality Hospital × ZenoHosp — AI Customer Support Automation Proposal** (fictional companies).
 Everything a screen needs is in three places:
 
 | What | Where |
@@ -24,7 +24,7 @@ Ids: `DOC_ID = "northwind-proposal"`, `BROCHURE_ID = "northwind-proposal"`, `SHA
 | `/app/documents/[docId]` | Document overview (source viewer, key facts) | documents agent |
 | `/app/documents/[docId]/intelligence` | Stakeholder requirements, gaps, conflicts, evidence | documents agent |
 | `/app/documents/[docId]/friction` | Furrow source friction findings + treatments | documents agent |
-| `/app/brochures` | Brochures list (optional — sidebar "Brochures" links to the Northwind studio) | studio agent |
+| `/app/brochures` | Brochures list (optional — sidebar "Brochures" links to the Meridian studio) | studio agent |
 | `/app/brochures/[brochureId]/studio` | Studio (manual + prompt edit, `?mode=prompt`) | studio agent |
 | `/app/brochures/[brochureId]/publish` | One link, role entry links, access, languages | studio agent |
 | `/app/brochures/[brochureId]/versions` | Version history + v1 ↔ v2 compare | studio agent |

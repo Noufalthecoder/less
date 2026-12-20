@@ -53,7 +53,7 @@ export function FolderView({ folderId }: { folderId: string }) {
     <div>
       <PageHeader
         eyebrow="Brochure folder"
-        title={folder.name}
+        title={view?.name ?? folder.name}
         description={folder.description}
         meta={
           hydrated && (
@@ -116,7 +116,7 @@ export function FolderView({ folderId }: { folderId: string }) {
       ) : (
         <>
         {view && <NewVersionCard view={view} />}
-        <ul className="space-y-3" aria-label={`${folder.name} brochures`}>
+        <ul className="space-y-3" aria-label={`${view?.name ?? folder.name} brochures`}>
           {view!.brochures.map((b) => (
             <BrochureRow key={b.brochure.id} item={b} onPublish={() => setReleaseId(b.brochure.id)} />
           ))}

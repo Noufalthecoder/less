@@ -28,7 +28,7 @@ export function EvidencePanel({
   block: Block;
   onChange: (chunkIds: string[]) => void;
   readOnly?: boolean;
-  /** Passages the author can link (defaults to the Northwind proposal). */
+  /** Passages the author can link (defaults to the Meridian proposal). */
   sourceChunks?: SourceChunk[];
   sourceFilename?: string;
 }) {

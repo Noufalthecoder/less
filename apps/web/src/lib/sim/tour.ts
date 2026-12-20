@@ -17,7 +17,7 @@ export const TOUR_STEPS: TourStep[] = [
     title: "Bring content in",
     route: "/app",
     talkingPoint:
-      "Start where the content already lives: upload a PDF, or connect a content library, Drive or CRM. Here the seller's 12-page proposal for Northwind is already in.",
+      "Start where the content already lives: upload a PDF, or connect a content library, Drive or CRM. Here the seller's 12-page proposal for Meridian is already in.",
   },
   {
     id: "intelligence",
@@ -59,7 +59,7 @@ export const TOUR_STEPS: TourStep[] = [
     title: "Reader: personalised, click-to-ask",
     route: SHARE_PATH,
     talkingPoint:
-      "This is what Northwind's CFO sees. Pick a role, get a journey in that order, and click any block to ask about it. Answers come only from the proposal, with citations — and when the proposal doesn't say, it says so.",
+      "This is what Meridian's CFO sees. Pick a role, get a journey in that order, and click any block to ask about it. Answers come only from the proposal, with citations — and when the proposal doesn't say, it says so.",
   },
   {
     id: "analytics",

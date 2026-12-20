@@ -42,7 +42,7 @@ import type {
   SimBrochure,
   UploadedDocumentMeta,
 } from "./types";
-import { ZH_AUTHOR, ZH_DOC_ID, ZH_FOLDER_ID, ZH_ROLES, type ZhRoleId } from "./zenohosp/constants";
+import { cleanClient, ZH_AUTHOR, ZH_DOC_ID, ZH_FOLDER_ID, ZH_ROLES, zhBrochureName, type ZhRoleId } from "./zenohosp/constants";
 import { whatsNewPage, ZH_UPDATE } from "./zenohosp/updates";
 import { ZH_SOURCE_DOCUMENT } from "./zenohosp/source";
 import { NW_UPDATE, nwWhatsNewPage } from "./seed/update";
@@ -82,7 +82,7 @@ export interface ZenoHospState {
   /** Set when the simulated Furrow AI agent run finishes. */
   analysedAt?: string;
   /** Set when the author generates brochures; only these roles' brochures appear in the folder. */
-  generation?: { roles: ZhRoleId[]; keywords: string[]; at: string };
+  generation?: { roles: ZhRoleId[]; keywords: string[]; at: string; /** Client (usually a hospital) captured in the Generate dialog. */ client?: string };
   /** "Create new version": product update fetched (outline shows New markers) and, once generated, applied as v2. */
   update?: { fetchedAt: string; appliedAt?: string };
 }
@@ -111,7 +111,7 @@ export interface SimData {
   findingStatus: Record<string, FindingStatus>;
   tour: TourState;
   zenohosp: ZenoHospState;
-  /** Northwind "Create new version" update (ZenoHosp keeps its own in `zenohosp.update`). */
+  /** Meridian "Create new version" update (ZenoHosp keeps its own in `zenohosp.update`). */
   nwUpdate?: FolderUpdateState;
   /** Every publish during the demo, newest last (for "Published 2 min ago"). */
   publishLog: PublishEvent[];
@@ -151,12 +151,12 @@ export interface SimActions {
   zhMarkUploaded(): void;
   zhMarkAnalysed(): void;
   /** Record the Generate choices; the selected roles' brochures appear in the ZenoHosp folder. */
-  zhGenerate(input: { roles: ZhRoleId[]; keywords: string[]; update?: boolean }): void;
+  zhGenerate(input: { roles: ZhRoleId[]; keywords: string[]; update?: boolean; client?: string }): void;
   /** Fetch the product update; the document overview then marks new sections. */
   zhFetchUpdates(): void;
-  /** Northwind: fetch the product update; the overview then marks new sections. */
+  /** Meridian: fetch the product update; the overview then marks new sections. */
   nwFetchUpdates(): void;
-  /** Northwind: write the next version (latest pages + "What's new") as a draft. Returns its number. */
+  /** Meridian: write the next version (latest pages + "What's new") as a draft. Returns its number. */
   nwApplyUpdate(): number | null;
   // reset
   resetDemo(): void;
@@ -366,12 +366,14 @@ export const useSimStore = create<SimState>()(
       zhMarkAnalysed() {
         set((s) => ({ zenohosp: { ...s.zenohosp, uploadedAt: s.zenohosp.uploadedAt ?? now(), analysedAt: now() } }));
       },
-      zhGenerate({ roles, keywords, update }) {
+      zhGenerate({ roles, keywords, update, client }) {
         set((s) => {
           const at = now();
           const prev = s.zenohosp.generation?.roles ?? [];
+          // A new client replaces the stored one; a new version without a client keeps it.
+          const forClient = cleanClient(client ?? "") || s.zenohosp.generation?.client;
           if (!update || !s.zenohosp.update) {
-            return { zenohosp: { ...s.zenohosp, generation: { roles: [...new Set(roles)], keywords, at } } };
+            return { zenohosp: { ...s.zenohosp, generation: { roles: [...new Set(roles)], keywords, at, client: forClient } } };
           }
           // New version: each picked brochure gets v1 + a "What's new" page, saved as the next version (v2).
           const userVersions = { ...s.userVersions };
@@ -400,7 +402,7 @@ export const useSimStore = create<SimState>()(
             userVersions,
             zenohosp: {
               ...s.zenohosp,
-              generation: { roles: [...new Set([...prev, ...roles])], keywords, at },
+              generation: { roles: [...new Set([...prev, ...roles])], keywords, at, client: forClient },
               update: { ...s.zenohosp.update, appliedAt: at },
             },
           };
@@ -671,7 +673,9 @@ export function useFolders(): FolderView[] {
       });
       const dates = brochures.flatMap((b) => b.versions.map((v) => v.publishedAt ?? v.createdAt));
       if (f.id === ZH_FOLDER_ID && generation) dates.push(generation.at);
-      return { ...f, brochures, updatedAt: dates.sort().at(-1) };
+      // Stored as <product>_<client>, e.g. "ZenoHosp_Meridian Multispeciality Hospital".
+      const name = f.id === ZH_FOLDER_ID ? zhBrochureName(generation?.client) : f.name;
+      return { ...f, name, brochures, updatedAt: dates.sort().at(-1) };
     }).filter((f) => f.brochures.length > 0);
   }, [userVersions, publish, drafts, generation]);
 }

@@ -1,5 +1,5 @@
 /**
- * Stakeholder profiles, requirements (§5.2), gaps and conflicts (§5.4) for the Northwind proposal.
+ * Stakeholder profiles, requirements (§5.2), gaps and conflicts (§5.4) for the Meridian proposal.
  * Requirement `status` is the analysis of the ORIGINAL source; `afterRevision` reflects brochure v2.
  */
 import type { Conflict, Gap, Requirement, StakeholderProfile, StakeholderRoleId } from "../types";
@@ -31,7 +31,7 @@ export const REQUIREMENTS: Requirement[] = [
     status: "gap",
     evidence: [],
     rationale: "The source claims cost reduction (9.1) but gives no payback period or model.",
-    afterRevision: { version: 2, status: "addressed", evidence: ["chk_ad_02"], note: "Payback model added from Northwind finance assumptions." },
+    afterRevision: { version: 2, status: "addressed", evidence: ["chk_ad_02"], note: "Payback model added from Meridian finance assumptions." },
   },
   {
     id: "req_ceo_impact",
@@ -89,7 +89,7 @@ export const REQUIREMENTS: Requirement[] = [
   {
     id: "req_cto_residency",
     role: "cto",
-    text: "Data residency (where Northwind data is stored and processed)",
+    text: "Data residency (where Meridian data is stored and processed)",
     status: "gap",
     evidence: [],
     rationale: 'Section 5.2 says "secure cloud infrastructure" but names no region.',
@@ -118,7 +118,7 @@ export const REQUIREMENTS: Requirement[] = [
     text: "Customer value and CSAT impact",
     status: "partial",
     evidence: ["chk_09_02", "chk_10_02"],
-    rationale: "Reference CSAT uplift is stated; no target is committed for Northwind.",
+    rationale: "Reference CSAT uplift is stated; no target is committed for Meridian.",
   },
   {
     id: "req_pm_roadmap",
@@ -157,7 +157,7 @@ export const REQUIREMENTS: Requirement[] = [
   {
     id: "req_ops_timeline",
     role: "ops",
-    text: "Implementation plan and Northwind effort",
+    text: "Implementation plan and Meridian effort",
     status: "addressed",
     evidence: ["chk_06_01", "chk_06_02"],
     rationale: "Phases and customer responsibilities are listed.",
@@ -261,7 +261,7 @@ export const GAPS: Gap[] = [
     id: "gap_residency",
     requirementId: "req_cto_residency",
     title: "Data residency unspecified",
-    description: "The source does not say where Northwind data is stored or processed.",
+    description: "The source does not say where Meridian data is stored or processed.",
     recommendation: "State storage and processing regions, including backups and embeddings.",
     severity: 3,
     closedInVersion: 2,
@@ -271,7 +271,7 @@ export const GAPS: Gap[] = [
     requirementId: "req_pm_adoption",
     title: "No adoption targets",
     description: "There are no agent-adoption or customer-usage targets to judge success after go-live.",
-    recommendation: "Agree 30/60/90-day adoption targets with Northwind's product team.",
+    recommendation: "Agree 30/60/90-day adoption targets with Meridian's product team.",
     severity: 2,
   },
 ];

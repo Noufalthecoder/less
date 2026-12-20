@@ -27,11 +27,11 @@ const pages: Page[] = [
 ];
 
 describe("brochure export", () => {
-  const html = brochureToHtml({ title: "Northwind & Co", version: 2, theme: { primary: "#657765", font: "Inter" }, pages, audience: "CEO" });
+  const html = brochureToHtml({ title: "Meridian & Co", version: 2, theme: { primary: "#657765", font: "Inter" }, pages, audience: "CEO" });
 
   it("writes a standalone document with pages in order and escaped text", () => {
     expect(html.startsWith("<!doctype html>")).toBe(true);
-    expect(html).toContain("<title>Northwind &amp; Co</title>");
+    expect(html).toContain("<title>Meridian &amp; Co</title>");
     expect(html).toContain("For CEO · Version 2");
     expect(html.indexOf("First &lt;page&gt;")).toBeLessThan(html.indexOf("Second"));
     expect(html).not.toMatch(/<script/i);
@@ -54,7 +54,7 @@ describe("brochure export", () => {
   });
 
   it("names the file after the brochure, audience and version", () => {
-    expect(brochureFileName({ title: "Northwind & Co: Proposal", audience: "CEO", version: 3 })).toBe("northwind-co-proposal-ceo-v3.html");
+    expect(brochureFileName({ title: "Meridian & Co: Proposal", audience: "CEO", version: 3 })).toBe("meridian-co-proposal-ceo-v3.html");
     expect(brochureFileName({ title: "!!!", version: 1 })).toBe("brochure-v1.html");
   });
 });

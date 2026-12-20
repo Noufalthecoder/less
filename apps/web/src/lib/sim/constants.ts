@@ -16,8 +16,8 @@ export const SHARE_PATH = `/b/${SHARE_TOKEN}`;
 
 // ------------------------------------------------------------------ parties (fictional)
 
-export const SELLER = "Lumen Support AI";
-export const BUYER = "Northwind Logistics";
+export const SELLER = "ZenoHosp";
+export const BUYER = "Meridian Multispeciality Hospital";
 export const PROPOSAL_TITLE = `${BUYER} × ${SELLER} — AI Customer Support Automation Proposal`;
 export const PROPOSAL_SHORT_TITLE = "AI Customer Support Automation Proposal";
 export const AUTHOR = { name: "Kavya Menon", title: "Solutions Lead", initials: "KM" } as const;
@@ -33,7 +33,7 @@ export const MONEY = {
   includedConversationsPerMonth: 25_000,
   overagePerConversation: 4,
   gstRate: 0.18,
-  /** Northwind baseline used by the v2 payback model (author-supplied assumptions). */
+  /** Meridian baseline used by the v2 payback model (author-supplied assumptions). */
   loadedCostPerAgentPerYear: 480_000,
   avoidedHires: 8,
 } as const;

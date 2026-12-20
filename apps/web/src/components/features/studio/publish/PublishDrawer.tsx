@@ -476,7 +476,7 @@ export function PublishDrawer({ brochureId, open, onOpenChange }: { brochureId: 
                         onChange={(e) => setAllowed(e.target.value)}
                         onBlur={() => !badAllowed && setDist({ allowedEmails: allowedList })}
                         rows={2}
-                        placeholder="cfo@northwind.in, ops-lead@northwind.in"
+                        placeholder="cfo@meridianhospital.in, ops-lead@meridianhospital.in"
                         className={cn(input, "mt-1 h-auto py-2")}
                       />
                       {badAllowed && <p className="mt-1 text-[12px] text-[#9c2a12]">“{badAllowed}” is not a valid email address.</p>}

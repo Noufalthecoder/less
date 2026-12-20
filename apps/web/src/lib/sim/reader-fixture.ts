@@ -78,9 +78,9 @@ const CANNED: Canned[] = [
   { match: /gst|tax/i, text: `All prices exclude GST at ${pct(MONEY.gstRate)}.`, chunks: ["chk_07_04"] },
   { match: /total|year.?1|first.?year|cost|price|how much/i, text: `Year-1 cost is ${inr(YEAR1_TOTAL)} before GST: platform licence ${inr(MONEY.platformLicencePerYear)}, ${MONEY.agentSeats} agent seats at ${inr(MONEY.seatPerAgentPerMonth)} per month, and ${inr(MONEY.implementationOneTime)} implementation.`, chunks: ["chk_07_01", "chk_07_02"] },
   { match: /payback|roi|return|saving/i, text: `About ${PAYBACK_MONTHS} months after go-live. The model assumes ${MONEY.avoidedHires} avoided peak-season hires (${inr(ANNUAL_SAVINGS_V2)} a year) against the Year-1 cost of ${inr(YEAR1_TOTAL)}. No headcount reduction is assumed.`, chunks: ["chk_ad_02"] },
-  { match: /residen|where.*(data|stored)|india|region|embedding/i, text: "All Northwind data, including conversation logs and embeddings, is stored and processed in India — Mumbai primary, Hyderabad for disaster recovery.", chunks: ["chk_ad_03"] },
+  { match: /residen|where.*(data|stored)|india|region|embedding/i, text: "All Meridian data, including conversation logs and embeddings, is stored and processed in India — Mumbai primary, Hyderabad for disaster recovery.", chunks: ["chk_ad_03"] },
   { match: /sso|saml|access|audit/i, text: "SAML 2.0 single sign-on is included for all agent and admin users, with role-based access control and an audit log of admin actions.", chunks: ["chk_05_01"] },
-  { match: /encrypt|secur|iso|pen.?test/i, text: "Data is encrypted in transit (TLS 1.2+) and at rest (AES-256). Lumen is ISO/IEC 27001 certified and runs an annual third-party penetration test.", chunks: ["chk_05_02", "chk_05_03"] },
+  { match: /encrypt|secur|iso|pen.?test/i, text: "Data is encrypted in transit (TLS 1.2+) and at rest (AES-256). ZenoHosp is ISO/IEC 27001 certified and runs an annual third-party penetration test.", chunks: ["chk_05_02", "chk_05_03"] },
   { match: /api|rate limit|oauth|integrat|connector/i, text: "Connectors cover the ticketing desk (REST), order management (REST, read-only), carrier tracking (webhook) and the billing ledger (nightly export). The API uses OAuth 2.0 client credentials with a default limit of 50 requests per second.", chunks: ["chk_04_02", "chk_04_03"] },
   { match: /how long|timeline|weeks|go.?live|when/i, text: `${OPS.implementationWeeks} weeks from kickoff: discovery, build, a 10-agent pilot in weeks 6–8, and all channels by week 10. Hypercare continues for ${OPS.hypercareWeeks} weeks after rollout.`, chunks: ["chk_06_01", "chk_ad_04"] },
   { match: /sla|uptime|availability|support|incident/i, text: `Availability target is ${OPS.uptime} monthly. P1 incidents get a response within ${OPS.p1ResponseHours} hour, 24×7; P2 within ${OPS.p2ResponseHours} business hours.`, chunks: ["chk_08_01", "chk_08_02"] },
@@ -135,11 +135,11 @@ export function createSimReaderBackend(
     share?: ShareResponse;
     live?: boolean;
     tokenDelayMs?: number;
-    /** Brochure the questions are recorded against (default: Northwind). */
+    /** Brochure the questions are recorded against (default: Meridian). */
     brochureId?: string;
-    /** Source chunks for grounding and citations (default: Northwind proposal). */
+    /** Source chunks for grounding and citations (default: Meridian proposal). */
     chunks?: Record<string, SourceChunk>;
-    /** Canned answers when not live (default: Northwind). */
+    /** Canned answers when not live (default: Meridian). */
     canned?: Canned[];
     /** Citations for canned answers. */
     citations?: (ids: string[]) => Citation[];

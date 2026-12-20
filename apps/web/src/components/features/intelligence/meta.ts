@@ -35,7 +35,7 @@ export const STATUS_META: Record<RequirementStatus, { label: string; cell: strin
   gap: { label: "Gap", cell: "bg-lx-rose", text: "text-[#B0241C]", symbol: "○" },
 };
 
-/** The six Northwind stakeholder columns, in buying-committee order. */
+/** The six Meridian stakeholder columns, in buying-committee order. */
 export const ROLE_ORDER: StakeholderRoleId[] = ["ceo", "cfo", "cto", "pm", "procurement", "ops"];
 
 export const ROLE_LABEL: Record<StakeholderRoleId, string> = {

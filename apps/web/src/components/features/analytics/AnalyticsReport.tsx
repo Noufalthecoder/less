@@ -94,7 +94,7 @@ export function AnalyticsReport({ brochureId }: { brochureId: string }) {
     <div className="space-y-6">
       <PageHeader
         eyebrow="LESS Analytics"
-        title="How Northwind is reading the proposal"
+        title="How Meridian is reading the proposal"
         description={ready ? lede(report, previous) : "Loading reading activity…"}
         meta={
           <>

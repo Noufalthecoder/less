@@ -15,9 +15,9 @@ export const SUGGESTION_STYLES: { value: SuggestionStyle; label: string; hint: s
 
 export interface DraftInput {
   brochureTitle: string;
-  /** Who sends it ("Lumen Support AI"). */
+  /** Who sends it ("ZenoHosp"). */
   company: string;
-  /** Who it is for ("Northwind Logistics"); optional. */
+  /** Who it is for ("Meridian Multispeciality Hospital"); optional. */
   recipientOrg?: string;
   /** Stakeholder role label as used in page role_tags ("CFO"). */
   role: string;

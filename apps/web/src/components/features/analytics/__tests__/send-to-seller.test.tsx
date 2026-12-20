@@ -40,12 +40,12 @@ describe("send this question to the seller", () => {
           onRate={() => {}}
           onClearContext={() => {}}
           onShareWithSeller={onShare}
-          sellerName="Lumen"
+          sellerName="ZenoHosp"
         />
       </TooltipProvider>,
     );
     expect(screen.getByText("Not specified in the source")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /Send this question to Lumen’s team/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Send this question to ZenoHosp’s team/ }));
     expect(onShare).toHaveBeenCalledWith("m2");
 
     rerender(
@@ -59,7 +59,7 @@ describe("send this question to the seller", () => {
           onRate={() => {}}
           onClearContext={() => {}}
           onShareWithSeller={onShare}
-          sellerName="Lumen"
+          sellerName="ZenoHosp"
         />
       </TooltipProvider>,
     );

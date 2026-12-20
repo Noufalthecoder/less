@@ -5,11 +5,17 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import * as React from "react";
 import { TopBarSlotTarget } from "@/components/sim/ui/TopBarActions";
+import { useSimHydrated, useSimStore } from "@/lib/sim/store";
+import { ZH_FOLDER_ID, zhBrochureName } from "@/lib/sim/zenohosp/constants";
+
 import { breadcrumbFor } from "./nav";
 
 export function TopBar({ onOpenMenu }: { onOpenMenu: () => void }) {
   const pathname = usePathname() ?? "/app";
-  const crumbs = breadcrumbFor(pathname);
+  const hydrated = useSimHydrated();
+  const client = useSimStore((s) => s.zenohosp.generation?.client);
+  // After hydration the ZenoHosp folder shows as "ZenoHosp_<client>", as in the folder list.
+  const crumbs = breadcrumbFor(pathname, hydrated && client ? { [ZH_FOLDER_ID]: zhBrochureName(client) } : {});
   return (
     <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b border-lx-line bg-lx-canvas/90 px-4 backdrop-blur sm:px-8">
       <button

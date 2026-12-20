@@ -1,5 +1,5 @@
 /**
- * "Create new version" for the Northwind folder: a Lumen product update fetched after v2 went live.
+ * "Create new version" for the Meridian folder: a ZenoHosp product update fetched after v2 went live.
  *
  * The update adds passages to three existing sections and one new section (page 14). The document
  * overview marks them "New"; generating again writes v3 of the proposal with a "What's new" page.
@@ -12,12 +12,12 @@ import { ROLE_LABEL } from "./stakeholders";
 export const NW_UPDATE = {
   id: "nw-update-2027-01",
   label: "January 2027 product update",
-  source: "Lumen Support AI release notes",
+  source: "ZenoHosp release notes",
   /** Shown on the loading page. */
   steps: [
-    "Fetching new data from Lumen release notes",
+    "Fetching new data from ZenoHosp release notes",
     "Checking for data changed since v2",
-    "Comparing with the Northwind proposal",
+    "Comparing with the Meridian proposal",
     "Marking new and updated sections",
   ],
 } as const;
@@ -85,7 +85,7 @@ export function nwWhatsNewPage(order: number): Page {
     role_tags: Object.values(ROLE_LABEL),
     blocks: [
       block("nb_wn_h", "heading", { text: "What’s new since v2", level: 2 }, ids),
-      block("nb_wn_p", "text", { html: "<p>Four changes from the latest Lumen release that matter for Northwind’s support desk.</p>" }, ids),
+      block("nb_wn_p", "text", { html: "<p>Four changes from the latest ZenoHosp release that matter for Meridian’s support desk.</p>" }, ids),
       block("nb_wn_l", "list", { items: ITEMS.map(([t]) => t), ordered: false }, ids),
       block("nb_wn_c", "callout", { tone: "info", title: `From the ${NW_UPDATE.label}`, body: "Every item above cites the release notes LESS. fetched for this version." }, ids),
     ],

@@ -1,5 +1,5 @@
 /**
- * Seed source document: the 12-page proposal from Lumen Support AI to Northwind Logistics,
+ * Seed source document: the 12-page proposal from ZenoHosp to Meridian Multispeciality Hospital,
  * split into ~40 source chunks (blueprint §4.2) plus a 4-chunk author addendum used by v2.
  *
  * Intentional weaknesses (so Intelligence and Furrow AI have something real to find):
@@ -16,7 +16,7 @@ type ChunkSeed = Omit<SourceChunk, "origin" | "kind" | "sectionId"> & Partial<Pi
 
 const SECTION_TITLES: [number, string][] = [
   [1, "Executive summary"],
-  [2, "Current state at Northwind"],
+  [2, "Current state at Meridian"],
   [3, "Solution overview"],
   [4, "Architecture and integrations"],
   [5, "Security and compliance"],
@@ -44,7 +44,7 @@ const RAW: ChunkSeed[] = [
     id: "chk_01_02",
     page: 1,
     section: "1. Executive summary",
-    text: `Northwind's ${OPS.supportAgents} agents handle about ${num(OPS.ticketsPerMonth)} tickets a month; ${pct(OPS.tier1Share)} are tier-1 queries such as "where is my shipment". We expect the platform to deflect around ${pct(OPS.claimedDeflection)} of tier-1 volume.`,
+    text: `Meridian's ${OPS.supportAgents} agents handle about ${num(OPS.ticketsPerMonth)} tickets a month; ${pct(OPS.tier1Share)} are tier-1 queries such as "where is my shipment". We expect the platform to deflect around ${pct(OPS.claimedDeflection)} of tier-1 volume.`,
     entities: [`${OPS.supportAgents} agents`, `${num(OPS.ticketsPerMonth)} tickets/month`, pct(OPS.claimedDeflection)],
   },
   {
@@ -59,7 +59,7 @@ const RAW: ChunkSeed[] = [
     id: "chk_02_01",
     page: 2,
     section: "2.1 Ticket volume and mix",
-    text: `Ticket volume grew 22% year on year, driven by e-commerce parcel deliveries. Peak-season volume (October–December) runs about 1.6× the monthly average, and Northwind currently adds temporary agents to cope.`,
+    text: `Ticket volume grew 22% year on year, driven by e-commerce parcel deliveries. Peak-season volume (October–December) runs about 1.6× the monthly average, and Meridian currently adds temporary agents to cope.`,
     entities: ["22% YoY", "1.6× peak"],
   },
   {
@@ -81,7 +81,7 @@ const RAW: ChunkSeed[] = [
     id: "chk_03_01",
     page: 3,
     section: "3.1 What the platform does",
-    text: `The Lumen assistant answers customers directly using Northwind's order, shipment and billing data, and a curated knowledge base of policies. Answers are generated with retrieval-augmented generation (RAG) and always cite the record or policy used.`,
+    text: `The ZenoHosp assistant answers customers directly using Meridian's order, shipment and billing data, and a curated knowledge base of policies. Answers are generated with retrieval-augmented generation (RAG) and always cite the record or policy used.`,
     entities: ["RAG"],
   },
   {
@@ -110,7 +110,7 @@ const RAW: ChunkSeed[] = [
     id: "chk_04_02",
     page: 4,
     section: "4.2 Integrations",
-    text: `Pre-built connectors: Northwind's ticketing desk (REST), the order management system (REST, read-only), the carrier tracking feed (webhook) and the billing ledger (nightly export). Custom connectors are delivered during implementation.`,
+    text: `Pre-built connectors: Meridian's ticketing desk (REST), the order management system (REST, read-only), the carrier tracking feed (webhook) and the billing ledger (nightly export). Custom connectors are delivered during implementation.`,
     kind: "list",
   },
   {
@@ -124,7 +124,7 @@ const RAW: ChunkSeed[] = [
     id: "chk_04_04",
     page: 4,
     section: "4.4 Model operations",
-    text: `Answer quality is monitored weekly against a held-out set of Northwind tickets. Model and prompt changes are versioned and can be rolled back within one business day.`,
+    text: `Answer quality is monitored weekly against a held-out set of Meridian tickets. Model and prompt changes are versioned and can be rolled back within one business day.`,
   },
   // 5 — Security
   {
@@ -160,20 +160,20 @@ const RAW: ChunkSeed[] = [
   {
     id: "chk_06_02",
     page: 6,
-    section: "6.2 Northwind responsibilities",
-    text: `Northwind provides a project owner, API access to the systems listed in section 4.2, two subject-matter experts for knowledge-base review (about 6 hours a week each) and agent availability for pilot training.`,
+    section: "6.2 Meridian responsibilities",
+    text: `Meridian provides a project owner, API access to the systems listed in section 4.2, two subject-matter experts for knowledge-base review (about 6 hours a week each) and agent availability for pilot training.`,
   },
   {
     id: "chk_06_03",
     page: 6,
     section: "6.3 Training and change management",
-    text: `Lumen delivers two train-the-trainer sessions and self-paced material. Ongoing change management within Northwind's support teams remains Northwind's responsibility.`,
+    text: `ZenoHosp delivers two train-the-trainer sessions and self-paced material. Ongoing change management within Meridian's support teams remains Meridian's responsibility.`,
   },
   {
     id: "chk_06_04",
     page: 6,
     section: "6.4 Go-live criteria",
-    text: `Go-live proceeds when the pilot reaches an answer accuracy of at least 92% on the agreed test set and Northwind's project owner signs off.`,
+    text: `Go-live proceeds when the pilot reaches an answer accuracy of at least 92% on the agreed test set and Meridian's project owner signs off.`,
     entities: ["≥92% accuracy"],
   },
   // 7 — Commercials
@@ -195,7 +195,7 @@ const RAW: ChunkSeed[] = [
     id: "chk_07_03",
     page: 7,
     section: "7.3 Usage",
-    text: `The licence includes standard usage of the AI assistant. Usage materially above standard levels may be subject to additional charges, which will be agreed with Northwind in good faith based on the observed usage profile during the first contract year.`,
+    text: `The licence includes standard usage of the AI assistant. Usage materially above standard levels may be subject to additional charges, which will be agreed with Meridian in good faith based on the observed usage profile during the first contract year.`,
   },
   {
     id: "chk_07_04",
@@ -216,14 +216,14 @@ const RAW: ChunkSeed[] = [
     id: "chk_08_02",
     page: 8,
     section: "8.2 Support",
-    text: `Support is included: P1 incidents receive a response within ${OPS.p1ResponseHours} hour, 24×7; P2 within ${OPS.p2ResponseHours} business hours; P3 next business day. A named customer success manager meets Northwind monthly.`,
+    text: `Support is included: P1 incidents receive a response within ${OPS.p1ResponseHours} hour, 24×7; P2 within ${OPS.p2ResponseHours} business hours; P3 next business day. A named customer success manager meets Meridian monthly.`,
     entities: [`P1 ${OPS.p1ResponseHours}h`, `P2 ${OPS.p2ResponseHours}h`],
   },
   {
     id: "chk_08_03",
     page: 8,
     section: "8.3 Go-live support",
-    text: `Lumen provides enhanced go-live support for an initial period after launch, including daily check-ins with the support operations lead.`,
+    text: `ZenoHosp provides enhanced go-live support for an initial period after launch, including daily check-ins with the support operations lead.`,
   },
   // 9 — ROI
   {
@@ -244,14 +244,14 @@ const RAW: ChunkSeed[] = [
     id: "chk_09_03",
     page: 9,
     section: "9.3 Peak season",
-    text: `Automated handling of tier-1 queries reduces the need for temporary peak-season agents, although the exact saving depends on Northwind's staffing model.`,
+    text: `Automated handling of tier-1 queries reduces the need for temporary peak-season agents, although the exact saving depends on Meridian's staffing model.`,
   },
   // 10 — Case
   {
     id: "chk_10_01",
     page: 10,
     section: "10.1 Reference deployment",
-    text: `A regional parcel carrier (name withheld) deployed Lumen across chat and email in 2025. Within six months the assistant handled ${pct(OPS.referenceDeflection)} of incoming queries end to end.`,
+    text: `A regional parcel carrier (name withheld) deployed ZenoHosp across chat and email in 2025. Within six months the assistant handled ${pct(OPS.referenceDeflection)} of incoming queries end to end.`,
     entities: [pct(OPS.referenceDeflection)],
   },
   {
@@ -273,14 +273,14 @@ const RAW: ChunkSeed[] = [
     id: "chk_11_02",
     page: 11,
     section: "11.2 Liability",
-    text: `Except for breaches of confidentiality or data-protection obligations, each party's aggregate liability arising out of or in connection with this agreement, whether in contract, tort (including negligence) or otherwise, shall not exceed the fees paid or payable by Northwind in the twelve (12) months immediately preceding the event giving rise to the claim, and neither party shall be liable for any indirect, incidental, special or consequential loss, including loss of profit, revenue or goodwill.`,
+    text: `Except for breaches of confidentiality or data-protection obligations, each party's aggregate liability arising out of or in connection with this agreement, whether in contract, tort (including negligence) or otherwise, shall not exceed the fees paid or payable by Meridian in the twelve (12) months immediately preceding the event giving rise to the claim, and neither party shall be liable for any indirect, incidental, special or consequential loss, including loss of profit, revenue or goodwill.`,
     entities: ["12-month fee cap"],
   },
   {
     id: "chk_11_03",
     page: 11,
     section: "11.3 Termination",
-    text: `Either party may terminate for material breach not remedied within 30 days. On termination Lumen returns or deletes Northwind data within 30 days and provides a full export on request.`,
+    text: `Either party may terminate for material breach not remedied within 30 days. On termination ZenoHosp returns or deletes Meridian data within 30 days and provides a full export on request.`,
     entities: ["30-day cure", "30-day deletion"],
   },
   {
@@ -295,7 +295,7 @@ const RAW: ChunkSeed[] = [
     id: "chk_12_01",
     page: 12,
     section: "12.1 Next steps",
-    text: `Proposed next steps: a technical deep-dive with Northwind's CTO office, a commercial review with finance and procurement, and contract signature to allow kickoff on 11 January 2027.`,
+    text: `Proposed next steps: a technical deep-dive with Meridian's CTO office, a commercial review with finance and procurement, and contract signature to allow kickoff on 11 January 2027.`,
     entities: ["kickoff 11 Jan 2027"],
     kind: "list",
   },
@@ -320,14 +320,14 @@ const ADDENDUM: ChunkSeed[] = [
     id: "chk_ad_02",
     page: 13,
     section: "A.2 Payback model",
-    text: `Payback model (assumptions supplied by Northwind finance): avoiding ${MONEY.avoidedHires} planned peak-season hires at a loaded cost of ${inr(MONEY.loadedCostPerAgentPerYear)} each saves ${inr(ANNUAL_SAVINGS_V2)} a year. Against a Year-1 cost of ${inr(YEAR1_TOTAL)}, payback is about ${PAYBACK_MONTHS} months after go-live. No headcount reduction is assumed.`,
+    text: `Payback model (assumptions supplied by Meridian finance): avoiding ${MONEY.avoidedHires} planned peak-season hires at a loaded cost of ${inr(MONEY.loadedCostPerAgentPerYear)} each saves ${inr(ANNUAL_SAVINGS_V2)} a year. Against a Year-1 cost of ${inr(YEAR1_TOTAL)}, payback is about ${PAYBACK_MONTHS} months after go-live. No headcount reduction is assumed.`,
     entities: [inr(ANNUAL_SAVINGS_V2), inr(YEAR1_TOTAL), `${PAYBACK_MONTHS} months`],
   },
   {
     id: "chk_ad_03",
     page: 13,
     section: "A.3 Data residency",
-    text: `All Northwind data, including conversation logs and embeddings, is stored and processed in data centres located in India (Mumbai primary, Hyderabad disaster recovery). No data leaves India without Northwind's written approval.`,
+    text: `All Meridian data, including conversation logs and embeddings, is stored and processed in data centres located in India (Mumbai primary, Hyderabad disaster recovery). No data leaves India without Meridian's written approval.`,
     entities: ["India-only residency"],
   },
   {
@@ -371,7 +371,7 @@ const pages: SourcePage[] = [
 export const SOURCE_DOCUMENT: SourceDocument = {
   id: DOC_ID,
   title: PROPOSAL_TITLE,
-  filename: "Northwind_Lumen_Support_AI_Proposal_v3.pdf",
+  filename: "Meridian_ZenoHosp_Proposal_v3.pdf",
   mimeType: "application/pdf",
   sizeBytes: 2_480_000,
   pageCount: 12,

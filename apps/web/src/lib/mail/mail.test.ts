@@ -26,7 +26,7 @@ const pages: Page[] = [
   },
 ];
 
-const base = { brochureTitle: "AI Support Proposal", company: "Lumen", recipientOrg: "Northwind", pages, link: "https://x.test/b/northwind?role=cfo", senderName: "Kavya" };
+const base = { brochureTitle: "AI Support Proposal", company: "ZenoHosp", recipientOrg: "Meridian", pages, link: "https://x.test/b/northwind?role=cfo", senderName: "Kavya" };
 
 describe("email suggestions from brochure content", () => {
   it("uses the pages tagged for the role, and their figures", () => {

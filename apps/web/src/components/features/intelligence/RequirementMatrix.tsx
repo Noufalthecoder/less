@@ -10,7 +10,7 @@ import { SourceRef } from "./SourceRef";
 
 export type MatrixView = "source" | "revised";
 
-/** Landing role tile (icon + warm tint) for a Northwind stakeholder role. */
+/** Landing role tile (icon + warm tint) for a Meridian stakeholder role. */
 export function RoleTile({ role, size = "md" }: { role: StakeholderRoleId; size?: "sm" | "md" }) {
   const r = roleById(role);
   const t = TINT[r.tint];

@@ -73,7 +73,7 @@ export interface ChatPanelProps {
   onCitationClick?: (c: Citation) => void;
   /** Offered when the source does not answer a question. */
   onShareWithSeller?: (localId: string) => void;
-  /** "Lumen" — used in "Send this question to Lumen's team". */
+  /** "ZenoHosp" — used in "Send this question to ZenoHosp's team". */
   sellerName?: string;
   /** Starter questions shown before the first message. */
   suggestions?: string[];

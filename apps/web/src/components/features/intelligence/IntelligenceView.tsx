@@ -39,7 +39,7 @@ export function IntelligenceView({ docId, badge }: { docId: string; badge?: Reac
             {badge}
           </div>
           <p className="mt-1 text-[13.5px] leading-relaxed text-lx-muted">
-            What each person on Northwind&apos;s buying committee needs to know, and whether the proposal establishes it. Every status links to the exact
+            What each person on Meridian&apos;s buying committee needs to know, and whether the proposal establishes it. Every status links to the exact
             passage behind it.
           </p>
         </div>

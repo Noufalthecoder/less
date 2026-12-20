@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Plus, Sparkles, X } from "lucide-react";
+import { Building2, Check, Plus, Sparkles, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { createContext, type ReactNode, useContext, useMemo, useState } from "react";
 
@@ -8,8 +8,8 @@ import { Dialog } from "@/components/sim/ui/Dialog";
 import { SimButton } from "@/components/sim/ui/Button";
 import { roleTint } from "@/components/sim/ui/RoleChip";
 import type { StakeholderRoleId } from "@/lib/sim/types";
-import { useZhPendingUpdate } from "@/lib/sim/store";
-import { ZH_DOC_ID, ZH_PAGE_COUNT, ZH_ROLES, type ZhRoleId } from "@/lib/sim/zenohosp/constants";
+import { useSimStore, useZhPendingUpdate } from "@/lib/sim/store";
+import { cleanClient, ZH_DOC_ID, ZH_PAGE_COUNT, ZH_ROLES, zhBrochureName, type ZhRoleId } from "@/lib/sim/zenohosp/constants";
 import { ZH_UPDATE, ZH_UPDATE_CHUNKS } from "@/lib/sim/zenohosp/updates";
 import { cn } from "@/lib/utils";
 
@@ -57,6 +57,11 @@ const TINT_KEY: Record<ZhRoleId, StakeholderRoleId> = { ceo: "ceo", pm: "pm", de
 function GenerateDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
   const router = useRouter();
   const update = useZhPendingUpdate();
+  // The client is usually a hospital; a new version starts from the one already stored.
+  const storedClient = useSimStore((s) => s.zenohosp.generation?.client ?? "");
+  const [client, setClient] = useState(storedClient);
+  const [clientTouched, setClientTouched] = useState(false);
+  const clientName = cleanClient(client);
   const [roles, setRoles] = useState<ZhRoleId[]>(ALL);
   const [keywords, setKeywords] = useState<string[]>(() => keywordsFor(ALL));
   const [draft, setDraft] = useState("");
@@ -82,15 +87,20 @@ function GenerateDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (
   };
 
   const n = roles.length;
-  const summary =
-    n === 0
+  const ready = n > 0 && !!clientName;
+  const summary = !clientName
+    ? "Enter the client hospital"
+    : n === 0
       ? "Choose at least one stakeholder"
-      : `${n} brochure${n > 1 ? "s" : ""} · ${n > 1 ? "one per stakeholder" : `for the ${ZH_ROLES.find((r) => r.id === roles[0])!.label}`} · ${update ? `v2: v1 + ${ZH_UPDATE_CHUNKS.length} new passages` : `from ${ZH_PAGE_COUNT} pages`}`;
+      : `${zhBrochureName(clientName)} · ${n} brochure${n > 1 ? "s" : ""} · ${n > 1 ? "one per stakeholder" : `for the ${ZH_ROLES.find((r) => r.id === roles[0])!.label}`} · ${update ? `v2: v1 + ${ZH_UPDATE_CHUNKS.length} new passages` : `from ${ZH_PAGE_COUNT} pages`}`;
 
   const submit = () => {
-    if (!n) return;
+    if (!ready) {
+      setClientTouched(true);
+      return;
+    }
     onOpenChange(false);
-    router.push(generatingHref({ doc: ZH_DOC_ID, roles, keywords, update }));
+    router.push(generatingHref({ doc: ZH_DOC_ID, roles, keywords, update, client: clientName }));
   };
 
   return (
@@ -112,7 +122,7 @@ function GenerateDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (
           <SimButton variant="ghost" onClick={() => onOpenChange(false)}>
             Cancel
           </SimButton>
-          <SimButton variant="accent" onClick={submit} disabled={!n}>
+          <SimButton variant="accent" onClick={submit} disabled={!ready}>
             <Sparkles aria-hidden /> {update ? `Generate v2${n > 1 ? ` · ${n} brochures` : ""}` : n > 1 ? `Generate ${n} brochures` : "Generate brochure"}
           </SimButton>
         </>
@@ -125,6 +135,41 @@ function GenerateDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (
         }}
         className="space-y-6"
       >
+        <div>
+          <label htmlFor="zh-client" className="text-[13.5px] font-semibold text-lx-ink">
+            Client
+          </label>
+          <p className="mt-0.5 text-[12.5px] text-lx-muted">The hospital you are pitching to. Saved as {zhBrochureName(clientName || "<client>")}.</p>
+          <div
+            className={cn(
+              "mt-3 flex h-10 items-center gap-2 rounded-xl border bg-white px-3 focus-within:ring-2 focus-within:ring-lx-accent/40",
+              clientTouched && !clientName ? "border-red-300" : "border-lx-line",
+            )}
+          >
+            <Building2 className="size-4 shrink-0 text-lx-muted" aria-hidden />
+            <input
+              id="zh-client"
+              value={client}
+              onChange={(e) => setClient(e.target.value)}
+              onBlur={() => setClientTouched(true)}
+              placeholder="e.g. Meridian Multispeciality Hospital"
+              autoComplete="organization"
+              autoFocus
+              required
+              maxLength={80}
+              aria-invalid={clientTouched && !clientName}
+              aria-describedby={clientTouched && !clientName ? "zh-client-error" : undefined}
+              className="h-full w-full min-w-0 bg-transparent text-[14px] text-lx-ink placeholder:text-lx-muted/70 focus:outline-none"
+              data-testid="generate-client"
+            />
+          </div>
+          {clientTouched && !clientName && (
+            <p id="zh-client-error" className="mt-1.5 text-[12px] text-red-600">
+              Enter the client&apos;s name to generate.
+            </p>
+          )}
+        </div>
+
         <fieldset>
           <legend className="text-[13.5px] font-semibold text-lx-ink">Who is this for?</legend>
           <p className="mt-0.5 text-[12.5px] text-lx-muted">Each stakeholder gets their own brochure, in the order they read.</p>

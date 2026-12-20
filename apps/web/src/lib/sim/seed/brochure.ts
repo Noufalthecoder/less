@@ -138,7 +138,7 @@ const solution: Page = {
     h("blk_so_h", "Automated answers for routine queries, full context for agents", ["chk_03_01"]),
     p(
       "blk_so_text",
-      `<p>The Lumen assistant answers customers directly from Northwind's order, shipment and billing data and a curated policy knowledge base. Every answer cites the record or policy it used.</p><p>When the assistant cannot resolve a case, the agent gets a suggested reply, a case summary and the shipment timeline inside the desk they already use.</p>`,
+      `<p>The ZenoHosp assistant answers customers directly from Meridian's order, shipment and billing data and a curated policy knowledge base. Every answer cites the record or policy it used.</p><p>When the assistant cannot resolve a case, the agent gets a suggested reply, a case summary and the shipment timeline inside the desk they already use.</p>`,
       ["chk_03_01", "chk_03_02"],
     ),
     table(
@@ -201,16 +201,16 @@ const rollout = (v: 1 | 2): Page => ({
       "blk_ro_v_golive",
       "progress",
       "Go-live bar",
-      [{ label: "Answer accuracy needed on the agreed test set", value: 92, note: "Plus sign-off from Northwind's project owner" }],
+      [{ label: "Answer accuracy needed on the agreed test set", value: 92, note: "Plus sign-off from Meridian's project owner" }],
       ["chk_06_04"],
       { unit: "%", max: 100 },
     ),
     ul(
       "blk_ro_resp",
       [
-        "Northwind: a project owner, API access, two subject-matter experts (~6 h/week each) and pilot agents",
-        "Lumen: two train-the-trainer sessions and self-paced material",
-        "Change management within Northwind's support teams stays with Northwind",
+        "Meridian: a project owner, API access, two subject-matter experts (~6 h/week each) and pilot agents",
+        "ZenoHosp: two train-the-trainer sessions and self-paced material",
+        "Change management within Meridian's support teams stays with Meridian",
       ],
       ["chk_06_02", "chk_06_03"],
     ),
@@ -218,7 +218,7 @@ const rollout = (v: 1 | 2): Page => ({
       "blk_ro_golive",
       "info",
       "Go-live criteria",
-      "Go-live proceeds when the pilot reaches at least 92% answer accuracy on the agreed test set and Northwind's project owner signs off.",
+      "Go-live proceeds when the pilot reaches at least 92% answer accuracy on the agreed test set and Meridian's project owner signs off.",
       ["chk_06_04"],
     ),
     table(
@@ -278,7 +278,7 @@ const V1_PAGES: Page[] = [
       h("blk_ov_h", "Resolve routine support queries automatically — and give agents full context for the rest", ["chk_01_01"]),
       p(
         "blk_ov_text",
-        `<p>Lumen Support AI proposes an AI support-automation platform for Northwind Logistics. It answers routine shipment, delivery and billing queries across chat, email and messaging, and hands complex cases to agents with full context.</p>`,
+        `<p>ZenoHosp proposes an AI support-automation platform for Meridian Multispeciality Hospital. It answers routine shipment, delivery and billing queries across chat, email and messaging, and hands complex cases to agents with full context.</p>`,
         ["chk_01_01"],
       ),
       metric("blk_ov_m_tickets", "Tickets per month", num(OPS.ticketsPerMonth), ["chk_01_02"], undefined, `Handled by ${OPS.supportAgents} agents today`),
@@ -423,7 +423,7 @@ const V2_PAGES: Page[] = [
         [
           ["Data residency", "Stored and processed in India — Mumbai primary, Hyderabad disaster recovery"],
           ["Encryption", "TLS 1.2+ in transit, AES-256 at rest"],
-          ["Model training", "Northwind data is never used to train shared models"],
+          ["Model training", "Meridian data is never used to train shared models"],
           ["Access", "SAML 2.0 SSO, role-based access, audit log of admin actions"],
           ["Assurance", "ISO/IEC 27001; annual third-party penetration test (summary under NDA)"],
         ],
@@ -433,7 +433,7 @@ const V2_PAGES: Page[] = [
         "blk_se_callout",
         "success",
         "Includes logs and embeddings",
-        "Conversation logs and embeddings are covered by the same residency commitment. No data leaves India without Northwind's written approval.",
+        "Conversation logs and embeddings are covered by the same residency commitment. No data leaves India without Meridian's written approval.",
         ["chk_ad_03"],
       ),
     ],
@@ -512,7 +512,7 @@ const V2_PAGES: Page[] = [
         "blk_im_assumptions",
         "warning",
         "Assumptions",
-        `Savings assume ${MONEY.avoidedHires} planned peak-season hires are avoided at ${inr(MONEY.loadedCostPerAgentPerYear)} loaded cost each (Northwind finance figures). No headcount reduction is assumed. Containment means conversations resolved without an agent.`,
+        `Savings assume ${MONEY.avoidedHires} planned peak-season hires are avoided at ${inr(MONEY.loadedCostPerAgentPerYear)} loaded cost each (Meridian finance figures). No headcount reduction is assumed. Containment means conversations resolved without an agent.`,
         ["chk_ad_02", "chk_09_02"],
       ),
       {

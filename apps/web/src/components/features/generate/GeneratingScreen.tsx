@@ -60,6 +60,7 @@ export function GeneratingScreen({ roles, keywords, update = false, client = "" 
   const router = useRouter();
   const reduce = useReduceMotion();
   const zhGenerate = useSimStore((s) => s.zhGenerate);
+  const storedClient = useSimStore((s) => s.zenohosp.generation?.client ?? "");
   const [t, setT] = useState(0);
   const finished = useRef(false);
 
@@ -83,6 +84,8 @@ export function GeneratingScreen({ roles, keywords, update = false, client = "" 
   const n = picked.length;
   const phase = t >= T.ready ? 3 : t >= T.process ? 2 : t >= T.input ? 1 : 0;
   const brochures = `${n} brochure${n > 1 ? "s" : ""}`;
+  // "Create new version" keeps the client the brochures were first generated for.
+  const folderName = zhBrochureName(client || storedClient);
 
   const headline = [
     update ? `v1 + ${ZH_UPDATE_CHUNKS.length} new passages. ${brochures}.` : `${ZH_PAGE_COUNT} pages. ${brochures}.`,

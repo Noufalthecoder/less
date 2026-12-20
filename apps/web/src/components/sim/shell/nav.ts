@@ -43,9 +43,10 @@ export interface Crumb {
 }
 
 /** Breadcrumb for an /app pathname. Doc/brochure ids map to friendly titles. */
-export function breadcrumbFor(pathname: string): Crumb[] {
+/** `folderNames` overrides a folder's static name, e.g. the ZenoHosp folder shown as "ZenoHosp_<client>". */
+export function breadcrumbFor(pathname: string, folderNames: Record<string, string> = {}): Crumb[] {
   const parts = pathname.replace(/\/+$/, "").split("/").filter(Boolean); // ["app", ...]
-  const crumbs: Crumb[] = [{ label: "Lumen Support AI", href: "/app" }];
+  const crumbs: Crumb[] = [{ label: "ZenoHosp", href: "/app" }];
   if (parts.length <= 1) return [...crumbs, { label: "Home", href: "/app" }];
   let href = "/app";
   for (let i = 1; i < parts.length; i++) {
@@ -54,13 +55,13 @@ export function breadcrumbFor(pathname: string): Crumb[] {
     const prev = parts[i - 1];
     let label = SEGMENT_LABEL[seg] ?? seg;
     if (seg === "folder" && prev === "brochures") continue; // /app/brochures/folder/[id] → "Brochures / ZenoHosp"
-    if (prev === "documents") label = seg === DOC_ID ? "Northwind proposal (PDF)" : seg === ZH_DOC_ID ? "ZenoHosp brochure (PDF)" : "Document";
-    if (prev === "folder") label = FOLDERS.find((f) => f.id === seg)?.name ?? "Folder";
+    if (prev === "documents") label = seg === DOC_ID ? "Meridian proposal (PDF)" : seg === ZH_DOC_ID ? "ZenoHosp brochure (PDF)" : "Document";
+    if (prev === "folder") label = folderNames[seg] ?? FOLDERS.find((f) => f.id === seg)?.name ?? "Folder";
     if (prev === "brochures" && seg !== "generating" && seg !== "updates") {
       const zh = ZH_ROLES.find((r) => r.brochureId === seg);
       const folder = zh ? FOLDERS.find((f) => f.brochureIds.includes(seg)) : undefined;
-      if (folder) crumbs.push({ label: folder.name, href: `/app/brochures/folder/${folder.id}` });
-      label = seg === BROCHURE_ID ? "Northwind proposal" : zh ? (zh.id === "general" ? "General brochure" : `For the ${zh.label}`) : "Brochure";
+      if (folder) crumbs.push({ label: folderNames[folder.id] ?? folder.name, href: `/app/brochures/folder/${folder.id}` });
+      label = seg === BROCHURE_ID ? "Meridian proposal" : zh ? (zh.id === "general" ? "General brochure" : `For the ${zh.label}`) : "Brochure";
     }
     crumbs.push({ label, href });
   }
