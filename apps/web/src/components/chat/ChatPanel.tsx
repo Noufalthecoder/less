@@ -14,6 +14,7 @@ import {
   Volume2,
   VolumeX,
   PanelLeftClose,
+  PhoneCall,
   SendHorizontal,
   Sparkles,
   Square,
@@ -31,6 +32,7 @@ import type { VoiceControls } from "./useVoiceAgent";
 import { type Comparison, comparePage, type PageInsights, pageInsights, readFileText } from "./page-insights";
 import { CompareCard, VisualiseCard } from "./PageTools";
 import { AudioOverviewCard, VideoOverviewCard } from "./MediaTools";
+import { type CallQuestion, useVoiceCall, VoiceCallBar } from "./VoiceCall";
 
 /** Sent by the Summarise chip: the answer stays short. */
 export const SUMMARISE_PROMPT = "Summarise this page in 3 short bullet points, one line each.";
@@ -89,6 +91,8 @@ export interface ChatPanelProps {
   page?: Page;
   /** Open a visualisation in the large side view (like an artifact). */
   onOpenVisual?: (insights: PageInsights) => void;
+  /** Who the reader is ("CEO"); the asking side of the simulated voice call. */
+  askerLabel?: string;
 }
 
 /** Heuristic: did the answer say the source is silent? (The API also flags `unsupported`.) */
@@ -332,6 +336,7 @@ export function ChatPanel({
   onOpenVisual,
   videoUrl,
   videoTitle,
+  askerLabel = "reader",
 }: ChatPanelProps) {
   const [draft, setDraft] = React.useState("");
   const [tools, setTools] = React.useState<ToolCard[]>([]);
@@ -380,6 +385,33 @@ export function ChatPanel({
     const el = scrollRef.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [messages, tools]);
+
+  // Voice call: ask a question through the normal chat and wait for the finished answer.
+  const waiter = React.useRef<{ after: number; resolve: (text: string) => void } | null>(null);
+  const latestChat = React.useRef({ messages, onAsk });
+  React.useEffect(() => {
+    latestChat.current = { messages, onAsk };
+    const w = waiter.current;
+    const last = messages[messages.length - 1];
+    if (w && messages.length >= w.after && last?.role === "assistant" && last.status !== "streaming") {
+      waiter.current = null;
+      w.resolve(last.status === "error" ? "" : last.text);
+    }
+  }, [messages, onAsk]);
+  const askAndWait = React.useCallback(
+    (q: string) =>
+      new Promise<string>((resolve) => {
+        waiter.current?.resolve("");
+        waiter.current = { after: latestChat.current.messages.length + 2, resolve };
+        latestChat.current.onAsk(q);
+      }),
+    [],
+  );
+  const callQuestions: CallQuestion[] = [
+    ...(suggestions ?? []).slice(0, 2).map((q) => ({ say: q })),
+    ...(page ? [{ say: "Can you summarise this page for me?", send: SUMMARISE_PROMPT }] : []),
+  ];
+  const call = useVoiceCall({ ask: askAndWait, questions: callQuestions, sellerName, askerLabel, pageTitle: page?.title });
 
   const send = (q: string) => {
     if (!q.trim() || pending || disabled) return;
@@ -487,6 +519,7 @@ export function ChatPanel({
           </p>
         )}
         {voice?.micState === "recording" && <p className="text-xs text-lx-muted">Listening… tap the mic again to send.</p>}
+        <VoiceCallBar call={call} askerLabel={askerLabel} sellerName={sellerName} />
         {page && (
           <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Page tools">
             <Chip icon={<FileText className="size-3.5 text-pink-500" />} onClick={() => send(SUMMARISE_PROMPT)} disabled={disabled || pending}>
@@ -509,6 +542,14 @@ export function ChatPanel({
             </Chip>
             <Chip icon={<Video className="size-3.5 text-emerald-500" />} onClick={() => addTool({ kind: "video" })}>
               Video overview
+            </Chip>
+            <Chip
+              icon={<PhoneCall className="size-3.5 text-rose-500" />}
+              onClick={call.active ? call.stop : call.start}
+              disabled={!call.active && (disabled || pending)}
+              label={call.active ? "End the voice call" : "Start a voice call: questions asked and answered aloud"}
+            >
+              {call.active ? "End call" : "Voice agent"}
             </Chip>
           </div>
         )}

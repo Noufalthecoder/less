@@ -415,6 +415,7 @@ export function ReaderExperience({
       onOpenVisual={setVisual}
       videoUrl={videoFor(shareToken)}
       videoTitle={headerTitle}
+      askerLabel={who}
     />
   );
 
