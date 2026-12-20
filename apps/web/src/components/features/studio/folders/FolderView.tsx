@@ -11,7 +11,7 @@ import { downloadBrochure } from "@/lib/brochure-export";
 import { cn } from "@/lib/utils";
 import { brochureHref, brochureMeta, editHref } from "../lib/brochure-meta";
 import { brochureStatus, timeAgo, usePublishedVersions, versionState } from "../lib/status";
-import { ReleaseDialog } from "../ReleaseDialog";
+import { PublishDrawer } from "../publish/PublishDrawer";
 import { StakeholderChip } from "../StakeholderChip";
 import { NewVersionCard } from "./NewVersionCard";
 
@@ -124,7 +124,7 @@ export function FolderView({ folderId }: { folderId: string }) {
         </>
       )}
 
-      {releaseId && <ReleaseDialog brochureId={releaseId} open onOpenChange={(o) => !o && setReleaseId(null)} />}
+      {releaseId && <PublishDrawer brochureId={releaseId} open onOpenChange={(o) => !o && setReleaseId(null)} />}
     </div>
   );
 }

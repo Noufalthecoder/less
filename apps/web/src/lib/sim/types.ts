@@ -417,6 +417,24 @@ export interface PublishSettings {
   analytics: "off" | "anonymous" | "pseudonymous";
   allowVoice: boolean;
   shareUnresolvedWithAuthor: boolean;
+  /** Publish drawer options (absent on settings saved before the drawer existed). */
+  distribution?: DistributionSettings;
+}
+
+export interface DistributionSettings {
+  destination: "public" | "restricted" | "embed";
+  access: "anyone" | "emails" | "invited";
+  /** Readers allowed when access is "emails". */
+  allowedEmails: string[];
+  passwordProtected: boolean;
+  /** Demo only: kept in this browser's storage, not a real secret. */
+  password: string;
+  disableDownload: boolean;
+  disablePrint: boolean;
+  personalisedJourneys: boolean;
+  contextualChat: boolean;
+  includeLatestApproved: boolean;
+  keepPreviousInternal: boolean;
 }
 
 // ------------------------------------------------------------------ activity & connectors
