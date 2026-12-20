@@ -11,7 +11,7 @@ import { Eyebrow, RiseLines, WRAP } from "./parts";
 import { EASE_MOVE, Thread } from "./scene";
 
 /** The curtain preloader clears at ~1s; hero motion starts just after it. */
-const PRE = 1.95; // hero waits for the card-deck preloader curtain (globals.css .lp-pre-bg wipe at 1.8s)
+const PRE = 0.15; // small lead-in after first paint (no preloader)
 
 /* ---------------------------------------------------------------- letter scramble */
 
@@ -61,7 +61,7 @@ function Scramble({ text, className, every = 4200, start = 0 }: { text: string; 
 
 /* ---------------------------------------------------------------- particle field */
 
-const TONES = ["#fffaf4", "#ffe0c8", "#f6c19c"];
+const TONES = ["#ffffff", "#d9f1f6", "#a9dde8"];
 
 interface P {
   x: number;
@@ -178,7 +178,7 @@ function Field({ anchors }: { anchors: React.RefObject<(HTMLDivElement | null)[]
         cube(p, alpha);
       }
       ctx.globalAlpha = 1;
-      ctx.strokeStyle = "#eb5027";
+      ctx.strokeStyle = "#0f9ab3";
       ctx.lineWidth = 1;
       for (let i = 0; i + 1 < ps.length; i += 7) {
         const a = ps[i]!;

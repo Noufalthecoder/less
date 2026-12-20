@@ -6,15 +6,8 @@ import { ArrowRight } from "lucide-react";
 import { EASE, useReduceMotion } from "@/components/home/motion";
 
 import { block, Cluster, Iso } from "./cubes";
-import { Rise, SectionHead, WRAP } from "./parts";
+import { SectionHead, WRAP } from "./parts";
 import { Scene, Thread, useSeg } from "./scene";
-
-const STEPS = [
-  { t: "Understand the source", d: "Extract claims, capabilities, evidence, risks and requirements." },
-  { t: "Understand the audience", d: "Identify stakeholder roles, priorities and unanswered questions." },
-  { t: "Build the experience", d: "Generate a tailored, navigable brochure from the same source of truth." },
-  { t: "Keep it accountable", d: "Link generated claims to source evidence and flag what is missing." },
-];
 
 /** What the source breaks into (step 01), and where each fragment lands (stage %). */
 const PARTS = [
@@ -58,8 +51,8 @@ function Ray({ p, part, i }: { p: MotionValue<number>; part: (typeof PARTS)[numb
   const d = `M${HUB.x} ${HUB.y} L${part.x} ${part.y - 4}`;
   return (
     <>
-      <motion.path d={d} fill="none" stroke="#eb5027" strokeWidth={1} vectorEffect="non-scaling-stroke" style={{ pathLength: draw }} />
-      <motion.path d={d} fill="none" stroke="#eb5027" strokeWidth={3} vectorEffect="non-scaling-stroke" className="lp-ray" style={{ opacity: live }} />
+      <motion.path d={d} fill="none" stroke="#0f9ab3" strokeWidth={1} vectorEffect="non-scaling-stroke" style={{ pathLength: draw }} />
+      <motion.path d={d} fill="none" stroke="#0f9ab3" strokeWidth={3} vectorEffect="non-scaling-stroke" className="lp-ray" style={{ opacity: live }} />
     </>
   );
 }
@@ -174,26 +167,13 @@ function Static() {
 
 export function Product() {
   return (
-    <section id="product" className="scroll-mt-20 border-t border-lp-line bg-lp-canvas pt-24 pb-24 md:pt-32 md:pb-32">
+    <section id="product" className="scroll-mt-20 bg-lp-canvas pt-16 pb-10 md:pt-20">
       <div className={WRAP}>
         <SectionHead eyebrow="Meet LESS." title="Your content. Reimagined for every audience." />
       </div>
 
-      <Scene screens={3.2} stage={Burst} fallback={<Static />} />
+      <Scene screens={2.2} stage={Burst} fallback={<Static />} />
 
-      <div className={WRAP}>
-        <ol className="mt-16 grid gap-x-8 md:grid-cols-2 lg:mt-4 lg:grid-cols-4">
-          {STEPS.map((s, i) => (
-            <Rise key={s.t} delay={i * 0.08}>
-              <li className="border-t border-lp-line py-5">
-                <span className="font-mono text-xs text-lp-accent-ink">0{i + 1}</span>
-                <p className="mt-2 text-lg font-medium tracking-tight text-lp-ink">{s.t}</p>
-                <p className="mt-1 text-sm leading-6 text-lp-muted">{s.d}</p>
-              </li>
-            </Rise>
-          ))}
-        </ol>
-      </div>
     </section>
   );
 }

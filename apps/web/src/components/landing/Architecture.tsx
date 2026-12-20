@@ -6,16 +6,11 @@ import * as React from "react";
 import { useReduceMotion } from "@/components/home/motion";
 import { cn } from "@/lib/utils";
 
-import { block, Cluster, type G, Iso, MorphCube } from "./cubes";
-import { Crop, Rise, SectionHead, WRAP } from "./parts";
+import { block, type G, Iso, MorphCube } from "./cubes";
+import { SectionHead, WRAP } from "./parts";
 import { Scene, Thread, useSeg } from "./scene";
 
 const FLOW = ["Source files", "Extraction", "Structured knowledge", "Evidence retrieval", "Stakeholder experience", "Reader interaction", "Furrow AI insights"];
-const DEPLOY = [
-  { k: "Cloud workspace", d: "Managed authoring, publishing, and AI services." },
-  { k: "Private deployment", d: "Controlled environment for organisations with stricter data requirements." },
-  { k: "Model flexibility", d: "Hosted models, customer-provided keys, or local inference where supported." },
-];
 
 /* ---------------------------------------------------------------- the morph */
 
@@ -116,34 +111,8 @@ function Drip() {
   return (
     <div ref={ref} aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[260px]">
       <svg className="size-full" viewBox="0 0 1000 260" preserveAspectRatio="none">
-        <motion.path d={d} fill="#fff8f1" />
+        <motion.path d={d} fill="#ffffff" />
       </svg>
-    </div>
-  );
-}
-
-/** Rays from the three deployment cards converge into one block under them. */
-function Converge() {
-  const reduce = useReduceMotion();
-  const ref = React.useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 90%", "start 45%"] });
-  const draw = useTransform(scrollYProgress, [0, 1], [reduce ? 1 : 0, 1]);
-  const lines = ["M16.6 0 C16.6 50, 50 40, 50 100", "M50 0 L50 100", "M83.3 0 C83.3 50, 50 40, 50 100"];
-  return (
-    <div ref={ref} aria-hidden className="relative hidden h-40 sm:block">
-      <svg className="absolute inset-0 size-full" viewBox="0 0 100 100" preserveAspectRatio="none">
-        {lines.map((l) => (
-          <React.Fragment key={l}>
-            <motion.path d={l} fill="none" stroke="#eb5027" strokeWidth={1} vectorEffect="non-scaling-stroke" style={{ pathLength: draw }} />
-            <motion.path d={l} fill="none" stroke="#eb5027" strokeWidth={3} vectorEffect="non-scaling-stroke" className="lp-ray" style={{ opacity: draw }} />
-          </React.Fragment>
-        ))}
-      </svg>
-      <div className="absolute top-full left-1/2">
-        <Iso className="top-6 left-0">
-          <Cluster cells={block(2)} s={20} />
-        </Iso>
-      </div>
     </div>
   );
 }
@@ -151,13 +120,8 @@ function Converge() {
 /* ---------------------------------------------------------------- section */
 
 export function Architecture() {
-  const reduce = useReduceMotion();
-  const rail = React.useRef<HTMLOListElement>(null);
-  const { scrollYProgress } = useScroll({ target: rail, offset: ["start 75%", "end 55%"] });
-  const fill = useTransform(scrollYProgress, [0, 1], [0, 1]);
-
   return (
-    <section id="architecture" className="relative scroll-mt-20 bg-lp-dark pb-24 text-white md:pb-32">
+    <section id="architecture" className="relative scroll-mt-20 bg-lp-dark pb-10 text-white">
       <Drip />
       <div className={cn(WRAP, "relative pt-28 md:pt-40")}>
         <div aria-hidden className="pointer-events-none absolute top-24 left-1/2 hidden -translate-x-1/2 lg:block">
@@ -165,55 +129,10 @@ export function Architecture() {
             <span key={r} className="absolute rounded-full border border-white/[0.06]" style={{ width: r * 2, height: r * 2, left: -r, top: -r + 120 }} />
           ))}
         </div>
-        <SectionHead
-          dark
-          className="relative mx-auto text-center lg:[&_p]:mx-auto"
-          eyebrow="Under the surface"
-          title="Useful AI. Controlled by your content."
-          lead="LESS. combines document understanding, retrieval, generation, and interaction around a governed source of truth."
-        />
+        <SectionHead dark className="relative mx-auto text-center lg:[&_p]:mx-auto" eyebrow="Under the surface" title="Useful AI. Controlled by your content." />
       </div>
 
-      <Scene screens={5.5} stage={Morph} fallback={null} />
-
-      <div className={WRAP}>
-        <div className="mt-20 grid gap-12 lg:mt-10 lg:grid-cols-12">
-          <div className="lg:col-span-5">
-            <p className="font-mono text-[11px] tracking-[0.18em] text-white/50 uppercase">Conceptual flow</p>
-            <ol ref={rail} className="relative mt-6 ml-2 space-y-6 pl-8">
-              <span aria-hidden className="absolute top-1 bottom-1 left-0 w-px bg-lp-dark-line" />
-              <motion.span aria-hidden className="absolute top-1 bottom-1 left-0 w-px origin-top bg-lp-accent" style={reduce ? undefined : { scaleY: fill }} />
-              {FLOW.map((f, i) => (
-                <Rise key={f} delay={i * 0.04} y={8}>
-                  <li className="relative text-[1.05rem] text-white/90">
-                    <span aria-hidden className="absolute top-2 -left-[2.2rem] size-2 -translate-x-px rounded-full bg-lp-accent ring-4 ring-lp-dark" />
-                    <span className="mr-3 font-mono text-xs text-white/40">0{i + 1}</span>
-                    {f}
-                  </li>
-                </Rise>
-              ))}
-            </ol>
-          </div>
-
-          <div className="lg:col-span-7">
-            <p className="font-mono text-[11px] tracking-[0.18em] text-white/50 uppercase">Deployment direction</p>
-            <div className="mt-6 grid gap-4 sm:grid-cols-3">
-              {DEPLOY.map((d, i) => (
-                <Rise key={d.k} delay={i * 0.1}>
-                  <Crop className="h-full text-white">
-                    <div className="flex h-full min-h-[11rem] flex-col justify-between border border-lp-dark-line p-5">
-                      <p className="text-xl leading-tight font-medium tracking-tight text-white">{d.k}</p>
-                      <p className="mt-6 text-sm leading-6 text-white/60">{d.d}</p>
-                    </div>
-                  </Crop>
-                </Rise>
-              ))}
-            </div>
-            <Converge />
-            <p className="mt-24 text-xs text-white/45">Local inference is hardware- and model-dependent.</p>
-          </div>
-        </div>
-      </div>
+      <Scene screens={3.2} stage={Morph} fallback={null} />
     </section>
   );
 }

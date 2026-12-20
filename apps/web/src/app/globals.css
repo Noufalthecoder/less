@@ -321,9 +321,8 @@ html:has(.sea-root) { scroll-behavior: smooth; }
 @keyframes sea-float { 0%, 100% { transform: translate3d(0, 0, 0) rotate(var(--r, 0deg)); } 50% { transform: translate3d(0, -12px, 0) rotate(var(--r, 0deg)); } }
 .sea-float { animation: sea-float var(--fd, 6s) ease-in-out infinite; animation-delay: var(--fdl, 0s); }
 
-/* Scroll reveal (components/sea/Reveal.tsx sets data-in once visible) */
-.sea-rv { opacity: 0; transform: translate3d(0, 28px, 0) scale(0.985); transition: opacity 0.9s var(--ease-out), transform 0.9s var(--ease-out); transition-delay: var(--d, 0s); }
-.sea-rv[data-in] { opacity: 1; transform: none; }
+/* In-view gate (components/sea/Reveal.tsx sets data-in once visible): content is always shown — no pop-in — but its
+   small looping visuals only start playing once on screen. */
 .sea-rv:not([data-in]) * { animation-play-state: paused !important; }
 
 /* Small looping visuals */
@@ -352,5 +351,29 @@ html:has(.sea-root) { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) {
   html:has(.sea-root) { scroll-behavior: auto; }
   .sea-root *, .sea-root *::before, .sea-root *::after { animation: none !important; transition: none !important; }
-  .sea-rv { opacity: 1; transform: none; }
 }
+
+/* The cube scenes (components/landing/*) re-skinned for the sea page: same components, sea palette. */
+.sea-root {
+  --color-lp-canvas: #f5fbfc;
+  --color-lp-ink: #0a2540;
+  --color-lp-muted: #4b6478;
+  --color-lp-surface: #e2f2f6;
+  --color-lp-line: #d5e8ee;
+  --color-lp-accent: #0f9ab3;
+  --color-lp-accent-ink: #0b7d93;
+  --color-lp-accent-soft: #dff3f7;
+  --color-lp-dark: #0b3d5c;
+  --color-lp-dark-line: #1d5878;
+  --color-lp-heat: #ff6b4a;
+}
+.sea-root .lp-face { border-color: rgb(10 60 90 / 0.12); }
+.sea-root .lp-face-top { background: #ffffff; }
+.sea-root .lp-face-a { background: #d9f1f6; }
+.sea-root .lp-face-b { background: #a9dde8; }
+.sea-root .lp-face-accent.lp-face-top { background: #7fdcea; border-color: rgb(10 60 90 / 0.2); }
+.sea-root .lp-face-accent.lp-face-a { background: #0f9ab3; }
+.sea-root .lp-face-accent.lp-face-b { background: #0b6f86; }
+.sea-root #architecture .lp-face-top { background: #e8f8fb; }
+.sea-root #architecture .lp-face-a { background: #9fdbe7; }
+.sea-root #architecture .lp-face-b { background: #5fbfd2; }

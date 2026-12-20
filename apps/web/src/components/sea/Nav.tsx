@@ -23,9 +23,9 @@ export function SeaLogo({ className = "size-7" }: { className?: string }) {
 }
 
 const LINKS = [
-  { href: "#how", label: "How it works" },
-  { href: "#lenses", label: "Product" },
-  { href: "#features", label: "Features" },
+  { href: "#product", label: "Product" },
+  { href: "#lenses", label: "Stakeholders" },
+  { href: "#architecture", label: "Architecture" },
   { href: "#pricing", label: "Pricing" },
 ];
 
