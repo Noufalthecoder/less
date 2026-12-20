@@ -35,7 +35,7 @@ export function EvidenceChip({ chunkId, onClick, className }: { chunkId: string;
             side="top"
             sideOffset={6}
             collisionPadding={12}
-            className="z-[60] max-w-sm rounded-lg border border-lx-line bg-white p-3 text-left shadow-[0_8px_30px_-12px_rgba(30,25,20,0.25)]"
+            className="z-[60] max-w-sm rounded-lg border border-lx-line bg-white p-3 text-left shadow-[0_8px_30px_-12px_rgba(10,37,64,0.25)]"
           >
             <div className="mb-1 text-[10.5px] font-medium uppercase tracking-[0.06em] text-lx-accent-ink">
               {chunk?.origin === "author_addendum" ? "Author addendum" : "Source passage"} · {label}

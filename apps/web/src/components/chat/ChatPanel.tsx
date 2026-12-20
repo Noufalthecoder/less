@@ -179,7 +179,7 @@ function AssistantMessage({
   const notSpecified = isNotSpecified(msg);
   const offerShare = !!onShareWithSeller && (notSpecified || msg.feedback === "unclear");
   return (
-    <div className="rounded-xl border border-lx-line bg-white p-3.5 text-sm shadow-[0_1px_0_rgba(30,25,20,0.03)]">
+    <div className="rounded-xl border border-lx-line bg-white p-3.5 text-sm shadow-[0_1px_0_rgba(10,37,64,0.03)]">
       {msg.status === "streaming" && !msg.text ? (
         <span className="inline-flex items-center gap-2 text-lx-muted">
           <Loader2 className="size-4 animate-spin" aria-hidden /> Reading the proposal…

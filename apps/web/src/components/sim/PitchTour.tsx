@@ -79,7 +79,7 @@ export function PitchTour({ showWhenInactive = true }: { showWhenInactive?: bool
             animate={{ opacity: 1, y: 0 }}
             exit={reduce ? undefined : { opacity: 0, y: 6 }}
             transition={{ duration: 0.16 }}
-            className="pointer-events-auto w-[340px] max-w-full rounded-xl border border-lx-line bg-white p-4 shadow-[0_12px_40px_-16px_rgba(30,25,20,0.3)]"
+            className="pointer-events-auto w-[340px] max-w-full rounded-xl border border-lx-line bg-white p-4 shadow-[0_12px_40px_-16px_rgba(10,37,64,0.3)]"
           >
             <div className="mb-1 flex items-center justify-between gap-2">
               <span className="text-[10.5px] font-medium uppercase tracking-[0.08em] text-lx-accent-ink">
@@ -122,7 +122,7 @@ export function PitchTour({ showWhenInactive = true }: { showWhenInactive?: bool
         <div
           role="toolbar"
           aria-label="Presenter tour"
-          className="pointer-events-auto flex items-center gap-0.5 rounded-full border border-lx-line bg-white/95 p-1 text-[12.5px] shadow-[0_6px_24px_-12px_rgba(30,25,20,0.35)] backdrop-blur"
+          className="pointer-events-auto flex items-center gap-0.5 rounded-full border border-lx-line bg-white/95 p-1 text-[12.5px] shadow-[0_6px_24px_-12px_rgba(10,37,64,0.35)] backdrop-blur"
         >
           <button type="button" onClick={() => go(tour.step - 1)} disabled={tour.step === 0} aria-label="Previous step (←)" className="grid size-7 place-items-center rounded-full text-lx-ink hover:bg-lx-canvas disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent/40">
             <ChevronLeft className="size-4" aria-hidden />
@@ -155,7 +155,7 @@ export function PitchTour({ showWhenInactive = true }: { showWhenInactive?: bool
             startTour(Math.max(0, here));
             if (here < 0) router.push(TOUR_STEPS[0]!.route);
           }}
-          className="pointer-events-auto flex items-center gap-1.5 rounded-full border border-lx-line bg-white/90 px-3 py-1.5 text-[12px] font-medium text-lx-muted shadow-[0_4px_16px_-10px_rgba(30,25,20,0.3)] backdrop-blur hover:text-lx-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent/40"
+          className="pointer-events-auto flex items-center gap-1.5 rounded-full border border-lx-line bg-white/90 px-3 py-1.5 text-[12px] font-medium text-lx-muted shadow-[0_4px_16px_-10px_rgba(10,37,64,0.3)] backdrop-blur hover:text-lx-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent/40"
         >
           <Presentation className="size-3.5" aria-hidden />
           Presenter tour

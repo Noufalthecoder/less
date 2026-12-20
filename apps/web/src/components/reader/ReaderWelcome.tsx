@@ -69,7 +69,7 @@ export function ReaderWelcome({
           <span>Prepared for {buyerName}</span>
         </div>
 
-        <div className="overflow-hidden rounded-2xl border border-lx-line bg-white shadow-[0_1px_2px_rgba(30,25,20,0.04),0_12px_40px_-20px_rgba(30,25,20,0.18)]">
+        <div className="overflow-hidden rounded-2xl border border-lx-line bg-white shadow-[0_1px_2px_rgba(10,37,64,0.04),0_12px_40px_-20px_rgba(10,37,64,0.18)]">
           <div className="border-b border-lx-line px-6 pb-6 pt-7 sm:px-9 sm:pt-9">
             <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-lx-accent-ink">Interactive proposal</p>
             <h1 className="mt-3 text-balance text-[1.7rem] font-semibold leading-[1.15] tracking-tight text-lx-ink sm:text-[2.1rem]">

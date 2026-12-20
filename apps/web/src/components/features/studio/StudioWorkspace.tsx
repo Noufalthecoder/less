@@ -97,7 +97,7 @@ export function StudioWorkspace({ brochureId, variant = "classic", initialPageId
   const hydrated = useSimHydrated();
   const meta = brochureMeta(brochureId);
   const brochureTitle = meta?.title ?? brochureId;
-  const theme = meta?.theme ?? { primary: "#C23A14", font: "Geist" };
+  const theme = meta?.theme ?? { primary: "#0B7D93", font: "Geist" };
   const roleOptions = meta?.roleOptions ?? [];
   const chat = variant === "chat";
   const publish = usePublishSettings(brochureId);
@@ -759,7 +759,7 @@ export function StudioWorkspace({ brochureId, variant = "classic", initialPageId
         onConfirm={confirmUnlock}
       >
         <label className="flex items-start gap-2 text-[13px] leading-5 text-lx-ink">
-          <input type="checkbox" checked={unlockAck} onChange={(e) => setUnlockAck(e.target.checked)} className="mt-0.5 size-3.5 accent-[#C23A14]" />
+          <input type="checkbox" checked={unlockAck} onChange={(e) => setUnlockAck(e.target.checked)} className="mt-0.5 size-3.5 accent-[#0B7D93]" />
           I&apos;m the author of this brochure and accept responsibility for changes to approved content.
         </label>
       </ConfirmDialog>

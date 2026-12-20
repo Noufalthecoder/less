@@ -124,7 +124,7 @@ Role labels in `share.roles` match `Page.role_tags` (`"CEO"`, `"CFO"`, `"CTO"`, 
 
 ## Visual rules (keep the product coherent)
 
-1. **Calm and precise.** Canvas `bg-lx-canvas` (#FFFBF0); content on white cards (`Section`) with hairline `border-lx-line`, `rounded-xl`, no heavy shadows, no gradients.
+1. **Calm and precise.** Canvas `bg-lx-canvas` (#F5FBFC); content on white cards (`Section`) with hairline `border-lx-line`, `rounded-xl`, no heavy shadows, no gradients.
 2. **Type.** Ink `text-lx-ink` for content, `text-lx-muted` for secondary. Page title 24px semibold; section titles 14px semibold; body 13–14px. Numbers `tabular-nums`.
 3. **Accent sparingly.** `bg-lx-accent` only for the single primary action of a screen; `text-lx-accent-ink` for small accent text (eyebrows, links). Never accent body text.
 4. **Status colours.** Use `StatusPill` / `SeverityPill` — don't invent new reds/greens. Positive deltas emerald-700, negative `text-lx-accent-ink`.

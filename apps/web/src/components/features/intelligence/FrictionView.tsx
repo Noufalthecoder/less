@@ -214,7 +214,7 @@ function Filters({ filter, setFilter }: { filter: FrictionFilter; setFilter: (f:
               onClick={() => toggleCat(c)}
               className={cn(
                 "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-[12px] transition-colors",
-                on ? "border-lx-ink bg-white text-lx-ink shadow-[0_0_0_1px_#1e1914]" : "border-lx-line bg-white text-lx-ink/75 hover:border-[#e4d5b7]",
+                on ? "border-lx-ink bg-white text-lx-ink shadow-[0_0_0_1px_#0a2540]" : "border-lx-line bg-white text-lx-ink/75 hover:border-[#b2dae9]",
                 FOCUS_RING,
               )}
             >
@@ -255,7 +255,7 @@ function Filters({ filter, setFilter }: { filter: FrictionFilter; setFilter: (f:
             type="checkbox"
             checked={!filter.showResolved}
             onChange={(e) => setFilter({ ...filter, showResolved: !e.target.checked })}
-            className="size-4 rounded border-lx-line accent-[#1e1914]"
+            className="size-4 rounded border-lx-line accent-[#0a2540]"
           />
           Open only
         </label>
@@ -457,7 +457,7 @@ function FindingMark({
       className={cn(
         "cursor-pointer scroll-mt-24 rounded-[4px] px-0.5 py-px text-lx-ink transition-[background-color,box-shadow] duration-200 [box-decoration-break:clone] [-webkit-box-decoration-break:clone]",
         "focus-visible:outline-none",
-        active && "shadow-[0_0_0_1.5px_rgba(30,25,20,0.55)]",
+        active && "shadow-[0_0_0_1.5px_rgba(10,37,64,0.55)]",
         dim && !active && "opacity-60",
       )}
       style={{ backgroundColor: active ? t.markActive : t.mark }}

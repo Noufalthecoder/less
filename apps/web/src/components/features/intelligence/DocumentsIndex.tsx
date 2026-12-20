@@ -111,7 +111,7 @@ export function DocumentsIndex() {
         data-testid="intel-dropzone"
         className={cn(
           "flex flex-col items-start gap-3 rounded-xl border border-dashed px-4 py-4 transition-colors sm:flex-row sm:items-center",
-          dragging ? "border-lx-accent bg-lx-cream/60" : "border-[#E4D5B7] bg-white/60",
+          dragging ? "border-lx-accent bg-lx-cream/60" : "border-[#B2DAE9] bg-white/60",
         )}
       >
         <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-lx-cream text-lx-accent-ink" aria-hidden>

@@ -25,7 +25,7 @@ function TierCard({ tier }: { tier: PricingTier }) {
       id={tier.id}
       aria-labelledby={`${tier.id}-name`}
       className={cn(
-        "flex flex-col rounded-2xl border bg-white p-6 shadow-[0_1px_0_rgba(30,25,20,0.03)]",
+        "flex flex-col rounded-2xl border bg-white p-6 shadow-[0_1px_0_rgba(10,37,64,0.03)]",
         tier.highlight ? "border-lx-accent ring-1 ring-lx-accent" : "border-lx-line",
         enterprise && "lg:col-span-full",
       )}

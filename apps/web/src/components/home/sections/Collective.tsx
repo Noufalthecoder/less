@@ -56,11 +56,11 @@ const PATHS = [
     const c = CONCEPTS.find((k) => k.id === p.via)!;
     return { id: `p-${p.id}`, d: curve(p.x, p.y, c.x, c.y, i % 2 ? 0.5 : -0.5), color: TINT[p.tint].hex, delay: 0.2 + i * 0.1 };
   }),
-  ...CONCEPTS.map((c, i) => ({ id: `c-${c.id}`, d: curve(c.x, c.y, C.x, C.y, i % 2 ? -0.4 : 0.4), color: "#FF6A3D", delay: 0.9 + i * 0.1 })),
+  ...CONCEPTS.map((c, i) => ({ id: `c-${c.id}`, d: curve(c.x, c.y, C.x, C.y, i % 2 ? -0.4 : 0.4), color: "#3CC6D9", delay: 0.9 + i * 0.1 })),
   // a few secondary threads: perspectives touch more than one concept
-  { id: "x1", d: curve(150, 150, 900, 230, -0.12), color: "#F6A98E", delay: 1.2 },
+  { id: "x1", d: curve(150, 150, 900, 230, -0.12), color: "#A9DDE8", delay: 1.2 },
   { id: "x2", d: curve(330, 680, 930, 560, 0.2), color: "#F2B65A", delay: 1.3 },
-  { id: "x3", d: curve(1110, 140, 380, 230, 0.1), color: "#FFD9CC", delay: 1.4 },
+  { id: "x3", d: curve(1110, 140, 380, 230, 0.1), color: "#CDEEF4", delay: 1.4 },
 ];
 
 export function Collective() {
@@ -100,14 +100,14 @@ function Field() {
           <defs>
             <radialGradient id="col-core" cx="50%" cy="50%" r="50%">
               <stop offset="0" stopColor="#FFFFFF" />
-              <stop offset="0.35" stopColor="#FFEFC9" />
+              <stop offset="0.35" stopColor="#D5EBF3" />
               <stop offset="0.7" stopColor="#F9C1A6" stopOpacity="0.55" />
-              <stop offset="1" stopColor="#F6A98E" stopOpacity="0" />
+              <stop offset="1" stopColor="#A9DDE8" stopOpacity="0" />
             </radialGradient>
           </defs>
           {/* faint contour rings — generative backdrop */}
           {[120, 190, 270, 360].map((r, i) => (
-            <ellipse key={r} cx={C.x} cy={C.y} rx={r * 1.25} ry={r} stroke="#EB5027" strokeOpacity={0.07 - i * 0.012} strokeDasharray={i % 2 ? "2 8" : undefined} />
+            <ellipse key={r} cx={C.x} cy={C.y} rx={r * 1.25} ry={r} stroke="#0F9AB3" strokeOpacity={0.07 - i * 0.012} strokeDasharray={i % 2 ? "2 8" : undefined} />
           ))}
           {PATHS.map((p, i) => (
             <g key={p.id}>
@@ -123,7 +123,7 @@ function Field() {
                 transition={{ duration: 1.6, ease: EASE, delay: p.delay }}
               />
               {live && (
-                <circle r={p.id.startsWith("x") ? 2 : 3} fill={p.id.startsWith("c-") ? "#EB5027" : p.color}>
+                <circle r={p.id.startsWith("x") ? 2 : 3} fill={p.id.startsWith("c-") ? "#0F9AB3" : p.color}>
                   <animateMotion dur={`${5 + (i % 4) * 1.3}s`} begin={`${2 + i * 0.35}s`} repeatCount="indefinite" path={p.d} />
                 </circle>
               )}
@@ -140,7 +140,7 @@ function Field() {
             transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
           >
             <div className="relative size-[300px]">
-              <div className="absolute inset-0 rounded-full bg-[conic-gradient(from_200deg,#FFD9CC,#F6A98E,#FFE9A8,#FFF4D9,#FFE7D6,#FFD9CC)] opacity-70 blur-2xl" />
+              <div className="absolute inset-0 rounded-full bg-[conic-gradient(from_200deg,#CDEEF4,#A9DDE8,#BFEAF2,#E6F4F7,#E3F5F9,#CDEEF4)] opacity-70 blur-2xl" />
               <svg viewBox="0 0 300 300" className="absolute inset-0">
                 <circle cx="150" cy="150" r="140" fill="url(#col-core)" />
               </svg>
@@ -260,7 +260,7 @@ function MobileFlow() {
       </div>
       <FlowLine reduce={reduce} />
       <div className="relative mx-auto grid size-56 place-items-center">
-        <div className="absolute inset-0 rounded-full bg-[conic-gradient(from_200deg,#FFD9CC,#F6A98E,#FFE9A8,#FFF4D9,#FFE7D6,#FFD9CC)] opacity-60 blur-2xl" />
+        <div className="absolute inset-0 rounded-full bg-[conic-gradient(from_200deg,#CDEEF4,#A9DDE8,#BFEAF2,#E6F4F7,#E3F5F9,#CDEEF4)] opacity-60 blur-2xl" />
         <div className="absolute inset-8 rounded-full bg-white/75 shadow-[0_20px_60px_-20px_rgba(235,80,39,0.5)]" />
         <p className="relative text-center text-xl leading-tight font-semibold tracking-[-0.03em]">
           Shared
@@ -277,7 +277,7 @@ function FlowLine({ reduce }: { reduce: boolean }) {
     <svg viewBox="0 0 40 64" className="mx-auto my-3 h-16 w-10" fill="none">
       <motion.path
         d="M20 0 C 6 20, 34 40, 20 64"
-        stroke="#FF6A3D"
+        stroke="#3CC6D9"
         strokeOpacity=".6"
         strokeWidth="1.4"
         initial={reduce ? false : { pathLength: 0 }}

@@ -214,14 +214,14 @@ function Links({
             x2={n.x}
             y2={n.y}
           >
-            <stop offset="0" stopColor="#F6A98E" />
-            <stop offset="0.6" stopColor="#F6A98E" />
-            <stop offset="1" stopColor="#EB5027" />
+            <stop offset="0" stopColor="#A9DDE8" />
+            <stop offset="0.6" stopColor="#A9DDE8" />
+            <stop offset="1" stopColor="#0F9AB3" />
           </linearGradient>
         ))}
         <radialGradient id={`${uid}-p`}>
-          <stop offset="0" stopColor="#FF6A3D" stopOpacity="0.55" />
-          <stop offset="1" stopColor="#FF6A3D" stopOpacity="0" />
+          <stop offset="0" stopColor="#3CC6D9" stopOpacity="0.55" />
+          <stop offset="1" stopColor="#3CC6D9" stopOpacity="0" />
         </radialGradient>
       </defs>
 
@@ -235,7 +235,7 @@ function Links({
             key={`${a}-${b}`}
             d={curve(A, B, bend)}
             fill="none"
-            stroke="#F6A98E"
+            stroke="#A9DDE8"
             strokeWidth={1}
             strokeDasharray="2 6"
             vectorEffect="non-scaling-stroke"
@@ -257,7 +257,7 @@ function Links({
               <path
                 d={d}
                 fill="none"
-                stroke="#FF6A3D"
+                stroke="#3CC6D9"
                 strokeOpacity={0.16}
                 strokeWidth={10}
                 strokeLinecap="round"
@@ -284,7 +284,7 @@ function Links({
                 <circle r={mobile ? 18 : 9} fill={`url(#${uid}-p)`} opacity="0">
                   <Travel pid={pid} i={i} />
                 </circle>
-                <circle r={mobile ? 6.5 : 3.2} fill="#EB5027" opacity="0">
+                <circle r={mobile ? 6.5 : 3.2} fill="#0F9AB3" opacity="0">
                   <Travel pid={pid} i={i} />
                 </circle>
               </g>
@@ -401,7 +401,7 @@ function StakeholderNode({
             >
               <span
                 className={cn(
-                  "grid size-[2.2em] place-items-center rounded-full bg-white/90 shadow-[0_1px_2px_rgba(30,25,20,0.06)]",
+                  "grid size-[2.2em] place-items-center rounded-full bg-white/90 shadow-[0_1px_2px_rgba(10,37,64,0.06)]",
                   tint.ink,
                 )}
               >

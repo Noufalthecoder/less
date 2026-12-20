@@ -121,7 +121,7 @@ function EditorOutline() {
 
 function EditorCanvas({ live, reduce }: { live: boolean; reduce: boolean }) {
   return (
-    <div className="relative bg-[radial-gradient(circle_at_1px_1px,rgba(30,25,20,0.07)_1px,transparent_0)] [background-size:18px_18px] p-5 sm:p-8 md:p-10">
+    <div className="relative bg-[radial-gradient(circle_at_1px_1px,rgba(10,37,64,0.07)_1px,transparent_0)] [background-size:18px_18px] p-5 sm:p-8 md:p-10">
       <div className="mx-auto max-w-[560px] space-y-4">
         {/* selected heading block */}
         <div className="relative rounded-xl p-3 ring-[1.5px] ring-lx-accent-bright">
@@ -155,8 +155,8 @@ function EditorCanvas({ live, reduce }: { live: boolean; reduce: boolean }) {
             <div className="absolute -bottom-10 -left-6 size-36 rounded-full bg-white/50 blur-xl" />
             <div className="absolute top-5 right-6 size-10 rounded-full bg-white/80" />
             <svg viewBox="0 0 160 110" className="relative h-full min-h-[120px] w-full" aria-hidden preserveAspectRatio="none">
-              <path d="M0 90 C 40 60, 70 80, 100 58 S 150 50, 160 44 L160 110 L0 110Z" fill="#FF6A3D" fillOpacity=".35" />
-              <path d="M0 100 C 50 82, 90 96, 160 74 L160 110 L0 110Z" fill="#EB5027" fillOpacity=".45" />
+              <path d="M0 90 C 40 60, 70 80, 100 58 S 150 50, 160 44 L160 110 L0 110Z" fill="#3CC6D9" fillOpacity=".35" />
+              <path d="M0 100 C 50 82, 90 96, 160 74 L160 110 L0 110Z" fill="#0F9AB3" fillOpacity=".45" />
             </svg>
             <MonoTag className="absolute bottom-2 left-3 text-white">Image</MonoTag>
           </div>
@@ -214,7 +214,7 @@ function ChartBars({ reduce }: { reduce: boolean }) {
           width="22"
           height={h}
           rx="5"
-          fill={i === 5 ? "#EB5027" : "#F6A98E"}
+          fill={i === 5 ? "#0F9AB3" : "#A9DDE8"}
           fillOpacity={i === 5 ? 1 : 0.45}
           style={{ transformBox: "fill-box", originY: 1 }}
           initial={reduce ? false : { scaleY: 0 }}

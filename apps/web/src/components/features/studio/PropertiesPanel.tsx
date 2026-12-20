@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { Btn, SectionLabel } from "./ui";
 
 const field =
-  "w-full rounded-md border border-lx-line bg-white px-2.5 text-[13px] text-lx-ink placeholder:text-lx-muted/70 focus-visible:border-[#e2cfa9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent-ink/25 disabled:bg-lx-canvas disabled:text-lx-muted";
+  "w-full rounded-md border border-lx-line bg-white px-2.5 text-[13px] text-lx-ink placeholder:text-lx-muted/70 focus-visible:border-[#a6d4e5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent-ink/25 disabled:bg-lx-canvas disabled:text-lx-muted";
 
 function Field({ label, children, id }: { label: string; children: React.ReactNode; id: string }) {
   return (
@@ -99,7 +99,7 @@ export function PropertiesPanel({
               disabled={dis}
               checked={block.content.ordered}
               onChange={(e) => set({ ...block, content: { ...block.content, ordered: e.target.checked } }, "ordered")}
-              className="size-3.5 accent-[#1e1914]"
+              className="size-3.5 accent-[#0a2540]"
             />
             Numbered list
           </label>

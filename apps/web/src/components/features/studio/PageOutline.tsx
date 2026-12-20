@@ -35,7 +35,7 @@ function OutlineRow({ page, index, active, inPath, dragDisabled, canDelete, onSe
       style={{ transform: CSS.Transform.toString(transform), transition }}
       className={cn(
         "group relative flex items-stretch rounded-md transition-colors",
-        active ? "bg-white shadow-[0_1px_2px_rgba(30,25,20,0.06)] ring-1 ring-inset ring-[#ead9b6]" : "hover:bg-white/70",
+        active ? "bg-white shadow-[0_1px_2px_rgba(10,37,64,0.06)] ring-1 ring-inset ring-[#b6dcea]" : "hover:bg-white/70",
         isDragging && "z-10 shadow-lg",
         inPath === false && "opacity-55",
       )}

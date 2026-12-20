@@ -44,7 +44,7 @@ export function Dialog({
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-lx-ink/25 backdrop-blur-[2px]" />
         <DialogPrimitive.Content
           className={cn(
-            "fixed left-1/2 top-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-lx-line bg-white shadow-[0_24px_80px_-24px_rgba(30,25,20,0.35)] focus:outline-none",
+            "fixed left-1/2 top-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-lx-line bg-white shadow-[0_24px_80px_-24px_rgba(10,37,64,0.35)] focus:outline-none",
             widths[size],
             className,
           )}

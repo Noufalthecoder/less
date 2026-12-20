@@ -58,7 +58,7 @@ export function SeaLenses() {
 
   return (
     <section id="lenses" className="relative scroll-mt-24 overflow-hidden bg-white py-16 md:py-20">
-      <div aria-hidden className="absolute top-1/2 -right-40 h-[560px] w-[560px] -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(60_198_217/0.18),transparent)]" />
+      <div aria-hidden className="absolute top-1/2 -right-40 h-[560px] w-[560px] -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(255_106_61/0.18),transparent)]" />
       <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-6 lg:grid-cols-[0.8fr_1.2fr]">
         <Reveal>
           <p className="text-sm font-semibold text-sea-teal">One source, many lenses</p>
@@ -100,7 +100,7 @@ export function SeaLenses() {
         </Reveal>
 
         <Reveal delay={0.1}>
-          <div className="rounded-[28px] border border-sea-line bg-white shadow-[0_40px_90px_-40px_rgb(10_37_64/0.45)]" role="tabpanel">
+          <div className="rounded-[28px] border border-sea-line bg-white shadow-[0_40px_90px_-40px_rgb(30_25_20/0.45)]" role="tabpanel">
             <div className="flex items-center gap-1.5 border-b border-sea-line px-5 py-3.5">
               {["#ff6b4a", "#f5c04a", "#3cc6d9"].map((c) => (
                 <span key={c} className="size-2.5 rounded-full" style={{ background: c, opacity: 0.8 }} />

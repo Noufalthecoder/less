@@ -45,7 +45,7 @@ export function FindingDrawer({
         <DialogPrimitive.Content
           aria-describedby={undefined}
           className={cn(
-            "fixed z-50 flex flex-col overflow-hidden bg-white shadow-[0_24px_80px_-24px_rgba(30,25,20,0.35)] focus:outline-none",
+            "fixed z-50 flex flex-col overflow-hidden bg-white shadow-[0_24px_80px_-24px_rgba(10,37,64,0.35)] focus:outline-none",
             "inset-x-0 bottom-0 max-h-[88dvh] rounded-t-2xl border-t border-lx-line",
             "sm:inset-x-auto sm:top-0 sm:right-0 sm:bottom-0 sm:max-h-none sm:w-[460px] sm:rounded-none sm:border-t-0 sm:border-l",
           )}

@@ -48,7 +48,7 @@ export function MiniBrochure({ lens, className, style, grow = true }: { lens: Le
   return (
     <div
       className={cn(
-        "flex w-[230px] flex-col gap-3 rounded-[22px] border border-white/80 bg-white/90 p-4 shadow-[0_30px_60px_-28px_rgb(10_37_64/0.45),0_2px_6px_-2px_rgb(10_37_64/0.08)] backdrop-blur",
+        "flex w-[230px] flex-col gap-3 rounded-[22px] border border-white/80 bg-white/90 p-4 shadow-[0_30px_60px_-28px_rgb(30_25_20/0.45),0_2px_6px_-2px_rgb(30_25_20/0.08)] backdrop-blur",
         className,
       )}
       style={style}

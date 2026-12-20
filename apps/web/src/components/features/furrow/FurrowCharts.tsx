@@ -10,15 +10,15 @@ import { countByCategory, countBySeverity, frictionByPage } from "./model";
 
 /** Chart tokens. Severity / readiness use the app's status hues (validated: no adjacent pair under ΔE 12 for CVD). */
 export const FC = {
-  ink: "#1E1914",
-  axis: "#6E665C",
-  grid: "#F0E6D2",
+  ink: "#0A2540",
+  axis: "#4B6478",
+  grid: "#D5E8EE",
   surface: "#FFFFFF",
   bar: "#E58A52",
-  barMuted: "#F3D2BC",
+  barMuted: "#C2E2ED",
   high: "#D7261E",
   medium: "#D99A1E",
-  low: "#8F877F",
+  low: "#73909B",
   addressed: "#2F8A4E",
   partial: "#D99A1E",
   gap: "#D7261E",
@@ -41,7 +41,7 @@ function Tile({ title, hint, children, className }: { title: string; hint?: Reac
 function TipBox({ active, payload, render }: { active?: boolean; payload?: { payload: unknown }[]; render: (row: never) => ReactNode }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-lg border border-lx-line bg-white px-3 py-2 text-xs shadow-[0_8px_24px_-12px_rgba(30,25,20,0.25)]">
+    <div className="rounded-lg border border-lx-line bg-white px-3 py-2 text-xs shadow-[0_8px_24px_-12px_rgba(10,37,64,0.25)]">
       {render(payload[0]!.payload as never)}
     </div>
   );
@@ -235,7 +235,7 @@ export function ReadinessBars({ rows }: { rows: ReadinessRow[] }) {
 
 // ------------------------------------------------------------------ friction by page (heat strip)
 
-const HEAT = ["#FBF6EA", "#FBE3DC", "#F6BFB2", "#EE8F7C", "#D7261E"] as const;
+const HEAT = ["#F0F8FA", "#FBE3DC", "#F6BFB2", "#EE8F7C", "#D7261E"] as const;
 const heatStep = (score: number) => (score === 0 ? 0 : score <= 1 ? 1 : score <= 2 ? 2 : score <= 4 ? 3 : 4);
 
 export function PageStrip({ findings, pageCount, onPage }: { findings: FurrowFinding[]; pageCount: number; onPage?: (page: number) => void }) {

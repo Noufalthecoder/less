@@ -142,7 +142,7 @@ export function AiEditPanel({
             }}
             rows={3}
             placeholder="e.g. Reduce the text while preserving all commitments"
-            className="mt-1 w-full resize-none rounded-md border border-lx-line bg-white px-3 py-2 text-[13px] leading-5 text-lx-ink placeholder:text-lx-muted/70 focus-visible:border-[#e2cfa9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent-ink/25"
+            className="mt-1 w-full resize-none rounded-md border border-lx-line bg-white px-3 py-2 text-[13px] leading-5 text-lx-ink placeholder:text-lx-muted/70 focus-visible:border-[#a6d4e5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent-ink/25"
           />
           <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="Suggested instructions">
             {PROMPT_SUGGESTIONS.map((s) => (
@@ -153,7 +153,7 @@ export function AiEditPanel({
                     setInstruction(s.instruction);
                     inputRef.current?.focus();
                   }}
-                  className="rounded-full border border-lx-line bg-white px-2.5 py-1 text-[11.5px] text-lx-ink transition-colors hover:border-[#e6d6b8] hover:bg-lx-canvas"
+                  className="rounded-full border border-lx-line bg-white px-2.5 py-1 text-[11.5px] text-lx-ink transition-colors hover:border-[#b5dbe9] hover:bg-lx-canvas"
                   title={s.instruction}
                 >
                   {s.label}
@@ -237,7 +237,7 @@ export function AiEditPanel({
                   type="checkbox"
                   checked={reviewed}
                   onChange={(e) => setReviewed(e.target.checked)}
-                  className="mt-0.5 size-3.5 accent-[#C23A14]"
+                  className="mt-0.5 size-3.5 accent-[#0B7D93]"
                 />
                 I&apos;ve reviewed the flagged values and approve this change as the author.
               </label>

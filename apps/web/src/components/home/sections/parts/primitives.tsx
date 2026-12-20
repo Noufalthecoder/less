@@ -65,9 +65,9 @@ export function WindowFrame({
     >
       <div className="flex items-center gap-3 border-b border-lx-line/80 bg-lx-canvas/80 px-4 py-3">
         <div aria-hidden className="flex gap-1.5">
-          <span className="size-2.5 rounded-full bg-[#FFD9CC]" />
-          <span className="size-2.5 rounded-full bg-[#FFE9A8]" />
-          <span className="size-2.5 rounded-full bg-[#FFD9CC]" />
+          <span className="size-2.5 rounded-full bg-[#CDEEF4]" />
+          <span className="size-2.5 rounded-full bg-[#BFEAF2]" />
+          <span className="size-2.5 rounded-full bg-[#CDEEF4]" />
         </div>
         <div className="mx-auto flex min-w-0 items-center gap-2 rounded-full bg-white px-3 py-1 font-mono text-[10.5px] text-lx-muted shadow-[0_0_0_1px_rgba(240,230,210,1)]">
           <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-lx-accent-bright" />

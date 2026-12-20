@@ -110,7 +110,7 @@ function FilterChip({ active, onClick, children }: { active: boolean; onClick: (
       onClick={onClick}
       className={cn(
         "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[12.5px] transition-colors",
-        active ? "border-lx-ink bg-lx-ink text-white" : "border-lx-line bg-white text-lx-ink/80 hover:border-[#e4d5b7]",
+        active ? "border-lx-ink bg-lx-ink text-white" : "border-lx-line bg-white text-lx-ink/80 hover:border-[#b2dae9]",
         FOCUS_RING,
       )}
     >

@@ -505,7 +505,7 @@ export const ZH_SIM_BROCHURES: SimBrochure[] = ZH_ROLES.map((r) => ({
   id: r.brochureId,
   documentId: ZH_DOC_ID,
   title: `ZenoHosp for the ${r.label}`,
-  theme: { primary: "#C23A14", font: "Geist" },
+  theme: { primary: "#0B7D93", font: "Geist" },
   createdAt: GENERATED_AT,
   liveVersion: 0,
 }));

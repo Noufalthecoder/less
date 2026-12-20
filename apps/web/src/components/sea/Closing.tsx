@@ -32,7 +32,7 @@ export function SeaPricing() {
                 className={cn(
                   "relative flex h-full flex-col rounded-[28px] border p-7 transition-[transform,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1",
                   t.highlight
-                    ? "border-transparent bg-gradient-to-b from-sea-deep to-sea-ink text-white shadow-[0_40px_80px_-36px_rgb(11_61_92/0.8)]"
+                    ? "border-transparent bg-gradient-to-b from-sea-deep to-sea-ink text-white shadow-[0_40px_80px_-36px_rgb(42_22_16/0.8)]"
                     : "border-sea-line bg-sea-foam text-sea-ink",
                 )}
               >
@@ -88,7 +88,7 @@ export function SeaCta() {
           { fill: "#ffffff", dur: 21, height: "58%", shape: 0 },
         ]}
       />
-      <div aria-hidden className="absolute bottom-0 left-1/2 -z-10 h-[500px] w-[900px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(60_198_217/0.3),transparent)]" />
+      <div aria-hidden className="absolute bottom-0 left-1/2 -z-10 h-[500px] w-[900px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(255_106_61/0.3),transparent)]" />
       <Reveal className="relative mx-auto max-w-3xl px-6 text-center">
         <h2 className="text-[clamp(40px,6.5vw,80px)] leading-[0.98] font-semibold tracking-[-0.045em]">
           Make every
@@ -119,7 +119,7 @@ export function SeaFooter() {
     <footer className="border-t border-white/10 bg-sea-ink py-10 text-white/60">
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 px-6 text-sm md:flex-row">
         <div className="flex items-center gap-2 text-white">
-          <SeaLogo className="size-6" />
+          <SeaLogo className="size-6" onDark />
           <span className="font-semibold">
             LESS<span className="text-sea-coral">.</span>
           </span>

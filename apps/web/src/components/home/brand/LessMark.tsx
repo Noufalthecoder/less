@@ -6,7 +6,18 @@ import { cn } from "@/lib/utils";
  * LESS. symbol — one source point fanning into three overlapping lenses ("one source, many views").
  * Overlaps deepen where views agree. `bare` drops the source point (for large decorative use). Pure SVG, scales with font-size via `className` (default 1em).
  */
-export function LessMark({ className, title, bare = false }: { className?: string; title?: string; bare?: boolean }) {
+export function LessMark({
+  className,
+  title,
+  bare = false,
+  onDark = false,
+}: {
+  className?: string;
+  title?: string;
+  bare?: boolean;
+  /** Light source point, for dark backgrounds. */
+  onDark?: boolean;
+}) {
   const id = useId().replace(/:/g, "");
   const petal = "M20 35 C 12.5 27, 12.5 15, 20 5 C 27.5 15, 27.5 27, 20 35 Z";
   return (
@@ -19,16 +30,16 @@ export function LessMark({ className, title, bare = false }: { className?: strin
     >
       <defs>
         <linearGradient id={`${id}-a`} x1="20" y1="5" x2="20" y2="35" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#FF6A3D" />
-          <stop offset="1" stopColor="#EB5027" />
+          <stop offset="0" stopColor="#3CC6D9" />
+          <stop offset="1" stopColor="#0F9AB3" />
         </linearGradient>
         <linearGradient id={`${id}-b`} x1="20" y1="5" x2="20" y2="35" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#FFD9CC" />
-          <stop offset="1" stopColor="#F6A98E" />
+          <stop offset="0" stopColor="#CDEEF4" />
+          <stop offset="1" stopColor="#A9DDE8" />
         </linearGradient>
         <linearGradient id={`${id}-c`} x1="20" y1="5" x2="20" y2="35" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#FFE9A8" />
-          <stop offset="1" stopColor="#F6A98E" />
+          <stop offset="0" stopColor="#BFEAF2" />
+          <stop offset="1" stopColor="#A9DDE8" />
         </linearGradient>
       </defs>
       <path d={petal} transform="rotate(-38 20 35) translate(0 1.5) scale(1 0.96)" fill={`url(#${id}-b)`} opacity="0.9" />
@@ -36,8 +47,8 @@ export function LessMark({ className, title, bare = false }: { className?: strin
       <path d={petal} fill={`url(#${id}-a)`} opacity="0.92" />
       {!bare && (
         <>
-          <circle cx="20" cy="35" r="3.1" fill="#1E1914" />
-          <circle cx="20" cy="35" r="1.1" fill="#FFFBF0" />
+          <circle cx="20" cy="35" r="3.1" fill={onDark ? "#FFFFFF" : "#0A2540"} />
+          <circle cx="20" cy="35" r="1.1" fill={onDark ? "#0A2540" : "#F5FBFC"} />
         </>
       )}
     </svg>
@@ -47,10 +58,10 @@ export function LessMark({ className, title, bare = false }: { className?: strin
 /** Mark + "LESS." wordmark with an orange-red period. */
 export function LessLogo({ className, markClassName }: { className?: string; markClassName?: string }) {
   return (
-    <span className={cn("inline-flex items-center gap-2 font-semibold tracking-[-0.04em] text-lx-ink", className)}>
+    <span className={cn("inline-flex items-center gap-[0.45em] font-semibold tracking-[-0.04em] text-[#0A2540]", className)}>
       <LessMark className={cn("text-[1.45em]", markClassName)} />
       <span>
-        LESS<span className="text-lx-accent">.</span>
+        LESS<span className="text-[#0F9AB3]">.</span>
       </span>
     </span>
   );

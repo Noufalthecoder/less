@@ -85,7 +85,7 @@ export function Tabs({
               "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent/40 disabled:opacity-40",
               variant === "underline"
                 ? cn("-mb-px border-b-2 py-2.5", selected ? "border-lx-ink text-lx-ink" : "border-transparent text-lx-muted hover:text-lx-ink")
-                : cn("rounded-md px-3 py-1.5", selected ? "bg-white text-lx-ink shadow-[0_1px_2px_rgba(30,25,20,0.08)]" : "text-lx-muted hover:text-lx-ink"),
+                : cn("rounded-md px-3 py-1.5", selected ? "bg-white text-lx-ink shadow-[0_1px_2px_rgba(10,37,64,0.08)]" : "text-lx-muted hover:text-lx-ink"),
             )}
           >
             {t.label}

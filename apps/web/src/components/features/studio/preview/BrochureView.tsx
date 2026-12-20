@@ -254,7 +254,7 @@ function Preview({ brochureId, onEdit, onRelease }: { brochureId: string; onEdit
                   aria-current={active === p.id ? "true" : undefined}
                   className={cn(
                     "relative flex w-full items-start gap-2 rounded-md px-2 py-1.5 text-left text-[13px] transition-colors",
-                    active === p.id ? "bg-white font-medium text-lx-ink ring-1 ring-inset ring-[#ead9b6]" : "text-lx-ink/80 hover:bg-white/70",
+                    active === p.id ? "bg-white font-medium text-lx-ink ring-1 ring-inset ring-[#b6dcea]" : "text-lx-ink/80 hover:bg-white/70",
                   )}
                 >
                   {active === p.id && <span className="absolute inset-y-1.5 left-0 w-[2px] rounded-full bg-lx-accent-ink" aria-hidden />}
@@ -273,7 +273,7 @@ function Preview({ brochureId, onEdit, onRelease }: { brochureId: string; onEdit
               key={p.id}
               id={`pg-${p.id}`}
               aria-label={`Page ${i + 1}: ${p.title}`}
-              className="group scroll-mt-28 rounded-xl border border-lx-line bg-white px-5 py-6 shadow-[0_1px_2px_rgba(30,25,20,0.04)] sm:px-10 sm:py-9 lg:scroll-mt-20"
+              className="group scroll-mt-28 rounded-xl border border-lx-line bg-white px-5 py-6 shadow-[0_1px_2px_rgba(10,37,64,0.04)] sm:px-10 sm:py-9 lg:scroll-mt-20"
             >
               <div className="mb-5 flex items-center justify-between gap-3">
                 <p className="min-w-0 truncate text-[11px] font-medium uppercase tracking-[0.08em] text-lx-muted">

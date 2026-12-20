@@ -5,11 +5,11 @@ import { fmtDuration } from "@/lib/sim/seed";
 import type { Report } from "./model";
 
 export const CHART = {
-  current: "#EB5027",
-  previous: "#D9CBB0",
-  grid: "#F0E6D2",
-  axis: "#6E665C",
-  ink: "#1E1914",
+  current: "#0F9AB3",
+  previous: "#AAD1DF",
+  grid: "#D5E8EE",
+  axis: "#4B6478",
+  ink: "#0A2540",
 };
 
 interface Row {
@@ -33,7 +33,7 @@ function TooltipBox({
   if (!active || !payload?.length) return null;
   const r = payload[0]!.payload;
   return (
-    <div className="rounded-lg border border-lx-line bg-white px-3 py-2 text-xs shadow-[0_8px_24px_-12px_rgba(30,25,20,0.25)]">
+    <div className="rounded-lg border border-lx-line bg-white px-3 py-2 text-xs shadow-[0_8px_24px_-12px_rgba(10,37,64,0.25)]">
       <p className="mb-1 font-medium text-lx-ink">{label}</p>
       <p className="flex items-center gap-1.5 text-lx-muted">
         <span className="size-2 rounded-sm" style={{ background: CHART.current }} aria-hidden />

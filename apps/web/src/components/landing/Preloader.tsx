@@ -6,10 +6,10 @@ import type { CSSProperties } from "react";
  * then fly up as the orange curtain wipes away. Hidden for reduced motion.
  */
 const CARDS = [
-  { role: "CEO", tag: "ROI", dot: "#eb5027", x: "-300px", y: "34px", r: "-16deg" },
+  { role: "CEO", tag: "ROI", dot: "#0f9ab3", x: "-300px", y: "34px", r: "-16deg" },
   { role: "Product", tag: "Roadmap", dot: "#f59e0b", x: "-150px", y: "8px", r: "-8deg" },
-  { role: "Source", tag: "proposal.pdf", dot: "#2b1a12", x: "0px", y: "-6px", r: "0deg" },
-  { role: "Engineering", tag: "Security", dot: "#ff6a3d", x: "150px", y: "8px", r: "8deg" },
+  { role: "Source", tag: "proposal.pdf", dot: "#0a2540", x: "0px", y: "-6px", r: "0deg" },
+  { role: "Engineering", tag: "Security", dot: "#3cc6d9", x: "150px", y: "8px", r: "8deg" },
   { role: "Sales", tag: "Pricing", dot: "#ff8fa3", x: "300px", y: "34px", r: "16deg" },
 ];
 

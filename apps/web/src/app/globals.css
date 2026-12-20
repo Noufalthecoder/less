@@ -29,19 +29,19 @@
 
 :root {
   --background: #ffffff;
-  /* Base (shadcn) tokens follow the warm lx-* palette so the brochure renderer, reader and
-     product shell read as one product (no cool slate greys). */
-  --foreground: #1e1914;
-  --muted: #fbf6ea;
-  --muted-foreground: #6e665c;
-  --border: #ede3cf;
-  --input: #ede3cf;
-  --ring: #d9c6a3;
+  /* Base (shadcn) tokens follow the warm lx-* palette from the logo (near-black ink, cream surfaces, orange accent) so the landing page,
+     brochure renderer, reader and product shell read as one product. */
+  --foreground: #0a2540;
+  --muted: #f0f8fa;
+  --muted-foreground: #4b6478;
+  --border: #d5e8ee;
+  --input: #d5e8ee;
+  --ring: #9fd8e4;
   --card: #ffffff;
-  --primary: #1e1914;
+  --primary: #0a2540;
   --primary-foreground: #ffffff;
-  --secondary: #f8f1e1;
-  --accent: #f8f1e1;
+  --secondary: #e6f4f7;
+  --accent: #e6f4f7;
   --destructive: #dc2626;
   /* Brochure accent; overridden per brochure via theme.primary */
   --brand: #2563eb;
@@ -95,11 +95,11 @@ body {
 }
 
 :root {
-  --lx-ink: #1e1914;
-  --lx-paper: #fffbf0;
-  --lx-accent: #c23a14;        /* deep orange-red — 5.3:1 on white (text-safe) */
-  --lx-accent-strong: #8e2a0c; /* darker orange-red for hover / active text */
-  --lx-accent-soft: #fff4d9;   /* cream */
+  --lx-ink: #0a2540;
+  --lx-paper: #f5fbfc;
+  --lx-accent: #0b7d93;        /* deep orange-red — text-safe on white */
+  --lx-accent-strong: #075f70; /* darker orange-red for hover / active text */
+  --lx-accent-soft: #e6f4f7;   /* cream tint */
 }
 
 body {
@@ -131,6 +131,13 @@ h1, h2, h3, h4 {
   transform: none;
 }
 
+/* App home: soft rise-in for cards and rows */
+@keyframes lx-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.lx-rise { animation: lx-rise 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
 /* Subtle dotted grid behind product mocks */
 .lx-grid-bg {
   background-image: radial-gradient(circle at 1px 1px, rgb(11 13 18 / 0.07) 1px, transparent 0);
@@ -140,47 +147,48 @@ h1, h2, h3, h4 {
 @media (prefers-reduced-motion: reduce) {
   .lx-word { animation: none; opacity: 1; transform: none; filter: none; }
   .lx-reveal { opacity: 1; transform: none; transition: none; }
+  .lx-rise { animation: none; }
 }
 
-/* ---------------------------------------------------------------- LESS. landing palette (warm) */
-/* Mostly light yellow-white + white; orange-red is a sparing accent; red only in small doses. */
+/* ---------------------------------------------------------------- LESS. product palette (sea) */
+/* Cream + white surfaces, near-black ink, orange accent (matches the logo); red only for errors and risk. */
 @theme {
-  --color-lx-canvas: #fffbf0;       /* light yellow-white page background */
+  --color-lx-canvas: #f5fbfc;       /* cream page background */
   --color-lx-white: #ffffff;
-  --color-lx-cream: #fff4d9;        /* soft section / surface tint */
-  --color-lx-butter: #ffe9a8;       /* light yellow accent */
-  --color-lx-accent: #eb5027;       /* orange-red primary (fills, large text, lines) */
-  --color-lx-accent-bright: #ff6a3d;
-  --color-lx-accent-ink: #c23a14;   /* accent for small text: 5.3:1 on white, AA */
+  --color-lx-cream: #e6f4f7;        /* soft surface tint */
+  --color-lx-butter: #bfeaf2;       /* light yellow accent */
+  --color-lx-accent: #0f9ab3;       /* orange-red primary (fills, large text, lines) */
+  --color-lx-accent-bright: #3cc6d9;
+  --color-lx-accent-ink: #0b7d93;   /* accent for small text: 5.3:1 on white, AA */
   --color-lx-red: #d7261e;
-  --color-lx-coral: #f6a98e;        /* soft lines / rules */
-  --color-lx-blush: #ffd9cc;
-  --color-lx-peach: #ffe7d6;
+  --color-lx-coral: #a9dde8;        /* soft lines / rules */
+  --color-lx-blush: #cdeef4;
+  --color-lx-peach: #e3f5f9;
   --color-lx-rose: #fde3de;         /* pale red tint */
-  --color-lx-ink: #1e1914;          /* warm near-black text */
-  --color-lx-muted: #6e665c;
-  --color-lx-line: #f0e6d2;
+  --color-lx-ink: #0a2540;          /* warm near-black text */
+  --color-lx-muted: #4b6478;
+  --color-lx-line: #d5e8ee;
 }
 
 /* Landing page selection */
 ::selection {
-  background: #ffe9a8;
-  color: #1e1914;
+  background: #bfeaf2;
+  color: #0a2540;
 }
 
 /* ---------------------------------------------------------------- LESS. landing v2 (neutral editorial) */
 @theme {
-  --color-lp-canvas: #fff8f1;
-  --color-lp-ink: #2b1a12;
-  --color-lp-muted: #7b5a48;
-  --color-lp-surface: #fde6d4;
-  --color-lp-line: #f2d3bc;
-  --color-lp-accent: #eb5027;
-  --color-lp-accent-ink: #b8360f;
-  --color-lp-accent-soft: #ffe3d2;
-  --color-lp-dark: #2a1610;
-  --color-lp-dark-line: #4d2e22;
-  --color-lp-heat: #f59e0b;
+  --color-lp-canvas: #f5fbfc;
+  --color-lp-ink: #0a2540;
+  --color-lp-muted: #4b6478;
+  --color-lp-surface: #e2f2f6;
+  --color-lp-line: #d5e8ee;
+  --color-lp-accent: #0f9ab3;
+  --color-lp-accent-ink: #0b7d93;
+  --color-lp-accent-soft: #dff3f7;
+  --color-lp-dark: #0b3d5c;
+  --color-lp-dark-line: #1d5878;
+  --color-lp-heat: #ff6b4a;
 }
 
 /* Landing: curtain preloader, pulse and caret (timings measured from the reference analysis, re-implemented) */
@@ -194,12 +202,12 @@ h1, h2, h3, h4 {
 .lp-iso { position: absolute; left: 0; top: 0; transform-style: preserve-3d; transform: rotateX(-35.264deg) rotateY(45deg); }
 .lp-cube { position: absolute; left: 0; top: 0; transform-style: preserve-3d; }
 .lp-face { position: absolute; backface-visibility: hidden; border: 1px solid rgb(120 50 20 / 0.12); transition: background-color 0.5s; }
-.lp-face-top { background: #fffaf4; }
-.lp-face-a { background: #ffe0c8; }
-.lp-face-b { background: #f6c19c; }
-.lp-face-accent.lp-face-top { background: #ff8a5c; border-color: rgb(120 40 10 / 0.2); }
-.lp-face-accent.lp-face-a { background: #eb5027; }
-.lp-face-accent.lp-face-b { background: #c23a14; }
+.lp-face-top { background: #ffffff; }
+.lp-face-a { background: #d9f1f6; }
+.lp-face-b { background: #a9dde8; }
+.lp-face-accent.lp-face-top { background: #7fdcea; border-color: rgb(120 40 10 / 0.2); }
+.lp-face-accent.lp-face-a { background: #0f9ab3; }
+.lp-face-accent.lp-face-b { background: #0b7d93; }
 /* Letter scramble (hero) */
 .lp-scr > span { display: inline-block; transition: transform 0.32s cubic-bezier(0.3, 1.6, 0.5, 1); will-change: transform; }
 @keyframes lp-swap { from { opacity: 0; transform: translateY(6px); } }
@@ -258,7 +266,7 @@ h1, h2, h3, h4 {
   background:
     radial-gradient(45% 55% at 25% 20%, rgb(255 160 110 / 0.85), transparent 70%),
     radial-gradient(45% 55% at 80% 85%, rgb(255 190 120 / 0.7), transparent 70%),
-    linear-gradient(140deg, #f2602f, #d9431a 55%, #b8360f);
+    linear-gradient(140deg, #f2602f, #d9431a 55%, #0b7d93);
   background-size: 150% 150%, 150% 150%, 100% 100%;
   animation: lp-pre-drift 4s ease-in-out infinite, lp-pre-wipe 0.75s cubic-bezier(0.76, 0, 0.24, 1) 1.8s forwards;
 }
@@ -266,7 +274,7 @@ h1, h2, h3, h4 {
 .lp-pre-card {
   position: absolute; left: 50%; top: 46%; width: 210px; height: 276px; margin: -138px 0 0 -105px;
   display: flex; flex-direction: column; gap: 11px; padding: 16px; overflow: hidden;
-  border-radius: 18px; background: #fffaf4;
+  border-radius: 18px; background: #ffffff;
   box-shadow: 0 34px 60px -24px rgb(90 25 0 / 0.55), 0 2px 0 rgb(255 255 255 / 0.9) inset, 0 0 0 1px rgb(255 255 255 / 0.35);
   font-family: var(--font-geist-sans), system-ui, sans-serif;
   opacity: 0; will-change: transform;
@@ -276,21 +284,21 @@ h1, h2, h3, h4 {
 .lp-pre-card-main { background: #ffffff; box-shadow: 0 40px 70px -24px rgb(90 25 0 / 0.65), 0 0 0 2px rgb(255 255 255 / 0.9); }
 .lp-pre-card-head { display: flex; align-items: center; gap: 7px; font-size: 12px; }
 .lp-pre-card-dot { width: 9px; height: 9px; border-radius: 9999px; flex: none; }
-.lp-pre-card-role { font-weight: 650; color: #2b1a12; }
-.lp-pre-card-tag { margin-left: auto; padding: 2px 8px; border-radius: 9999px; background: #ffe3d2; color: #b8360f; font-family: var(--font-geist-mono), monospace; font-size: 9.5px; letter-spacing: 0.04em; }
-.lp-pre-sk { display: block; height: 7px; border-radius: 9999px; background: #f6dccb; }
-.lp-pre-card-bars { display: flex; align-items: flex-end; gap: 7px; height: 92px; margin: 4px 0; padding: 10px; border-radius: 12px; background: #fff1e6; }
-.lp-pre-card-bars > span { flex: 1; border-radius: 4px 4px 2px 2px; background: linear-gradient(180deg, #ff8a5c, #eb5027); transform-origin: bottom; animation: lp-bar 0.6s cubic-bezier(0.16, 1, 0.3, 1) both; }
-.lp-pre-foot { position: absolute; left: 0; right: 0; bottom: 9vh; display: flex; align-items: baseline; justify-content: center; gap: 18px; color: #fffbf0; animation: lp-pre-fade 0.4s ease-in 1.7s forwards; }
+.lp-pre-card-role { font-weight: 650; color: #0a2540; }
+.lp-pre-card-tag { margin-left: auto; padding: 2px 8px; border-radius: 9999px; background: #dff3f7; color: #0b7d93; font-family: var(--font-geist-mono), monospace; font-size: 9.5px; letter-spacing: 0.04em; }
+.lp-pre-sk { display: block; height: 7px; border-radius: 9999px; background: #d0e8f1; }
+.lp-pre-card-bars { display: flex; align-items: flex-end; gap: 7px; height: 92px; margin: 4px 0; padding: 10px; border-radius: 12px; background: #ecf6f9; }
+.lp-pre-card-bars > span { flex: 1; border-radius: 4px 4px 2px 2px; background: linear-gradient(180deg, #7fdcea, #0f9ab3); transform-origin: bottom; animation: lp-bar 0.6s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.lp-pre-foot { position: absolute; left: 0; right: 0; bottom: 9vh; display: flex; align-items: baseline; justify-content: center; gap: 18px; color: #f5fbfc; animation: lp-pre-fade 0.4s ease-in 1.7s forwards; }
 .lp-pre-word { font-family: var(--font-geist-sans), system-ui, sans-serif; font-weight: 700; font-size: clamp(30px, 4vw, 44px); letter-spacing: -0.02em; animation: lp-pre-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both; }
-.lp-pre-period { display: inline-block; color: #ffe9a8; animation: lp-pre-blip 0.7s ease-in-out 0.4s infinite; }
+.lp-pre-period { display: inline-block; color: #bfeaf2; animation: lp-pre-blip 0.7s ease-in-out 0.4s infinite; }
 .lp-pre-count { min-width: 3.2em; font-family: var(--font-geist-mono), monospace; font-size: 13px; letter-spacing: 0.1em; opacity: 0.85; counter-reset: n var(--lp-n); animation: lp-count 1.5s cubic-bezier(0.3, 0, 0.2, 1) 0.15s forwards; }
 .lp-pre-count::after { content: counter(n) "%"; }
 @media (max-width: 760px) { .lp-pre-stage { transform: scale(0.52); transform-origin: 50% 46%; } }
 @media (prefers-reduced-motion: reduce) { .lp-pre { display: none; } }
 
 /* ================================================================ LESS. landing v3 — "sea" (components/sea/*)
-   Light foam background, deep-navy ink, aqua→teal water, coral accent. Every motion is transform/opacity only
+   Cream background, near-black ink, orange water in the logo colours. Every motion is transform/opacity only
    (GPU-composited), CSS-driven, and paused until its section scrolls into view. */
 @theme {
   --color-sea-foam: #f5fbfc;
@@ -353,27 +361,7 @@ html:has(.sea-root) { scroll-behavior: smooth; }
   .sea-root *, .sea-root *::before, .sea-root *::after { animation: none !important; transition: none !important; }
 }
 
-/* The cube scenes (components/landing/*) re-skinned for the sea page: same components, sea palette. */
-.sea-root {
-  --color-lp-canvas: #f5fbfc;
-  --color-lp-ink: #0a2540;
-  --color-lp-muted: #4b6478;
-  --color-lp-surface: #e2f2f6;
-  --color-lp-line: #d5e8ee;
-  --color-lp-accent: #0f9ab3;
-  --color-lp-accent-ink: #0b7d93;
-  --color-lp-accent-soft: #dff3f7;
-  --color-lp-dark: #0b3d5c;
-  --color-lp-dark-line: #1d5878;
-  --color-lp-heat: #ff6b4a;
-}
-.sea-root .lp-face { border-color: rgb(10 60 90 / 0.12); }
-.sea-root .lp-face-top { background: #ffffff; }
-.sea-root .lp-face-a { background: #d9f1f6; }
-.sea-root .lp-face-b { background: #a9dde8; }
-.sea-root .lp-face-accent.lp-face-top { background: #7fdcea; border-color: rgb(10 60 90 / 0.2); }
-.sea-root .lp-face-accent.lp-face-a { background: #0f9ab3; }
-.sea-root .lp-face-accent.lp-face-b { background: #0b6f86; }
+/* Cube faces in the deep-sea architecture section: lighter blues against the dark water. */
 .sea-root #architecture .lp-face-top { background: #e8f8fb; }
 .sea-root #architecture .lp-face-a { background: #9fdbe7; }
 .sea-root #architecture .lp-face-b { background: #5fbfd2; }

@@ -4,8 +4,8 @@ import type { FrictionCategory, FrictionFinding, RequirementStatus, Severity, St
 export type FurrowTint = "butter" | "peach" | "rose";
 
 export const TINT_STYLE: Record<FurrowTint, { mark: string; markActive: string; dot: string; chip: string }> = {
-  butter: { mark: "#FFF1C7", markActive: "#FFE08A", dot: "#E0A82E", chip: "bg-[#FFF4D9] text-[#7A4A06]" },
-  peach: { mark: "#FFE3CF", markActive: "#FFC9A3", dot: "#E58A52", chip: "bg-lx-peach text-[#9A4316]" },
+  butter: { mark: "#D4EAF2", markActive: "#FFE08A", dot: "#E0A82E", chip: "bg-[#E6F4F7] text-[#7A4A06]" },
+  peach: { mark: "#DAEDF4", markActive: "#FFC9A3", dot: "#E58A52", chip: "bg-lx-peach text-[#9A4316]" },
   rose: { mark: "#FDE0DA", markActive: "#F9BDB2", dot: "#D7261E", chip: "bg-lx-rose text-[#B0241C]" },
 };
 
@@ -31,7 +31,7 @@ export const SEVERITY_LABEL: Record<Severity, string> = { 3: "High", 2: "Medium"
 
 export const STATUS_META: Record<RequirementStatus, { label: string; cell: string; text: string; symbol: string }> = {
   addressed: { label: "Addressed", cell: "bg-[#EAF4EC]", text: "text-[#1F6B3A]", symbol: "●" },
-  partial: { label: "Partial", cell: "bg-[#FFF4D9]", text: "text-[#7A4A06]", symbol: "◐" },
+  partial: { label: "Partial", cell: "bg-[#E6F4F7]", text: "text-[#7A4A06]", symbol: "◐" },
   gap: { label: "Gap", cell: "bg-lx-rose", text: "text-[#B0241C]", symbol: "○" },
 };
 

@@ -20,7 +20,7 @@ export function QrCode({ value, size = 168, label, className }: { value: string;
       className={className}
     >
       <rect width={n} height={n} fill="#fff" />
-      <path d={path} fill="#1e1914" />
+      <path d={path} fill="#0a2540" />
     </svg>
   );
 }
@@ -29,5 +29,5 @@ export function QrCode({ value, size = 168, label, className }: { value: string;
 export function qrSvgMarkup(value: string, px = 512): string {
   const m = encodeQr(value);
   const n = m.length + 8;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}" width="${px}" height="${px}" shape-rendering="crispEdges"><rect width="${n}" height="${n}" fill="#fff"/><path d="${qrPath(m, 4)}" fill="#1e1914"/></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}" width="${px}" height="${px}" shape-rendering="crispEdges"><rect width="${n}" height="${n}" fill="#fff"/><path d="${qrPath(m, 4)}" fill="#0a2540"/></svg>`;
 }

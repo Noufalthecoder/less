@@ -102,7 +102,7 @@ export function Versions() {
                 ] as const
               ).map(([id, label]) => (
                 <label key={id} className="mt-2 flex cursor-pointer items-center gap-2 text-lp-muted">
-                  <input type="radio" name="pin" checked={pin === id} onChange={() => setPin(id)} className="accent-[#eb5027]" />
+                  <input type="radio" name="pin" checked={pin === id} onChange={() => setPin(id)} className="accent-[#0f9ab3]" />
                   {label}
                 </label>
               ))}

@@ -55,8 +55,8 @@ export function Convergence({ view }: { view: CollectiveView }) {
           <defs>
             <radialGradient id="conv-core" cx="50%" cy="50%" r="50%">
               <stop offset="0" stopColor="#FFFFFF" />
-              <stop offset="0.6" stopColor="#FFF4D9" />
-              <stop offset="1" stopColor="#FFE7D6" stopOpacity="0.4" />
+              <stop offset="0.6" stopColor="#E6F4F7" />
+              <stop offset="1" stopColor="#E3F5F9" stopOpacity="0.4" />
             </radialGradient>
           </defs>
 
@@ -78,7 +78,7 @@ export function Convergence({ view }: { view: CollectiveView }) {
             <motion.path
               key={`c-${c.id}`}
               d={curve(cx + 92, c.y, meter.x - meter.r - 8, meter.y)}
-              stroke="#F6A98E"
+              stroke="#A9DDE8"
               strokeWidth={1.6}
               fill="none"
               strokeLinecap="round"
@@ -89,10 +89,10 @@ export function Convergence({ view }: { view: CollectiveView }) {
           {roles.map((r) => (
             <g key={r.id}>
               <circle cx={r.x} cy={r.y} r={23} fill={r.tint.hex} fillOpacity={0.35} stroke={r.tint.hex} strokeOpacity={0.9} />
-              <text x={r.x} y={r.y + 4} textAnchor="middle" fontSize={12} fontWeight={600} fill="#1E1914">
+              <text x={r.x} y={r.y + 4} textAnchor="middle" fontSize={12} fontWeight={600} fill="#0A2540">
                 {SHORT[r.id]}
               </text>
-              <text x={r.x - 34} y={r.y + 4} textAnchor="end" fontSize={11} fill="#6E665C">
+              <text x={r.x - 34} y={r.y + 4} textAnchor="end" fontSize={11} fill="#4B6478">
                 {view.byRole[r.id].open ? `${view.byRole[r.id].open} open` : "covered"}
               </text>
             </g>
@@ -100,13 +100,13 @@ export function Convergence({ view }: { view: CollectiveView }) {
 
           {concepts.map((c) => (
             <g key={c.id}>
-              <rect x={cx - 92} y={c.y - 30} width={184} height={60} rx={14} fill="#FFFFFF" stroke="#F0E6D2" />
-              <text x={cx - 76} y={c.y - 6} fontSize={11} fill="#6E665C" letterSpacing="0.06em">
+              <rect x={cx - 92} y={c.y - 30} width={184} height={60} rx={14} fill="#FFFFFF" stroke="#D5E8EE" />
+              <text x={cx - 76} y={c.y - 6} fontSize={11} fill="#4B6478" letterSpacing="0.06em">
                 {c.label.toUpperCase()}
               </text>
-              <text x={cx - 76} y={c.y + 17} fontSize={20} fontWeight={600} fill="#1E1914">
+              <text x={cx - 76} y={c.y + 17} fontSize={20} fontWeight={600} fill="#0A2540">
                 {c.value}
-                <tspan fontSize={11} fontWeight={400} fill="#6E665C" dx={6}>
+                <tspan fontSize={11} fontWeight={400} fill="#4B6478" dx={6}>
                   {c.note}
                 </tspan>
               </text>
@@ -114,13 +114,13 @@ export function Convergence({ view }: { view: CollectiveView }) {
           ))}
 
           <circle cx={meter.x} cy={meter.y} r={meter.r + 26} fill="url(#conv-core)" />
-          <circle cx={meter.x} cy={meter.y} r={meter.r} fill="#FFFFFF" stroke="#F0E6D2" strokeWidth={10} />
+          <circle cx={meter.x} cy={meter.y} r={meter.r} fill="#FFFFFF" stroke="#D5E8EE" strokeWidth={10} />
           <motion.circle
             cx={meter.x}
             cy={meter.y}
             r={meter.r}
             fill="none"
-            stroke="#EB5027"
+            stroke="#0F9AB3"
             strokeWidth={10}
             strokeLinecap="round"
             transform={`rotate(-90 ${meter.x} ${meter.y})`}
@@ -129,16 +129,16 @@ export function Convergence({ view }: { view: CollectiveView }) {
             animate={{ strokeDashoffset: circ * (1 - view.readiness) }}
             transition={{ duration: 1.2, ease: EASE, delay: 0.9 }}
           />
-          <text x={meter.x} y={meter.y + 6} textAnchor="middle" fontSize={30} fontWeight={600} fill="#1E1914">
+          <text x={meter.x} y={meter.y + 6} textAnchor="middle" fontSize={30} fontWeight={600} fill="#0A2540">
             {pctValue}%
           </text>
-          <text x={meter.x} y={meter.y + 26} textAnchor="middle" fontSize={10.5} fill="#6E665C" letterSpacing="0.06em">
+          <text x={meter.x} y={meter.y + 26} textAnchor="middle" fontSize={10.5} fill="#4B6478" letterSpacing="0.06em">
             READINESS
           </text>
-          <text x={meter.x} y={meter.y + meter.r + 44} textAnchor="middle" fontSize={13} fontWeight={600} fill="#1E1914">
+          <text x={meter.x} y={meter.y + meter.r + 44} textAnchor="middle" fontSize={13} fontWeight={600} fill="#0A2540">
             Shared decision readiness
           </text>
-          <text x={meter.x} y={meter.y + meter.r + 62} textAnchor="middle" fontSize={11} fill="#6E665C">
+          <text x={meter.x} y={meter.y + meter.r + 62} textAnchor="middle" fontSize={11} fill="#4B6478">
             from requirement coverage · indicative
           </text>
         </svg>

@@ -15,7 +15,7 @@ export const btn = cva(
       variant: {
         primary: "bg-lx-ink text-white hover:bg-lx-ink/90",
         accent: "bg-lx-accent text-white hover:bg-lx-accent-ink",
-        outline: "border border-lx-line bg-white text-lx-ink hover:border-[#e6d6b8] hover:bg-lx-canvas",
+        outline: "border border-lx-line bg-white text-lx-ink hover:border-[#b5dbe9] hover:bg-lx-canvas",
         ghost: "text-lx-ink hover:bg-lx-cream/70",
         danger: "border border-[#f5c2b8] bg-white text-[#9c2a12] hover:bg-[#fff1ee]",
         subtle: "bg-lx-cream/70 text-lx-ink hover:bg-lx-cream",
@@ -141,7 +141,7 @@ export function Switch({
         onClick={() => onChange(!checked)}
         className={cn(
           "relative mt-0.5 inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent-ink/40 focus-visible:ring-offset-2 disabled:opacity-50",
-          checked ? "bg-lx-ink" : "bg-[#e4dccb]",
+          checked ? "bg-lx-ink" : "bg-[#c7dfe8]",
         )}
       >
         <span className={cn("inline-block size-4 rounded-full bg-white shadow transition-transform", checked ? "translate-x-[18px]" : "translate-x-0.5")} />
@@ -177,7 +177,7 @@ export function ConfirmDialog({
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-lx-ink/25 backdrop-blur-[1px]" />
-        <DialogPrimitive.Content className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl border border-lx-line bg-white p-5 shadow-[0_24px_60px_-20px_rgba(30,25,20,0.35)] focus:outline-none">
+        <DialogPrimitive.Content className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl border border-lx-line bg-white p-5 shadow-[0_24px_60px_-20px_rgba(10,37,64,0.35)] focus:outline-none">
           <DialogPrimitive.Title className="text-[15px] font-semibold text-lx-ink">{title}</DialogPrimitive.Title>
           <DialogPrimitive.Description className="mt-1.5 text-[13px] leading-5 text-lx-muted">{description}</DialogPrimitive.Description>
           {children && <div className="mt-4">{children}</div>}

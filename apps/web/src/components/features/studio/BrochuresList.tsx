@@ -37,7 +37,7 @@ export function BrochuresList() {
             <FolderCard key={f.id} folder={f} />
           ))}
           {!zhVisible && (
-            <li className="flex flex-col rounded-xl border border-dashed border-[#e6d6b8] bg-white/70 p-5">
+            <li className="flex flex-col rounded-xl border border-dashed border-[#b5dbe9] bg-white/70 p-5">
               <div className="flex items-center gap-2.5">
                 <span className="grid size-9 place-items-center rounded-lg bg-lx-cream text-lx-accent-ink">
                   <Sparkles className="size-4" aria-hidden />
@@ -68,7 +68,7 @@ function FolderCard({ folder }: { folder: FolderView }) {
   const n = folder.brochures.length;
   const live = folder.brochures.filter((b) => b.liveVersion > 0).length;
   return (
-    <li className="group relative flex flex-col rounded-xl border border-lx-line bg-white p-5 transition-colors hover:border-[#e6d6b8]">
+    <li className="group relative flex flex-col rounded-xl border border-lx-line bg-white p-5 transition-colors hover:border-[#b5dbe9]">
       <div className="flex items-start gap-2.5">
         <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-lx-butter/50 text-[#7A4A06]">
           <Folder className="size-4" aria-hidden />

@@ -207,7 +207,7 @@ function CoverStack({ roles, reduce }: { roles: ZhRole[]; reduce: boolean }) {
           aria-hidden
           initial={reduce ? false : { opacity: 0, rotate: 0, x: 0, y: 0 }}
           animate={{ opacity: 1, rotate: i === 0 ? -5 : 5, x: i === 0 ? -34 : 34, y: 10, transition: { duration: 0.8, ease: EASE, delay: 0.3 } }}
-          className={cn("absolute inset-0 rounded-2xl border border-lx-line", i === 0 ? "bg-lx-cream" : "bg-[#FDE9DF]")}
+          className={cn("absolute inset-0 rounded-2xl border border-lx-line", i === 0 ? "bg-lx-cream" : "bg-[#E5F2F7]")}
         />
       ))}
       <motion.article
@@ -217,7 +217,7 @@ function CoverStack({ roles, reduce }: { roles: ZhRole[]; reduce: boolean }) {
         className="absolute inset-0 flex flex-col overflow-hidden rounded-2xl border border-lx-line bg-white shadow-[0_30px_60px_-30px_rgba(120,56,20,0.35)]"
       >
         <div className="flex items-center justify-between px-5 pt-4">
-          <span className="text-[12px] font-semibold tracking-[-0.01em] text-[#C23A14]">{ZH_COMPANY}</span>
+          <span className="text-[12px] font-semibold tracking-[-0.01em] text-[#0B7D93]">{ZH_COMPANY}</span>
           <RoleTag role={lead} />
         </div>
         <div className="flex flex-1 flex-col justify-center px-5">
@@ -227,7 +227,7 @@ function CoverStack({ roles, reduce }: { roles: ZhRole[]; reduce: boolean }) {
         </div>
         <div className="flex items-center gap-1.5 border-t border-lx-line bg-lx-canvas/70 px-5 py-2.5">
           {pageTitles(lead.id).map((p) => (
-            <span key={p} className="h-1.5 flex-1 rounded-full bg-[#C23A14]/25" />
+            <span key={p} className="h-1.5 flex-1 rounded-full bg-[#0B7D93]/25" />
           ))}
           <span className="ml-2 text-[11px] text-lx-muted tabular-nums">{pageTitles(lead.id).length} pages</span>
         </div>
@@ -317,7 +317,7 @@ function RoleProgress({ role, t, reduce }: { role: ZhRole; t: number; reduce: bo
       </div>
       <div className="mt-2.5 flex gap-1" aria-hidden>
         {pages.map((title, i) => (
-          <span key={`${i}-${title}`} className={cn("h-1.5 flex-1 rounded-full transition-colors duration-300", i < built ? "bg-[#C23A14]/60" : "bg-lx-line")} />
+          <span key={`${i}-${title}`} className={cn("h-1.5 flex-1 rounded-full transition-colors duration-300", i < built ? "bg-[#0B7D93]/60" : "bg-lx-line")} />
         ))}
       </div>
       <p className="mt-2 flex items-center gap-1.5 truncate text-[11.5px] text-lx-muted">

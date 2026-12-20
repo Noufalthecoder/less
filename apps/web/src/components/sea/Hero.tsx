@@ -10,7 +10,7 @@ const d = (s: number) => ({ "--d": `${s}s` }) as CSSProperties;
 /** Source document at the back of the stage. */
 function SourceDoc() {
   return (
-    <div className="w-[250px] rounded-[22px] border border-white/80 bg-white/75 p-4 shadow-[0_30px_60px_-30px_rgb(10_37_64/0.4)] backdrop-blur">
+    <div className="w-[250px] rounded-[22px] border border-white/80 bg-white/75 p-4 shadow-[0_30px_60px_-30px_rgb(30_25_20/0.4)] backdrop-blur">
       <div className="flex items-center gap-2">
         <span className="grid size-7 place-items-center rounded-lg bg-sea-coral/15 font-mono text-[9px] font-bold text-sea-coral-ink">PDF</span>
         <span className="text-[12px] font-medium text-sea-ink">proposal.pdf</span>
@@ -28,9 +28,9 @@ function SourceDoc() {
 
 export function SeaHero() {
   return (
-    <section id="top" className="relative isolate overflow-hidden bg-gradient-to-b from-[#dff3f7] via-[#eef9fb] to-sea-foam pt-36 pb-12 md:pt-44 md:pb-16">
+    <section id="top" className="relative isolate overflow-hidden bg-gradient-to-b from-[#dff3f7] via-[#eff7fa] to-sea-foam pt-36 pb-12 md:pt-44 md:pb-16">
       {/* soft light in the sky */}
-      <div aria-hidden className="absolute -top-40 left-1/2 -z-10 h-[620px] w-[1100px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(60_198_217/0.28),transparent)]" />
+      <div aria-hidden className="absolute -top-40 left-1/2 -z-10 h-[620px] w-[1100px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(255_106_61/0.28),transparent)]" />
       <div aria-hidden className="absolute top-24 right-[8%] -z-10 h-72 w-72 rounded-full bg-[radial-gradient(closest-side,rgb(255_138_107/0.22),transparent)]" />
 
       <div className="mx-auto max-w-5xl px-6 text-center">
@@ -52,7 +52,7 @@ export function SeaHero() {
         <div className="sea-in mt-9 flex flex-wrap items-center justify-center gap-3" style={d(0.4)}>
           <Link
             href="/app"
-            className={`group inline-flex items-center gap-2 rounded-full bg-sea-ink px-6 py-3.5 text-[15px] font-medium text-white shadow-[0_12px_30px_-10px_rgb(10_37_64/0.6)] transition-[transform,background-color] duration-300 hover:-translate-y-0.5 hover:bg-sea-deep ${SEA_FOCUS}`}
+            className={`group inline-flex items-center gap-2 rounded-full bg-sea-ink px-6 py-3.5 text-[15px] font-medium text-white shadow-[0_12px_30px_-10px_rgb(30_25_20/0.6)] transition-[transform,background-color] duration-300 hover:-translate-y-0.5 hover:bg-sea-deep ${SEA_FOCUS}`}
           >
             Start free
             <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-0.5">→</span>

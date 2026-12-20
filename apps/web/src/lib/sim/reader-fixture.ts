@@ -238,7 +238,7 @@ export function buildZhShare(role: ZhRole, version: BrochureVersion): ShareRespo
       title: sim?.title ?? `${ZH_COMPANY} for the ${role.label}`,
       version: version.version,
       status: "published",
-      theme: sim?.theme ?? { primary: "#C23A14", font: "Geist" },
+      theme: sim?.theme ?? { primary: "#0B7D93", font: "Geist" },
       pages: [...version.pages].sort((a, b) => a.order - b.order),
     },
     roles: [role.label],

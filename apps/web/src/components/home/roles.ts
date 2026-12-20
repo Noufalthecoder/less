@@ -47,7 +47,7 @@ export const roleById = (id: string): Role => {
 export const TINT: Record<Tint, { bg: string; glow: string; ink: string; hex: string }> = {
   cream: { bg: "bg-lx-cream", glow: "shadow-[0_8px_30px_-6px_rgba(232,176,72,0.5)]", ink: "text-[#8A4B0F]", hex: "#F2C46B" },
   butter: { bg: "bg-lx-butter", glow: "shadow-[0_8px_30px_-6px_rgba(236,184,52,0.55)]", ink: "text-[#7A4A06]", hex: "#F5CF5E" },
-  blush: { bg: "bg-lx-blush", glow: "shadow-[0_8px_30px_-6px_rgba(235,80,39,0.38)]", ink: "text-[#A8321A]", hex: "#F6A98E" },
+  blush: { bg: "bg-lx-blush", glow: "shadow-[0_8px_30px_-6px_rgba(235,80,39,0.38)]", ink: "text-[#A8321A]", hex: "#A9DDE8" },
   peach: { bg: "bg-lx-peach", glow: "shadow-[0_8px_30px_-6px_rgba(249,160,110,0.55)]", ink: "text-[#9A4316]", hex: "#F9B48A" },
   rose: { bg: "bg-lx-rose", glow: "shadow-[0_8px_30px_-6px_rgba(215,38,30,0.3)]", ink: "text-[#B0241C]", hex: "#EE8A80" },
 };

@@ -476,7 +476,7 @@ export function ReaderExperience({
           </button>
         </header>
         {translationError && (
-          <div role="alert" className="flex items-center gap-2 border-b border-[#f3d2c5] bg-[#fff6f2] px-4 py-2 text-xs text-[#9c2a12]">
+          <div role="alert" className="flex items-center gap-2 border-b border-[#c9e5ef] bg-[#f5fafc] px-4 py-2 text-xs text-[#9c2a12]">
             <span className="min-w-0 flex-1">{translationError} Untranslated text stays in English until then.</span>
             <button
               type="button"
@@ -484,7 +484,7 @@ export function ReaderExperience({
                 translation.retry();
                 ui.retry();
               }}
-              className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#f3d2c5] bg-white px-2.5 py-1 font-medium hover:border-[#9c2a12]"
+              className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#c9e5ef] bg-white px-2.5 py-1 font-medium hover:border-[#9c2a12]"
             >
               <RotateCw className="size-3" aria-hidden /> Retry
             </button>
@@ -624,7 +624,7 @@ export function ReaderExperience({
           <button
             type="button"
             onClick={() => setChatOpen(true)}
-            className="fixed bottom-4 left-1/2 z-30 inline-flex h-11 -translate-x-1/2 items-center gap-2 rounded-full bg-lx-ink px-5 text-sm font-medium text-white shadow-[0_10px_30px_-8px_rgba(30,25,20,0.5)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent focus-visible:ring-offset-2"
+            className="fixed bottom-4 left-1/2 z-30 inline-flex h-11 -translate-x-1/2 items-center gap-2 rounded-full bg-lx-ink px-5 text-sm font-medium text-white shadow-[0_10px_30px_-8px_rgba(10,37,64,0.5)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent focus-visible:ring-offset-2"
           >
             <MessageSquareText className="size-4" aria-hidden /> {tr("Ask about this page")}
           </button>
