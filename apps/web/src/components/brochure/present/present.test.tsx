@@ -89,3 +89,20 @@ describe("Presenter", () => {
     expect(screen.getByText(`Slide 3 of ${pages.length + 1}: ${pages[2]!.title}`)).toBeInTheDocument();
   });
 });
+
+describe("Presenter, embedded in the preview", () => {
+  it("is a focusable region with no close button, keys only while focused, and expands at the current slide", () => {
+    const onExpand = vi.fn();
+    render(
+      <Presenter title="ZenoHosp for the CEO" sourceLabel="s.pdf" pages={pages} backdrop={stageMotion({ brochureId: "x" })} embedded onExpand={onExpand} onClose={() => {}} />,
+    );
+    const region = screen.getByRole("region", { name: "ZenoHosp for the CEO, as a slideshow" });
+    expect(screen.queryByRole("button", { name: "Close presentation" })).toBeNull();
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    expect(screen.getByText(`Slide 1 of ${pages.length + 1}: ${pages[0]!.title}`)).toBeInTheDocument();
+    fireEvent.keyDown(region, { key: "ArrowRight" });
+    expect(screen.getByText(`Slide 2 of ${pages.length + 1}: ${pages[1]!.title}`)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Present full screen" }));
+    expect(onExpand).toHaveBeenCalledWith(1);
+  });
+});

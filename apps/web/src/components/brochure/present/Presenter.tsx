@@ -29,6 +29,14 @@ export interface PresenterProps {
   upNext?: { label: string; href: string } | null;
   /** Label for leaving from the closing slide. */
   closeLabel?: string;
+  /** Slide to open on (0-based). */
+  initialIndex?: number;
+  /**
+   * Inline in a page rather than over it: fills its (sized) parent, no portal, no scroll lock, keys
+   * only while focused, autoplay pauses off screen and loops. The expand button calls `onExpand`.
+   */
+  embedded?: boolean;
+  onExpand?: (index: number) => void;
   onClose: () => void;
 }
 
@@ -41,10 +49,25 @@ const btn =
  * (← → Space Home End, P play, G overview, F full screen, Esc), swipe and autoplay. Content is
  * exactly the brochure's cited blocks; motion is decoration only and calms down for reduced motion.
  */
-export function Presenter({ title, audience, sourceLabel, pages, backdrop, autoplay = false, upNext, closeLabel = "Back to the brochure", onClose }: PresenterProps) {
+export function Presenter({
+  title,
+  audience,
+  sourceLabel,
+  pages,
+  backdrop,
+  autoplay = false,
+  upNext,
+  closeLabel = "Back to the brochure",
+  initialIndex = 0,
+  embedded = false,
+  onExpand,
+  onClose,
+}: PresenterProps) {
   const reduce = useReduceMotion();
   const total = pages.length + 1; // + closing slide
-  const [[index, dir], setSlide] = React.useState<[number, 1 | -1]>([0, 1]);
+  const [[index, dir], setSlide] = React.useState<[number, 1 | -1]>(() => [Math.min(Math.max(initialIndex, 0), total - 1), 1]);
+  // Embedded: only advance while someone can see it.
+  const [onScreen, setOnScreen] = React.useState(!embedded);
   const [playing, setPlaying] = React.useState(autoplay);
   const [overview, setOverview] = React.useState(false);
   const [full, setFull] = React.useState(false);
@@ -62,10 +85,23 @@ export function Presenter({ title, audience, sourceLabel, pages, backdrop, autop
   const next = React.useCallback(() => setSlide(([cur]) => (cur >= total - 1 ? [cur, 1] : [cur + 1, 1])), [total]);
   const prev = React.useCallback(() => setSlide(([cur]) => (cur <= 0 ? [cur, -1] : [cur - 1, -1])), []);
 
-  // Autoplay: fill the current segment, then advance; stop on the closing slide.
+  React.useEffect(() => {
+    const el = root.current;
+    if (!embedded || !el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([e]) => setOnScreen(!!e && e.intersectionRatio > 0.35), { threshold: [0, 0.35, 1] });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [embedded]);
+
+  // Autoplay: fill the current segment, then advance. Full screen stops on the closing slide; embedded loops.
   React.useEffect(() => {
     progress.set(0);
-    if (!playing || overview || index >= total - 1) return;
+    if (!playing || overview || !onScreen) return;
+    if (index >= total - 1) {
+      if (!embedded) return;
+      const t = window.setTimeout(() => setSlide([0, 1]), 7000);
+      return () => window.clearTimeout(t);
+    }
     const ms = slideSeconds(pages[index]) * 1000;
     const t0 = performance.now();
     let raf = 0;
@@ -73,42 +109,53 @@ export function Presenter({ title, audience, sourceLabel, pages, backdrop, autop
       const k = Math.min((now - t0) / ms, 1);
       progress.set(k);
       if (k >= 1) {
-        if (index + 1 >= total - 1) setPlaying(false); // the closing slide waits for the presenter
+        if (index + 1 >= total - 1 && !embedded) setPlaying(false); // the closing slide waits for the presenter
         next();
       }
       else raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [index, playing, overview, total, pages, next, progress]);
+  }, [index, playing, overview, onScreen, embedded, total, pages, next, progress]);
 
-  // Keyboard.
+  // Keyboard: the whole window when full screen; only while focused when embedded.
+  const onKey = (e: KeyboardEvent | React.KeyboardEvent) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key;
+    if (k === "Escape") {
+      if (overview) {
+        e.preventDefault();
+        setOverview(false);
+      } else if (!embedded) {
+        e.preventDefault();
+        onClose();
+      }
+    } else if (k === "ArrowRight" || k === "PageDown" || (k === " " && !(e.target as HTMLElement).closest("button,a"))) {
+      e.preventDefault();
+      next();
+    } else if (k === "ArrowLeft" || k === "PageUp") {
+      e.preventDefault();
+      prev();
+    } else if (k === "Home") go(0);
+    else if (k === "End") go(total - 1);
+    else if (k === "p" || k === "P" || k === "k") setPlaying((p) => !p);
+    else if (k === "g" || k === "G" || k === "o") setOverview((o) => !o);
+    else if (k === "f" || k === "F") expand();
+  };
+  const keyRef = React.useRef(onKey);
   React.useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-      const k = e.key;
-      if (k === "Escape") {
-        e.preventDefault();
-        if (overview) setOverview(false);
-        else onClose();
-      } else if (k === "ArrowRight" || k === "PageDown" || (k === " " && !(e.target as HTMLElement).closest("button,a"))) {
-        e.preventDefault();
-        next();
-      } else if (k === "ArrowLeft" || k === "PageUp") {
-        e.preventDefault();
-        prev();
-      } else if (k === "Home") go(0);
-      else if (k === "End") go(total - 1);
-      else if (k === "p" || k === "P" || k === "k") setPlaying((p) => !p);
-      else if (k === "g" || k === "G" || k === "o") setOverview((o) => !o);
-      else if (k === "f" || k === "F") void toggleFull();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    keyRef.current = onKey;
   });
+  React.useEffect(() => {
+    if (embedded) return;
+    const h = (e: KeyboardEvent) => keyRef.current(e);
+    window.addEventListener("keydown", h);
+    return () => window.removeEventListener("keydown", h);
+  }, [embedded]);
 
   // Own the screen while open: lock scroll, take focus, give it back on close.
   React.useEffect(() => {
+    if (embedded) return;
     const before = document.activeElement as HTMLElement | null;
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -121,7 +168,12 @@ export function Presenter({ title, audience, sourceLabel, pages, backdrop, autop
       if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
       before?.focus?.();
     };
-  }, []);
+  }, [embedded]);
+
+  function expand() {
+    if (embedded) onExpand?.(index);
+    else void toggleFull();
+  }
 
   async function toggleFull() {
     try {
@@ -150,16 +202,22 @@ export function Presenter({ title, audience, sourceLabel, pages, backdrop, autop
   const ui = (
     <div
       ref={root}
-      role="dialog"
-      aria-modal="true"
-      aria-label={`Presenting ${title}`}
-      tabIndex={-1}
-      data-testid="presenter"
-      className="fixed inset-0 z-[100] overflow-hidden bg-[#050c16] text-white outline-none selection:bg-[#3cc6d9]/30"
+      role={embedded ? "region" : "dialog"}
+      aria-modal={embedded ? undefined : "true"}
+      aria-roledescription={embedded ? "slideshow" : undefined}
+      aria-label={embedded ? `${title}, as a slideshow` : `Presenting ${title}`}
+      tabIndex={embedded ? 0 : -1}
+      data-testid={embedded ? "slideshow-preview" : "presenter"}
+      onKeyDown={embedded ? onKey : undefined}
+      className={cn(
+        "overflow-hidden bg-[#050c16] text-white outline-none [container-type:size] selection:bg-[#3cc6d9]/30",
+        embedded ? "absolute inset-0 focus-visible:ring-2 focus-visible:ring-[#5fd4e4] focus-visible:ring-inset" : "fixed inset-0 z-[100]",
+      )}
       onPointerMove={(e) => {
         if (reduce || e.pointerType !== "mouse") return;
-        mx.set(e.clientX / window.innerWidth - 0.5);
-        my.set(e.clientY / window.innerHeight - 0.5);
+        const r = e.currentTarget.getBoundingClientRect();
+        mx.set((e.clientX - r.left) / r.width - 0.5);
+        my.set((e.clientY - r.top) / r.height - 0.5);
       }}
       onPointerDown={(e) => {
         if (e.pointerType !== "mouse") swipe.current = { x: e.clientX, y: e.clientY };
@@ -197,17 +255,17 @@ export function Presenter({ title, audience, sourceLabel, pages, backdrop, autop
       />
 
       {/* ---------------------------------------------------------------- top bar */}
-      <header className="absolute inset-x-0 top-0 z-20 flex items-center gap-3 px-4 pt-4 sm:px-8 sm:pt-6">
+      <header className="absolute inset-x-0 top-0 z-20 flex items-center gap-3 px-4 pt-4 @2xl:px-8 @2xl:pt-6">
         <span className="text-[15px] font-semibold tracking-tight">
           LESS<span className="text-[#3cc6d9]">.</span>
         </span>
         <span aria-hidden className="h-4 w-px bg-white/20" />
         <p className="min-w-0 truncate text-[13px] text-white/70">
           {title}
-          {audience && <span className="ml-2 hidden rounded-full bg-white/10 px-2 py-0.5 text-[11px] text-white/80 ring-1 ring-white/15 ring-inset sm:inline">For the {audience}</span>}
+          {audience && <span className="ml-2 hidden rounded-full bg-white/10 px-2 py-0.5 text-[11px] text-white/80 ring-1 ring-white/15 ring-inset @2xl:inline">For the {audience}</span>}
         </p>
         <div className="ml-auto flex items-center gap-2">
-          <span className="mr-1 hidden font-mono text-[12px] text-white/60 tabular-nums sm:inline" aria-hidden>
+          <span className="mr-1 hidden font-mono text-[12px] text-white/60 tabular-nums @2xl:inline" aria-hidden>
             {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
           </span>
           <button type="button" className={btn} onClick={() => setPlaying((p) => !p)} aria-label={playing ? "Pause" : "Play"} aria-pressed={playing}>
@@ -216,12 +274,19 @@ export function Presenter({ title, audience, sourceLabel, pages, backdrop, autop
           <button type="button" className={btn} onClick={() => setOverview((o) => !o)} aria-label="All slides" aria-pressed={overview}>
             <LayoutGrid className="size-4" aria-hidden />
           </button>
-          <button type="button" className={cn(btn, "hidden sm:grid")} onClick={() => void toggleFull()} aria-label={full ? "Exit full screen" : "Full screen"}>
+          <button
+            type="button"
+            className={cn(btn, !embedded && "hidden @2xl:grid")}
+            onClick={expand}
+            aria-label={embedded ? "Present full screen" : full ? "Exit full screen" : "Full screen"}
+          >
             {full ? <Minimize2 className="size-4" aria-hidden /> : <Maximize2 className="size-4" aria-hidden />}
           </button>
-          <button type="button" className={btn} onClick={onClose} aria-label="Close presentation">
-            <X className="size-4" aria-hidden />
-          </button>
+          {!embedded && (
+            <button type="button" className={btn} onClick={onClose} aria-label="Close presentation">
+              <X className="size-4" aria-hidden />
+            </button>
+          )}
         </div>
       </header>
 
@@ -237,7 +302,7 @@ export function Presenter({ title, audience, sourceLabel, pages, backdrop, autop
             custom={dir}
             aria-roledescription="slide"
             aria-label={`${index + 1} of ${total}`}
-            className="absolute inset-0 overflow-y-auto px-5 pt-20 pb-28 sm:px-10 sm:pt-24 lg:px-16"
+            className="absolute inset-0 overflow-y-auto px-5 pt-20 pb-28 @2xl:px-10 @2xl:pt-24 @5xl:px-16"
             variants={{
               enter: (d: number) => (reduce ? { opacity: 0 } : { opacity: 0, x: d * 90, scale: 0.97, filter: "blur(14px)" }),
               center: { opacity: 1, x: 0, scale: 1, filter: "blur(0px)" },
@@ -257,7 +322,7 @@ export function Presenter({ title, audience, sourceLabel, pages, backdrop, autop
                 sourceLabel={sourceLabel}
                 reduce={reduce}
                 upNext={upNext}
-                closeLabel={closeLabel}
+                closeLabel={embedded ? null : closeLabel}
                 onReplay={() => {
                   go(0);
                   setPlaying(true);
@@ -270,7 +335,7 @@ export function Presenter({ title, audience, sourceLabel, pages, backdrop, autop
       </motion.main>
 
       {/* ---------------------------------------------------------------- bottom: progress + nav */}
-      <footer className="absolute inset-x-0 bottom-0 z-20 px-4 pb-4 sm:px-8 sm:pb-6">
+      <footer className="absolute inset-x-0 bottom-0 z-20 px-4 pb-4 @2xl:px-8 @2xl:pb-6">
         <div className="flex items-end gap-4">
           <ol className="flex flex-1 gap-1.5" aria-label="Slides">
             {Array.from({ length: total }, (_, i) => (
@@ -304,7 +369,7 @@ export function Presenter({ title, audience, sourceLabel, pages, backdrop, autop
             </button>
           </div>
         </div>
-        <p className="mt-1 hidden text-[11px] text-white/40 lg:block" aria-hidden>
+        <p className="mt-1 hidden text-[11px] text-white/40 @5xl:block" aria-hidden>
           ← → to move · P play · G all slides · F full screen · Esc close
         </p>
       </footer>
@@ -313,13 +378,13 @@ export function Presenter({ title, audience, sourceLabel, pages, backdrop, autop
       <AnimatePresence>
         {overview && (
           <motion.div
-            className="absolute inset-0 z-[15] overflow-y-auto bg-[#050c16]/80 px-5 pt-24 pb-28 backdrop-blur-xl sm:px-10"
+            className="absolute inset-0 z-[15] overflow-y-auto bg-[#050c16]/80 px-5 pt-24 pb-28 backdrop-blur-xl @2xl:px-10"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
           >
-            <motion.ol className="mx-auto grid max-w-6xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" variants={stagger(0.05, 0.04)} initial="hidden" animate="show">
+            <motion.ol className="mx-auto grid max-w-6xl grid-cols-1 gap-4 @2xl:grid-cols-2 @5xl:grid-cols-3" variants={stagger(0.05, 0.04)} initial="hidden" animate="show">
               {[...pages.map((p) => p.title), "Closing"].map((t, i) => (
                 <motion.li key={i} variants={rise}>
                   <button
@@ -346,7 +411,7 @@ export function Presenter({ title, audience, sourceLabel, pages, backdrop, autop
     </div>
   );
 
-  return createPortal(ui, document.body);
+  return embedded ? ui : createPortal(ui, document.body);
 }
 
 type MV = MotionValue<number>;
@@ -358,19 +423,19 @@ function PageSlide({ page, index, audience, reduce, farX, farY }: { page: Page; 
 
   if (cover) {
     return (
-      <div className="mx-auto flex min-h-full max-w-6xl flex-col justify-center gap-8 py-4 lg:gap-[min(2.5rem,4vh)]">
+      <div className="mx-auto flex min-h-full max-w-6xl flex-col justify-center gap-8 py-4 @5xl:gap-[min(2.5rem,4cqh)]">
         <motion.div variants={stagger(0.1)} initial="hidden" animate="show" className="max-w-4xl">
           <motion.p variants={rise} className="flex items-center gap-3 text-[12px] font-medium tracking-[0.2em] text-[#8be3ee] uppercase">
             <span className="h-px w-10 bg-[#3cc6d9]" aria-hidden />
             {audience ? `Written for the ${audience}` : page.title}
           </motion.p>
-          <h2 className="mt-6 font-semibold tracking-[-0.035em] text-white [font-size:clamp(2.4rem,min(7vw,10.5vh),6.5rem)] leading-[0.98]">
+          <h2 className="mt-6 font-semibold tracking-[-0.035em] text-white [font-size:clamp(2.4rem,min(7cqw,10.5cqh),6.5rem)] leading-[0.98]">
             <WordReveal text={title} reduce={reduce} delay={0.15} />
           </h2>
-          {lede && <StageText block={lede} className="mt-[min(1.75rem,3vh)] max-w-2xl" />}
+          {lede && <StageText block={lede} className="mt-[min(1.75rem,3cqh)] max-w-2xl" />}
         </motion.div>
         {metrics.length > 0 && (
-          <motion.div variants={stagger(0.55, 0.12)} initial="hidden" animate="show" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <motion.div variants={stagger(0.55, 0.12)} initial="hidden" animate="show" className="grid grid-cols-1 gap-4 @2xl:grid-cols-2 @5xl:grid-cols-3">
             {metrics.map((m, i) => (
               <StageMetric key={m.id} block={m} index={i} reduce={reduce} />
             ))}
@@ -388,10 +453,10 @@ function PageSlide({ page, index, audience, reduce, farX, farY }: { page: Page; 
   }
 
   return (
-    <div className="relative mx-auto grid min-h-full max-w-6xl grid-cols-1 content-center gap-10 py-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+    <div className="relative mx-auto grid min-h-full max-w-6xl grid-cols-1 content-center gap-10 py-6 @5xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] @5xl:gap-16">
       <motion.span
         aria-hidden
-        className="pointer-events-none absolute -top-16 -left-4 font-semibold tracking-tighter text-transparent [-webkit-text-stroke:1px_rgb(255_255_255/0.08)] [font-size:clamp(9rem,22vw,20rem)] leading-none select-none lg:-left-10"
+        className="pointer-events-none absolute -top-16 -left-4 font-semibold tracking-tighter text-transparent [-webkit-text-stroke:1px_rgb(255_255_255/0.08)] [font-size:clamp(9rem,22cqw,20rem)] leading-none select-none @5xl:-left-10"
         style={reduce ? undefined : { x: farX, y: farY }}
         initial={reduce ? false : { opacity: 0, y: 40 }}
         animate={{ opacity: 1, y: 0 }}
@@ -399,20 +464,20 @@ function PageSlide({ page, index, audience, reduce, farX, farY }: { page: Page; 
       >
         {numeral}
       </motion.span>
-      <motion.div variants={stagger(0.1)} initial="hidden" animate="show" className="relative lg:sticky lg:top-0 lg:self-center">
+      <motion.div variants={stagger(0.1)} initial="hidden" animate="show" className="relative @5xl:sticky @5xl:top-0 @5xl:self-center">
         <motion.p variants={rise} className="flex items-center gap-3 text-[12px] font-medium tracking-[0.2em] text-[#8be3ee] uppercase">
           <span className="font-mono">{numeral}</span>
           <span className="h-px w-8 bg-[#3cc6d9]" aria-hidden />
           <span className="truncate">{page.title}</span>
         </motion.p>
-        <h2 className="mt-5 font-semibold tracking-[-0.03em] text-white [font-size:clamp(2rem,min(4.4vw,8vh),4rem)] leading-[1.02]">
+        <h2 className="mt-5 font-semibold tracking-[-0.03em] text-white [font-size:clamp(2rem,min(4.4cqw,8cqh),4rem)] leading-[1.02]">
           <WordReveal text={title} reduce={reduce} delay={0.12} />
         </h2>
         {lede && <StageText block={lede} className="mt-6" />}
       </motion.div>
       <motion.div variants={stagger(0.45, 0.1)} initial="hidden" animate="show" className="relative space-y-6">
         {metrics.length > 0 && (
-          <motion.div variants={stagger(0, 0.1)} className={cn("grid gap-4", metrics.length > 1 && "sm:grid-cols-2")}>
+          <motion.div variants={stagger(0, 0.1)} className={cn("grid gap-4", metrics.length > 1 && "@2xl:grid-cols-2")}>
             {metrics.map((m, i) => (
               <StageMetric key={m.id} block={m} index={i} reduce={reduce} />
             ))}
@@ -441,7 +506,7 @@ function ClosingSlide({
   sourceLabel: string;
   reduce: boolean;
   upNext?: { label: string; href: string } | null;
-  closeLabel: string;
+  closeLabel: string | null;
   onReplay: () => void;
   onClose: () => void;
 }) {
@@ -457,18 +522,18 @@ function ClosingSlide({
         <motion.p variants={rise} className="flex items-center gap-3 text-[12px] font-medium tracking-[0.2em] text-[#8be3ee] uppercase">
           <span className="h-px w-10 bg-[#3cc6d9]" aria-hidden /> {title}
         </motion.p>
-        <h2 className="mt-6 font-semibold tracking-[-0.035em] text-white [font-size:clamp(2.4rem,6vw,5.5rem)] leading-[1]">
+        <h2 className="mt-6 font-semibold tracking-[-0.035em] text-white [font-size:clamp(2.4rem,6cqw,5.5rem)] leading-[1]">
           <WordReveal text="Every word, traced to the source." reduce={reduce} delay={0.15} />
         </h2>
-        <motion.p variants={rise} className="mt-6 max-w-xl text-[clamp(1rem,1.4vw,1.2rem)] leading-relaxed text-white/70">
+        <motion.p variants={rise} className="mt-6 max-w-xl text-[clamp(1rem,1.4cqw,1.2rem)] leading-relaxed text-white/70">
           Each block in this brochure cites <span className="text-white">{sourceLabel}</span>. Nothing was added that the document does not say.
         </motion.p>
       </motion.div>
-      <motion.dl variants={stagger(0.5, 0.12)} initial="hidden" animate="show" className="grid w-full grid-cols-3 gap-3 sm:gap-4">
+      <motion.dl variants={stagger(0.5, 0.12)} initial="hidden" animate="show" className="grid w-full grid-cols-3 gap-3 @2xl:gap-4">
         {stats.map((s, i) => (
-          <motion.div key={s.label} variants={rise} className="rounded-2xl bg-white/[0.06] p-4 ring-1 ring-white/12 backdrop-blur-md ring-inset sm:p-6">
+          <motion.div key={s.label} variants={rise} className="rounded-2xl bg-white/[0.06] p-4 ring-1 ring-white/12 backdrop-blur-md ring-inset @2xl:p-6">
             <dt className="text-[11px] font-medium tracking-[0.14em] text-white/55 uppercase">{s.label}</dt>
-            <dd className="mt-2 font-semibold text-white tabular-nums [font-size:clamp(1.8rem,4vw,3.25rem)] leading-none">
+            <dd className="mt-2 font-semibold text-white tabular-nums [font-size:clamp(1.8rem,4cqw,3.25rem)] leading-none">
               <CountUp value={s.value} reduce={reduce} delay={0.7 + i * 0.12} />
             </dd>
           </motion.div>
@@ -494,14 +559,14 @@ function ClosingSlide({
         >
           <RotateCcw className="size-4" aria-hidden /> Play again
         </motion.button>
-        <motion.button
+        {closeLabel && <motion.button
           variants={rise}
           type="button"
           onClick={onClose}
           className="inline-flex h-11 items-center gap-2 rounded-full px-4 text-[14px] font-medium text-white/75 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5fd4e4]"
         >
           {closeLabel}
-        </motion.button>
+        </motion.button>}
       </motion.div>
     </div>
   );

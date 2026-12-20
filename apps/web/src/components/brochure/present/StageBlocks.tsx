@@ -82,11 +82,11 @@ export function StageMetric({ block, index, reduce }: { block: BlockOf<"metric">
   return (
     <motion.div
       variants={rise}
-      className="group relative overflow-hidden rounded-2xl bg-white/[0.06] p-5 ring-1 ring-white/12 backdrop-blur-md ring-inset sm:p-6"
+      className="group relative overflow-hidden rounded-2xl bg-white/[0.06] p-5 ring-1 ring-white/12 backdrop-blur-md ring-inset @2xl:p-6"
     >
-      <span aria-hidden className="pointer-events-none absolute -top-16 -right-16 size-40 rounded-full bg-[#3cc6d9]/20 blur-3xl transition-opacity duration-700 group-hover:opacity-100 sm:opacity-60" />
+      <span aria-hidden className="pointer-events-none absolute -top-16 -right-16 size-40 rounded-full bg-[#3cc6d9]/20 blur-3xl transition-opacity duration-700 group-hover:opacity-100 @2xl:opacity-60" />
       <p className="text-[11px] font-medium tracking-[0.14em] text-white/55 uppercase">{c.label}</p>
-      <p className="mt-3 font-semibold tracking-tight text-white tabular-nums [font-size:clamp(2.2rem,min(4.6vw,7vh),4rem)] leading-none">
+      <p className="mt-3 font-semibold tracking-tight text-white tabular-nums [font-size:clamp(2.2rem,min(4.6cqw,7cqh),4rem)] leading-none">
         <CountUp value={c.value} reduce={reduce} delay={0.5 + index * 0.12} />
         {c.unit && <span className="ml-1 text-[0.45em] font-medium text-white/60">{c.unit}</span>}
       </p>
@@ -116,7 +116,7 @@ function StageCallout({ block, reduce }: { block: BlockOf<"callout">; reduce: bo
       <figcaption className={cn("flex items-center gap-2 text-[12px] font-medium tracking-[0.12em] uppercase", t.text)}>
         <Icon className="size-4" aria-hidden /> {block.content.title}
       </figcaption>
-      <blockquote className="mt-2 text-[clamp(1.05rem,1.6vw,1.35rem)] leading-relaxed text-white/85">{block.content.body}</blockquote>
+      <blockquote className="mt-2 text-[clamp(1.05rem,1.6cqw,1.35rem)] leading-relaxed text-white/85">{block.content.body}</blockquote>
     </motion.figure>
   );
 }
@@ -127,7 +127,7 @@ function StageList({ block, reduce }: { block: BlockOf<"list">; reduce: boolean 
       {block.content.items.map((item, i) => (
         <motion.li key={`${i}-${item}`} variants={rise} className="relative flex gap-4 py-3.5">
           <span className="w-7 shrink-0 font-mono text-[12px] leading-7 text-[#5fd4e4] tabular-nums">{String(i + 1).padStart(2, "0")}</span>
-          <span className="text-[clamp(0.98rem,1.35vw,1.15rem)] leading-7 text-white/85">{item}</span>
+          <span className="text-[clamp(0.98rem,1.35cqw,1.15rem)] leading-7 text-white/85">{item}</span>
           {!reduce && (
             <motion.span
               aria-hidden
@@ -181,7 +181,7 @@ function StageChart({ block, reduce }: { block: BlockOf<"chart">; reduce: boolea
   const max = Math.max(...data.map((d) => d.value), 1);
   const total = data.reduce((n, d) => n + d.value, 0) || 1;
   return (
-    <motion.figure variants={rise} className="rounded-2xl bg-white/[0.04] p-5 ring-1 ring-white/10 ring-inset sm:p-6">
+    <motion.figure variants={rise} className="rounded-2xl bg-white/[0.04] p-5 ring-1 ring-white/10 ring-inset @2xl:p-6">
       <figcaption className="text-[12px] font-medium tracking-[0.12em] text-white/55 uppercase">{title}</figcaption>
       {kind === "pie" ? (
         <div className="mt-5">
@@ -231,7 +231,7 @@ function StageChart({ block, reduce }: { block: BlockOf<"chart">; reduce: boolea
 }
 
 const prose =
-  "text-[clamp(1rem,1.35vw,1.2rem)] leading-relaxed text-white/75 [&_a]:text-[#8be3ee] [&_a]:underline [&_li]:ml-5 [&_li]:list-disc [&_p+p]:mt-3 [&_strong]:font-semibold [&_strong]:text-white";
+  "text-[clamp(1rem,1.35cqw,1.2rem)] leading-relaxed text-white/75 [&_a]:text-[#8be3ee] [&_a]:underline [&_li]:ml-5 [&_li]:list-disc [&_p+p]:mt-3 [&_strong]:font-semibold [&_strong]:text-white";
 
 export function StageText({ block, className }: { block: BlockOf<"text">; className?: string }) {
   return <motion.div variants={rise} className={cn(prose, className)} dangerouslySetInnerHTML={{ __html: sanitizeHtml(block.content.html) }} />;
@@ -242,7 +242,7 @@ export function StageBlock({ block, reduce }: { block: Block; reduce: boolean })
   switch (block.type) {
     case "heading":
       return (
-        <motion.h3 variants={rise} className="text-[clamp(1.2rem,1.9vw,1.6rem)] font-semibold tracking-tight text-white">
+        <motion.h3 variants={rise} className="text-[clamp(1.2rem,1.9cqw,1.6rem)] font-semibold tracking-tight text-white">
           {block.content.text}
         </motion.h3>
       );

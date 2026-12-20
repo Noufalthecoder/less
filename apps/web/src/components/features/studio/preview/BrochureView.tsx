@@ -8,6 +8,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import * as React from "react";
 import { BrochureRenderer } from "@/components/brochure/BrochureRenderer";
 import { Presenter } from "@/components/brochure/present/Presenter";
+import { SlideshowPreview } from "@/components/brochure/present/SlideshowPreview";
 import { motionFor, stageMotion } from "@/components/motion/presets";
 import { EmptyState, PageHeader, Pill, SimButton, simButton } from "@/components/sim/ui";
 import { FOLDERS } from "@/lib/sim/registry";
@@ -160,9 +161,11 @@ function Preview({ brochureId, onEdit, onRelease }: { brochureId: string; onEdit
   const generated = useSimStore((s) => s.zenohosp.generation?.roles);
   const roleIdx = ZH_ROLES.findIndex((r) => r.id === meta.zhRole?.id);
   const nextRole = roleIdx >= 0 ? ZH_ROLES.slice(roleIdx + 1).find((r) => generated?.includes(r.id)) : undefined;
-  const present = () => {
+  const present = (slide = 0) => {
     const q = new URLSearchParams(params.toString());
     q.set("present", "1");
+    if (slide > 0) q.set("slide", String(slide + 1));
+    else q.delete("slide");
     router.push(`${pathname}?${q.toString()}`, { scroll: false });
   };
   const closePresenter = () => {
@@ -170,6 +173,7 @@ function Preview({ brochureId, onEdit, onRelease }: { brochureId: string; onEdit
     const q = new URLSearchParams(params.toString());
     q.delete("present");
     q.delete("from");
+    q.delete("slide");
     const rest = q.toString();
     router.replace(rest ? `${pathname}?${rest}` : pathname, { scroll: false });
   };
@@ -218,7 +222,7 @@ function Preview({ brochureId, onEdit, onRelease }: { brochureId: string; onEdit
                 </option>
               ))}
             </select>
-            <SimButton variant="primary" onClick={present} disabled={pages.length === 0}>
+            <SimButton variant="primary" onClick={() => present()} disabled={pages.length === 0}>
               <Play aria-hidden /> Present
             </SimButton>
             <SimButton variant="outline" onClick={() => onEdit()}>
@@ -268,6 +272,26 @@ function Preview({ brochureId, onEdit, onRelease }: { brochureId: string; onEdit
           ))}
         </ol>
       </nav>
+
+      {/* ------------------------------------------------------------ the brochure as a slideshow, playing inline */}
+      {pages.length > 0 && !presenting && (
+        <section aria-label="Slideshow" className="mb-8">
+          <SlideshowPreview
+            key={`${brochureId}:${view}`}
+            title={meta.title}
+            audience={meta.zhRole?.label}
+            sourceLabel={meta.sourceFilename}
+            pages={pages}
+            backdrop={stageMotion({ brochureId, role: meta.zhRole?.id ?? "cfo" })}
+            autoplay
+            upNext={nextRole ? { label: `For the ${nextRole.label}`, href: ZH_ROUTES.brochure(nextRole.brochureId) } : null}
+            onExpand={present}
+          />
+          <p className="mt-2.5 text-center text-[12px] text-lx-muted">
+            Plays as a slideshow. Click it and use ← → to step through, or expand it to present full screen. Every page follows below.
+          </p>
+        </section>
+      )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[200px_minmax(0,1fr)]">
         {/* ------------------------------------------------------------ rail */}
@@ -338,6 +362,7 @@ function Preview({ brochureId, onEdit, onRelease }: { brochureId: string; onEdit
           pages={pages}
           backdrop={stageMotion({ brochureId, role: meta.zhRole?.id ?? "cfo" })}
           autoplay={fromGenerate}
+          initialIndex={Math.max(Number(params.get("slide")) - 1, 0) || 0}
           upNext={
             nextRole
               ? { label: `For the ${nextRole.label}`, href: `${ZH_ROUTES.brochure(nextRole.brochureId)}?present=1${fromGenerate ? "&from=generate" : ""}` }
