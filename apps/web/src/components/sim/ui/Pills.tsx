@@ -9,7 +9,7 @@ const SEVERITY: Record<Severity, { label: string; cls: string; dot: string }> = 
   1: { label: "Low", cls: "bg-stone-100 text-stone-600", dot: "bg-stone-400" },
 };
 
-/** Furrow severity 1–3. */
+/** Furrow AI severity 1–3. */
 export function SeverityPill({ severity, className }: { severity: Severity; className?: string }) {
   const s = SEVERITY[severity];
   return (

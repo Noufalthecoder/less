@@ -16,7 +16,7 @@ import { Versions } from "@/components/landing/Versions";
 
 /**
  * LESS. landing page (editorial, neutral). Flow follows the landing blueprint:
- * hero → problem → product → how it works → stakeholder demo → Furrow → ask → versions → evidence →
+ * hero → problem → product → how it works → stakeholder demo → Furrow AI → ask → versions → evidence →
  * architecture → pricing → request access.
  */
 export function HomePage() {

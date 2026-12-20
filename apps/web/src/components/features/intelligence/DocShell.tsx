@@ -100,7 +100,7 @@ export function DocShell({ docId, children }: { docId: string; children: ReactNo
   );
 }
 
-/** ZenoHosp brochure: available once zenohosp-brochure.pdf has been uploaded and Furrow has run. */
+/** ZenoHosp brochure: available once zenohosp-brochure.pdf has been uploaded and Furrow AI has run. */
 function ZenoHospShell({ children }: { children: ReactNode }) {
   const ready = useSimHydrated();
   const { uploadedAt, analysedAt } = useSimStore((s) => s.zenohosp);
@@ -113,11 +113,11 @@ function ZenoHospShell({ children }: { children: ReactNode }) {
       <div className="rounded-xl border border-lx-line bg-white">
         <EmptyState
           icon={uploadedAt ? <ScanSearch /> : <UploadCloud />}
-          title={uploadedAt ? "Furrow didn't finish on this file" : `Upload ${ZH_FILENAME} to run Furrow`}
+          title={uploadedAt ? "Furrow AI didn't finish on this file" : `Upload ${ZH_FILENAME} to run Furrow AI`}
           description={
             uploadedAt
-              ? "The analysis was interrupted. Upload the file again and Furrow will re-run in a few seconds."
-              : "Drop the ZenoHosp product brochure on the Documents page. Furrow reads all 17 pages, checks claims, terms and consistency, and opens the analysis here."
+              ? "The analysis was interrupted. Upload the file again and Furrow AI will re-run in a few seconds."
+              : "Drop the ZenoHosp product brochure on the Documents page. Furrow AI reads all 17 pages, checks claims, terms and consistency, and opens the analysis here."
           }
           action={
             <SimButton asChild variant="primary" size="sm">

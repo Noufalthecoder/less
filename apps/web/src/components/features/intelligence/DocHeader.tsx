@@ -15,7 +15,7 @@ export const FOCUS_RING = focusRing;
 export const BTN_PRIMARY = simButton({ variant: "primary" });
 export const BTN_SECONDARY = simButton({ variant: "outline" });
 
-/** Title block + Overview · Furrow Analysis tabs shared by every document page. */
+/** Title block + Overview · Furrow AI Analysis tabs shared by every document page. */
 export function DocHeader({
   docId,
   title,

@@ -221,7 +221,7 @@ export interface FurrowRecommendation {
   resolved: boolean;
 }
 
-/** Link reader questions to Furrow source findings via the chunks the questions cite. */
+/** Link reader questions to Furrow AI source findings via the chunks the questions cite. */
 export function furrowRecommendations(report: Report, brochureId: string, asOfVersion = report.version.version): FurrowRecommendation[] {
   const out: FurrowRecommendation[] = [];
   for (const f of FRICTION_FINDINGS) {

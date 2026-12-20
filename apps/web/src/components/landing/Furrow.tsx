@@ -24,14 +24,14 @@ export function Furrow() {
       <div className={WRAP}>
         <SectionHead
           eyebrow="Beyond engagement analytics"
-          title="Analytics tell you who opened it. Furrow helps reveal where the story stopped making sense."
+          title="Analytics tell you who opened it. Furrow AI helps reveal where the story stopped making sense."
           lead={
             <>
               <p>
                 A reader may spend a long time on a section, revisit a paragraph, or move back and forth through a page. These are possible friction signals — not
                 proof of what the reader is thinking.
               </p>
-              <p className="mt-4">Furrow combines source analysis with reader interaction signals to help authors find and fix confusing content.</p>
+              <p className="mt-4">Furrow AI combines source analysis with reader interaction signals to help authors find and fix confusing content.</p>
             </>
           }
         />
@@ -134,7 +134,7 @@ export function Furrow() {
                 <li>4. Approve and publish the improved version.</li>
               </ol>
               <p className="mt-6 text-xs leading-5 text-lp-muted">
-                Furrow treats behaviour as a signal, not a conclusion — it does not claim to know a reader&apos;s intent. Demo metrics are simulated.
+                Furrow AI treats behaviour as a signal, not a conclusion — it does not claim to know a reader&apos;s intent. Demo metrics are simulated.
               </p>
             </aside>
           </Rise>

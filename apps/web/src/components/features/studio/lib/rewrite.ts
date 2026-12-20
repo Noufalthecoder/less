@@ -176,7 +176,7 @@ const PLAIN: [RegExp, string][] = [
 
 /**
  * Deterministic canned rewrite used when the model is unreachable. It never invents values:
- * it only swaps plain-English phrasing, or uses a reviewed suggestion supplied by Furrow.
+ * it only swaps plain-English phrasing, or uses a reviewed suggestion supplied by Furrow AI.
  */
 export function offlineRewrite(text: string, instruction: string, suggested?: string): string {
   if (suggested) return suggested;

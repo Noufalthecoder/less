@@ -92,7 +92,7 @@ export function GeneratingScreen({ roles, keywords, update = false }: { roles: Z
   const sub = [
     `${ZH_COMPANY} product brochure → ${n > 1 ? "one interactive brochure per stakeholder" : "an interactive brochure"}`,
     `${keywords.length} keyword${keywords.length === 1 ? "" : "s"} to emphasise`,
-    `Fixing what Furrow found while writing for ${n > 1 ? "each reader" : `the ${picked[0]!.label}`} — every fix linked to its page`,
+    `Fixing what Furrow AI found while writing for ${n > 1 ? "each reader" : `the ${picked[0]!.label}`} — every fix linked to its page`,
     update ? "Saved as v2 drafts with a “What’s new” page. v1 is unchanged." : "Saved as v1 drafts. Preview, edit and release from the folder.",
   ][phase]!;
 
@@ -187,7 +187,7 @@ export function GeneratingScreen({ roles, keywords, update = false }: { roles: Z
       <p className="mt-10 text-center text-[11.5px] text-lx-muted">
         Generated from {ZH_COMPANY}&apos;s own brochure only. Nothing is published until you release it. ·{" "}
         <Link href={ZH_ROUTES.furrow} className="text-lx-ink/80 underline underline-offset-2 hover:text-lx-ink">
-          Back to Furrow analysis
+          Back to Furrow AI analysis
         </Link>
       </p>
     </div>

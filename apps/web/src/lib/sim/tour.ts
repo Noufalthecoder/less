@@ -28,10 +28,10 @@ export const TOUR_STEPS: TourStep[] = [
   },
   {
     id: "source-friction",
-    title: "Furrow analysis",
+    title: "Furrow AI analysis",
     route: `/app/documents/${DOC_ID}/furrow`,
     talkingPoint:
-      "Before anyone reads it, Furrow flags where readers will stall: 'standard usage' is undefined, ROI has no model, and the timeline says 8 weeks in one place and 10 in another. The readiness chart shows what each of six stakeholders still can't find — a gap isn't a falsehood; it's a question waiting to happen.",
+      "Before anyone reads it, Furrow AI flags where readers will stall: 'standard usage' is undefined, ROI has no model, and the timeline says 8 weeks in one place and 10 in another. The readiness chart shows what each of six stakeholders still can't find — a gap isn't a falsehood; it's a question waiting to happen.",
   },
   {
     id: "studio",

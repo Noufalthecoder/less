@@ -54,7 +54,7 @@ export function BrochuresList() {
                 href={ZH_ROUTES.furrow}
                 className="mt-4 inline-flex items-center gap-1 text-[13px] font-medium text-lx-accent-ink hover:underline"
               >
-                Open Furrow analysis <ArrowRight className="size-3.5" aria-hidden />
+                Open Furrow AI analysis <ArrowRight className="size-3.5" aria-hidden />
               </Link>
             </li>
           )}

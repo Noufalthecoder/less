@@ -42,7 +42,7 @@ export function IngestionPanel({
       : state === "failed"
         ? (link?.error ?? "Try a different file, or check the API logs.")
         : state === "extracted" || state === "complete"
-          ? "Text and page references were extracted by the ingestion service. Entity extraction, embedding, stakeholder mapping and Furrow analysis run on the sample proposal in this demo — they are not simulated for your file."
+          ? "Text and page references were extracted by the ingestion service. Entity extraction, embedding, stakeholder mapping and Furrow AI analysis run on the sample proposal in this demo — they are not simulated for your file."
           : "Status below is reported by the service and updates automatically. Stages are not shown individually because the service reports one overall status.";
 
   return (

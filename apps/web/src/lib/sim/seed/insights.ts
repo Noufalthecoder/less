@@ -257,11 +257,11 @@ export const ACTIVITY: ActivityEvent[] = [
   { id: "ev_10", at: DATES.v2Published, kind: "publish", actor: AUTHOR.name, text: "published v2 to the same link", href: `/app/brochures/${BROCHURE_ID}/versions` },
   { id: "ev_09", at: DATES.addendumAdded, kind: "edit", actor: AUTHOR.name, text: "added an addendum: usage definition, payback model, data residency", href: `/app/documents/${DOC_ID}` },
   { id: "ev_08", at: "2026-12-06T09:00:00+05:30", kind: "insight", actor: "LESS.", text: "Collective insight: 5 unmet requirements across 6 stakeholders", href: `/app/brochures/${BROCHURE_ID}/collective`, demo: true },
-  { id: "ev_07", at: "2026-12-02T09:52:00+05:30", kind: "friction", actor: "Furrow", text: "Repeated friction on Pricing — 4 of 6 questions unresolved", href: `/app/brochures/${BROCHURE_ID}/analytics`, demo: true },
+  { id: "ev_07", at: "2026-12-02T09:52:00+05:30", kind: "friction", actor: "Furrow AI", text: "Repeated friction on Pricing — 4 of 6 questions unresolved", href: `/app/brochures/${BROCHURE_ID}/analytics`, demo: true },
   { id: "ev_06", at: "2026-11-27T11:05:00+05:30", kind: "reader", actor: "CFO · Northwind", text: "opened the proposal and revisited Pricing three times", href: `/app/brochures/${BROCHURE_ID}/analytics`, demo: true },
   { id: "ev_05", at: DATES.v1Published, kind: "publish", actor: AUTHOR.name, text: "published v1 with six role entry links", href: `/app/brochures/${BROCHURE_ID}/publish` },
   { id: "ev_04", at: DATES.v1Generated, kind: "generate", actor: "LESS.", text: `generated a ${BROCHURE_V1.pages.length}-page brochure linked to ${V1_LINKED_CHUNKS} source passages`, href: `/app/brochures/${BROCHURE_ID}/studio` },
-  { id: "ev_03", at: DATES.documentAnalysed, kind: "friction", actor: "Furrow", text: `found ${FRICTION_FINDINGS.length} source friction points, ${HIGH_FINDINGS} high severity`, href: `/app/documents/${DOC_ID}/friction` },
+  { id: "ev_03", at: DATES.documentAnalysed, kind: "friction", actor: "Furrow AI", text: `found ${FRICTION_FINDINGS.length} source friction points, ${HIGH_FINDINGS} high severity`, href: `/app/documents/${DOC_ID}/friction` },
   { id: "ev_02", at: DATES.documentAnalysed, kind: "analysis", actor: "LESS.", text: `mapped ${REQUIREMENTS.length} requirements for ${ROLE_IDS.length} stakeholders — ${GAP_COUNT} gaps`, href: `/app/documents/${DOC_ID}/intelligence` },
   { id: "ev_01", at: DATES.documentUploaded, kind: "upload", actor: AUTHOR.name, text: "uploaded Northwind_Lumen_Support_AI_Proposal_v3.pdf (12 pages)", href: `/app/documents/${DOC_ID}` },
 ];

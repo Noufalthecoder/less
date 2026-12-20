@@ -12,7 +12,7 @@ import { FOCUS, useGoTo } from "./parts";
 const LINKS = [
   { label: "Product", href: "#product" },
   { label: "How it works", href: "#how" },
-  { label: "Furrow", href: "#furrow" },
+  { label: "Furrow AI", href: "#furrow" },
   { label: "Architecture", href: "#architecture" },
 ] as const;
 

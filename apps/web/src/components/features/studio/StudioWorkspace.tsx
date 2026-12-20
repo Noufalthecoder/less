@@ -78,7 +78,7 @@ function Segmented<T extends string>({
 export interface StudioWorkspaceProps {
   brochureId: string;
   /**
-   * "classic": the original Studio route (Properties / Evidence / AI edit, Furrow findings).
+   * "classic": the original Studio route (Properties / Evidence / AI edit, Furrow AI findings).
    * "chat": edit mode inside the brochure preview (Chat edit / Properties / Evidence).
    */
   variant?: "classic" | "chat";

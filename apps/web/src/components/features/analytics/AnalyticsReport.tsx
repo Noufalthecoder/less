@@ -180,7 +180,7 @@ export function AnalyticsReport({ brochureId }: { brochureId: string }) {
       </div>
 
       <p className="pb-4 text-xs leading-relaxed text-lx-muted">
-        Measurement principles: source friction (Furrow) is reported separately from reader behaviour; dwell time is
+        Measurement principles: source friction (Furrow AI) is reported separately from reader behaviour; dwell time is
         never treated as proof of comprehension; before-and-after comparisons use small, comparable samples. All reader
         data on this page is simulated for the demo except questions tagged Live.
       </p>

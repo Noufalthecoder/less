@@ -8,10 +8,10 @@ import { cn } from "@/lib/utils";
 
 const TABS = [
   { seg: "", label: "Overview", icon: FileText },
-  { seg: "furrow", label: "Furrow Analysis", icon: ScanSearch },
+  { seg: "furrow", label: "Furrow AI Analysis", icon: ScanSearch },
 ] as const;
 
-/** Overview · Furrow Analysis sub-navigation for a document. */
+/** Overview · Furrow AI Analysis sub-navigation for a document. */
 export function DocTabs({ docId, counts }: { docId: string; counts?: Partial<Record<"furrow", number>> }) {
   const pathname = usePathname() ?? "";
   const base = `/app/documents/${encodeURIComponent(docId)}`;

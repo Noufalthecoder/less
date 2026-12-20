@@ -179,7 +179,7 @@ export interface EvidenceLink {
   basis: "stated" | "inferred" | "missing";
 }
 
-// ------------------------------------------------------------------ Furrow
+// ------------------------------------------------------------------ Furrow AI
 
 export type FrictionCategory =
   | "dense"

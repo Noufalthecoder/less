@@ -14,7 +14,7 @@ export interface RunRewriteArgs {
   text: string;
   instruction: string;
   role?: string;
-  /** Reviewed rewrite to use for the offline sample (e.g. from a Furrow finding). */
+  /** Reviewed rewrite to use for the offline sample (e.g. from a Furrow AI finding). */
   offlineSuggestion?: string;
 }
 

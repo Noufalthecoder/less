@@ -116,8 +116,8 @@ function NotAnalysed({ docId }: { docId: string }) {
     <div className="rounded-xl border border-lx-line bg-white">
       <EmptyState
         icon={<ScanSearch />}
-        title="Furrow analysis runs on the sample documents in this demo"
-        description="We don't simulate analysis of your file. Open the Northwind proposal, or upload zenohosp-brochure.pdf, to see what Furrow finds."
+        title="Furrow AI analysis runs on the sample documents in this demo"
+        description="We don't simulate analysis of your file. Open the Northwind proposal, or upload zenohosp-brochure.pdf, to see what Furrow AI finds."
         action={
           <SimButton asChild variant="primary" size="sm">
             <Link href={`/app/documents/${SAMPLE_DOC_ID}/furrow`}>Open the sample analysis</Link>

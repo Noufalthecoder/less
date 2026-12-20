@@ -6,7 +6,7 @@
  * brochure, fact-checking and laying pages onto the brochure timeline — with a swarm activity log.
  *
  * Purely a visual simulation driven by `t` (ms since the beat started); the real fixes it shows
- * are Furrow findings from zenohosp-brochure.pdf. Reduced motion: no cursors, same content.
+ * are Furrow AI findings from zenohosp-brochure.pdf. Reduced motion: no cursors, same content.
  */
 import { MousePointer2 } from "lucide-react";
 import { motion } from "motion/react";

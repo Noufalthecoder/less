@@ -11,7 +11,7 @@ describe("Navbar", () => {
       ["Product", "#understand"],
       ["Intelligence", "#personalize"],
       ["Studio", "#studio"],
-      ["Furrow", "#furrow"],
+      ["Furrow AI", "#furrow"],
       ["Use Cases", "#experience"],
     ];
     for (const [name, href] of expected) {
@@ -30,7 +30,7 @@ describe("Navbar", () => {
     fireEvent.click(toggle);
     expect(toggle).toHaveAttribute("aria-expanded", "true");
     const sheet = screen.getByRole("dialog", { name: "Menu" });
-    expect(within(sheet).getByRole("link", { name: /Furrow/ })).toHaveAttribute("href", "#furrow");
+    expect(within(sheet).getByRole("link", { name: /Furrow AI/ })).toHaveAttribute("href", "#furrow");
 
     fireEvent.keyDown(document, { key: "Escape" });
     expect(toggle).toHaveAttribute("aria-expanded", "false");

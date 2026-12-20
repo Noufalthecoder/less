@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-/** Intelligence and Friction are now one tab: Furrow Analysis. Keeps ?finding= for old links. */
+/** Intelligence and Friction are now one tab: Furrow AI Analysis. Keeps ?finding= for old links. */
 export default async function LegacyDocumentTabRoute({
   params,
   searchParams,

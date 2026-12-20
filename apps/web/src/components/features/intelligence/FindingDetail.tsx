@@ -122,7 +122,7 @@ export function FindingDetail({
           {!drafting ? (
             <div className="mt-2 rounded-lg border border-dashed border-lx-line bg-lx-canvas/50 p-3">
               <p className="text-[12.5px] leading-relaxed text-lx-muted">
-                No rewrite proposed. The source does not contain the missing information, so Furrow will not invent it — ask the author, or draft wording
+                No rewrite proposed. The source does not contain the missing information, so Furrow AI will not invent it — ask the author, or draft wording
                 yourself and check it below.
               </p>
               <button type="button" onClick={() => setDrafting(true)} className={cn(BTN_SECONDARY, "mt-2.5 h-8 text-[12px]")}>

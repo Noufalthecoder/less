@@ -2,7 +2,7 @@
  * Seed source document: the 12-page proposal from Lumen Support AI to Northwind Logistics,
  * split into ~40 source chunks (blueprint §4.2) plus a 4-chunk author addendum used by v2.
  *
- * Intentional weaknesses (so Intelligence and Furrow have something real to find):
+ * Intentional weaknesses (so Intelligence and Furrow AI have something real to find):
  *  - "standard usage" is never defined (chk_07_03)
  *  - the 40% cost-reduction claim has no supporting model (chk_09_01)
  *  - exec summary says 8 weeks, implementation plan says 10 (chk_01_03 vs chk_06_01)

@@ -1,6 +1,6 @@
 import type { FrictionCategory, FrictionFinding, RequirementStatus, Severity, StakeholderRoleId } from "@/lib/sim/types";
 
-/** Furrow tints — the same warm peach / rose / butter family as the landing's Furrow showcase. */
+/** Furrow AI tints — the same warm peach / rose / butter family as the landing's Furrow AI showcase. */
 export type FurrowTint = "butter" | "peach" | "rose";
 
 export const TINT_STYLE: Record<FurrowTint, { mark: string; markActive: string; dot: string; chip: string }> = {

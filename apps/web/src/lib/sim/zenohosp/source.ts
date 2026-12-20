@@ -1,7 +1,7 @@
 /**
  * ZenoHosp product brochure (zenohosp-brochure.pdf, 17 pages) as source passages.
  * Text is taken from the PDF (pypdf extraction), lightly reflowed; spelling is kept as printed
- * because Furrow reports the source's own typos. Chunk ids: "zh_<page 2-digit>_<n>".
+ * because Furrow AI reports the source's own typos. Chunk ids: "zh_<page 2-digit>_<n>".
  */
 import type { SourceChunk, SourceDocument } from "../types";
 import { ZH_AUTHOR, ZH_DOC_ID, ZH_FILENAME, ZH_PAGE_COUNT, ZH_SIZE_BYTES, ZH_TITLE } from "./constants";

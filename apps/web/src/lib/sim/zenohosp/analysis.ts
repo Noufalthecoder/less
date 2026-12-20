@@ -1,5 +1,5 @@
 /**
- * Furrow analysis of zenohosp-brochure.pdf (use case 2).
+ * Furrow AI analysis of zenohosp-brochure.pdf (use case 2).
  *
  * Every finding quotes the real PDF text: `excerpt` is a substring of the chunk in ./source.ts
  * (enforced by analysis.test.ts). Nothing is published yet, so every finding starts open; the
@@ -73,7 +73,7 @@ export const ZH_FINDINGS: ZhFinding[] = [
     excerpt: "Our Clients: +70",
     explanation:
       "Readers cannot tell whether +70 means hospitals, clinics, departments or users, or since when. It is the brochure's only proof point, and it cannot be checked.",
-    treatment: "State what is counted and add two or three named, verifiable references. Ask the author; Furrow will not invent the figure.",
+    treatment: "State what is counted and add two or three named, verifiable references. Ask the author; Furrow AI will not invent the figure.",
     roles: ["ceo"],
   },
   {

@@ -67,7 +67,7 @@ export function FurrowAnalysis({ dataset }: { dataset: FurrowDataset }) {
             <ScanSearch className="size-4" />
           </span>
           <div className="min-w-0">
-            <h2 className="text-[17px] leading-tight font-semibold tracking-[-0.01em] text-lx-ink">Furrow analysis</h2>
+            <h2 className="text-[17px] leading-tight font-semibold tracking-[-0.01em] text-lx-ink">Furrow AI analysis</h2>
             <p className="mt-0.5 text-[13px] text-lx-muted">Review potential friction before publishing. Signals, not proof of confusion.</p>
           </div>
         </div>

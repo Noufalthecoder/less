@@ -117,7 +117,7 @@ export function LandingFooter() {
   const go = useGoTo();
   const links = [
     ["Product", "#product"],
-    ["Furrow", "#furrow"],
+    ["Furrow AI", "#furrow"],
     ["Architecture", "#architecture"],
     ["Pricing", "/pricing"],
     ["Contact", "#access"],

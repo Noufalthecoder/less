@@ -3,7 +3,7 @@ export const NAV_LINKS = [
   { label: "Product", href: "#understand" },
   { label: "Intelligence", href: "#personalize" },
   { label: "Studio", href: "#studio" },
-  { label: "Furrow", href: "#furrow" },
+  { label: "Furrow AI", href: "#furrow" },
   { label: "Use Cases", href: "#experience" },
 ] as const;
 

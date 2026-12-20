@@ -1,5 +1,5 @@
 /**
- * One shape for the Furrow Analysis screen, built from either use case:
+ * One shape for the Furrow AI Analysis screen, built from either use case:
  * Northwind (seed FRICTION_FINDINGS + REQUIREMENTS) or ZenoHosp (zenohosp/analysis.ts).
  */
 import { BROCHURE_ID, DOC_ID } from "@/lib/sim/constants";

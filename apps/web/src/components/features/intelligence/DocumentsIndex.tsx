@@ -37,7 +37,7 @@ export function DocumentsIndex() {
   const fileRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   const [lastId, setLastId] = useState<string | null>(null);
-  // ZenoHosp sample: simulated Furrow agent run (no API upload). Bumped per upload so a re-upload re-runs.
+  // ZenoHosp sample: simulated Furrow AI agent run (no API upload). Bumped per upload so a re-upload re-runs.
   const [zhRun, setZhRun] = useState(0);
   const [zhRunning, setZhRunning] = useState(false);
   const zhMarkUploaded = useSimStore((s) => s.zhMarkUploaded);
@@ -118,7 +118,7 @@ export function DocumentsIndex() {
           {locked ? <Loader2 className="size-4 animate-spin" /> : <CloudUpload className="size-4" />}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[13.5px] font-medium text-lx-ink">{zhRunning ? "Furrow is reading the brochure…" : busy ? "Uploading…" : dragging ? "Drop to upload" : "Drag a PDF, DOCX, PPTX, TXT or Markdown file here"}</p>
+          <p className="text-[13.5px] font-medium text-lx-ink">{zhRunning ? "Furrow AI is reading the brochure…" : busy ? "Uploading…" : dragging ? "Drop to upload" : "Drag a PDF, DOCX, PPTX, TXT or Markdown file here"}</p>
           <p className="text-[12px] text-lx-muted">Text, tables and page numbers are extracted with source references. Files stay in this demo workspace.</p>
         </div>
         <button
@@ -186,7 +186,7 @@ export function DocumentsIndex() {
         </Table>
       </div>
       <p className="mt-3 text-[12px] text-lx-muted">
-        Furrow analysis runs on the two sample documents in this demo (the Northwind proposal and zenohosp-brochure.pdf). Uploaded files show the real extraction status from the ingestion service.
+        Furrow AI analysis runs on the two sample documents in this demo (the Northwind proposal and zenohosp-brochure.pdf). Uploaded files show the real extraction status from the ingestion service.
       </p>
     </div>
   );
@@ -279,7 +279,7 @@ function Row({
             onClick={(e) => e.stopPropagation()}
             className={cn("inline-flex items-center gap-1 rounded text-[12.5px] font-medium whitespace-nowrap text-lx-accent-ink hover:underline", FOCUS_RING)}
           >
-            Furrow analysis <ArrowRight className="size-3" aria-hidden />
+            Furrow AI analysis <ArrowRight className="size-3" aria-hidden />
           </Link>
         ) : (
           <button
@@ -299,7 +299,7 @@ function Row({
   );
 }
 
-/** The ZenoHosp sample row: processing while Furrow runs, then analysed with its findings. */
+/** The ZenoHosp sample row: processing while Furrow AI runs, then analysed with its findings. */
 function ZhRow({ doc, running, highCount, onOpen }: { doc: DocumentListItem; running: boolean; highCount: number; onOpen: () => void }) {
   const analysed = doc.status === "analysed" && !running;
   return (
@@ -328,7 +328,7 @@ function ZhRow({ doc, running, highCount, onOpen }: { doc: DocumentListItem; run
           <Pill tone="success">Analysed</Pill>
         ) : (
           <Pill className="whitespace-nowrap">
-            <Loader2 className="size-3 animate-spin" aria-hidden /> {running ? "Furrow running" : "Processing"}
+            <Loader2 className="size-3 animate-spin" aria-hidden /> {running ? "Furrow AI running" : "Processing"}
           </Pill>
         )}
       </TD>
@@ -363,7 +363,7 @@ function ZhRow({ doc, running, highCount, onOpen }: { doc: DocumentListItem; run
             onClick={(e) => e.stopPropagation()}
             className={cn("inline-flex items-center gap-1 rounded text-[12.5px] font-medium whitespace-nowrap text-lx-accent-ink hover:underline", FOCUS_RING)}
           >
-            Furrow analysis <ArrowRight className="size-3" aria-hidden />
+            Furrow AI analysis <ArrowRight className="size-3" aria-hidden />
           </Link>
         )}
       </TD>

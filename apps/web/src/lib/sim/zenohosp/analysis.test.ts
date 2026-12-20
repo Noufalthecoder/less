@@ -1,7 +1,7 @@
 import { ZH_FINDINGS, ZH_REQUIREMENTS } from "./analysis";
 import { ZH_CHUNKS_BY_ID } from "./source";
 
-describe("ZenoHosp Furrow analysis", () => {
+describe("ZenoHosp Furrow AI analysis", () => {
   it("has unique finding ids", () => {
     expect(new Set(ZH_FINDINGS.map((f) => f.id)).size).toBe(ZH_FINDINGS.length);
   });

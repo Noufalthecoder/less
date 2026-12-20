@@ -1,5 +1,5 @@
 /**
- * Read-only selectors over the simulation seed for the Document Intelligence + Furrow screens.
+ * Read-only selectors over the simulation seed for the Document Intelligence + Furrow AI screens.
  * The seed is imported, never copied.
  */
 import { CHUNKS_BY_ID, CONFLICTS, DOC_ID, FRICTION_FINDINGS, GAPS, REQUIREMENTS, SOURCE_CHUNKS, SOURCE_DOCUMENT } from "@/lib/sim/seed";

@@ -98,7 +98,7 @@ export function FolderView({ folderId }: { folderId: string }) {
             title={isZh ? `Generate brochures from ${ZH_FILENAME}` : "No brochures yet"}
             description={
               isZh
-                ? "Run Furrow on the ZenoHosp brochure, pick the stakeholders and keywords, and LESS. writes one brochure per stakeholder into this folder."
+                ? "Run Furrow AI on the ZenoHosp brochure, pick the stakeholders and keywords, and LESS. writes one brochure per stakeholder into this folder."
                 : "Brochures generated from this document will appear here."
             }
             action={
@@ -107,7 +107,7 @@ export function FolderView({ folderId }: { folderId: string }) {
                   href={ZH_ROUTES.furrow}
                   className={simButton({ variant: "primary" })}
                 >
-                  Open Furrow analysis
+                  Open Furrow AI analysis
                 </Link>
               ) : null
             }

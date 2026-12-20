@@ -29,7 +29,7 @@ const LOG: { at: number; text: string; tone: Tone }[] = [
   { at: 6700, text: "11 findings · 4 high priority · each linked to its page", tone: "done" },
 ];
 
-/** Simulated Furrow agent run on zenohosp-brochure.pdf (≈7 s), then `onDone`. Same steps and timing with reduced motion. */
+/** Simulated Furrow AI agent run on zenohosp-brochure.pdf (≈7 s), then `onDone`. Same steps and timing with reduced motion. */
 export function FurrowAgentRun({ onDone }: { onDone: () => void }) {
   const reduce = useReduceMotion();
   const [t, setT] = useState(0);
@@ -63,16 +63,16 @@ export function FurrowAgentRun({ onDone }: { onDone: () => void }) {
   }, [lines.length]);
 
   return (
-    <section aria-label="Furrow agent run" className="mt-4 overflow-hidden rounded-xl border border-lx-line bg-white" data-testid="furrow-agent-run">
+    <section aria-label="Furrow AI agent run" className="mt-4 overflow-hidden rounded-xl border border-lx-line bg-white" data-testid="furrow-agent-run">
       <div className="flex flex-wrap items-center gap-3 px-4 py-3.5 sm:px-5">
         <span className="relative grid size-9 shrink-0 place-items-center rounded-lg bg-lx-cream text-lx-accent-ink" aria-hidden>
           <ScanSearch className="size-4" />
           {!complete && !reduce && <span className="absolute -top-0.5 -right-0.5 size-2.5 animate-pulse rounded-full bg-lx-accent ring-2 ring-white" />}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[14px] font-semibold text-lx-ink">Furrow agent · friction detector</p>
+          <p className="text-[14px] font-semibold text-lx-ink">Furrow AI agent · friction detector</p>
           <p className="truncate text-[12px] text-lx-muted">
-            {complete ? "Analysis complete · opening Furrow analysis…" : `Reading ${ZH_FILENAME} for the places readers will stall`}
+            {complete ? "Analysis complete · opening Furrow AI analysis…" : `Reading ${ZH_FILENAME} for the places readers will stall`}
           </p>
         </div>
         <span className="text-[13px] font-semibold text-lx-ink tabular-nums" aria-hidden>
@@ -82,7 +82,7 @@ export function FurrowAgentRun({ onDone }: { onDone: () => void }) {
       <div
         className="h-1 bg-lx-cream"
         role="progressbar"
-        aria-label="Furrow analysis progress"
+        aria-label="Furrow AI analysis progress"
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={pct}

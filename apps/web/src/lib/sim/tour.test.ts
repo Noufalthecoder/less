@@ -26,7 +26,7 @@ describe("pitch tour", () => {
     expect(new Set(TOUR_STEPS.map((s) => s.id)).size).toBe(9);
   });
 
-  it("uses the merged Furrow Analysis tab, not the old Intelligence / Friction routes", () => {
+  it("uses the merged Furrow AI Analysis tab, not the old Intelligence / Friction routes", () => {
     for (const s of TOUR_STEPS) expect(s.route).not.toMatch(/\/(intelligence|friction)(\?|$)/);
     expect(TOUR_STEPS.some((s) => /\/furrow(\?|$)/.test(s.route))).toBe(true);
   });

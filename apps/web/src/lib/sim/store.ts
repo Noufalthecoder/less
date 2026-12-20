@@ -67,11 +67,11 @@ export interface TourState {
   cardOpen: boolean;
 }
 
-/** Progress through the ZenoHosp flow (upload → Furrow run → generate). */
+/** Progress through the ZenoHosp flow (upload → Furrow AI run → generate). */
 export interface ZenoHospState {
   /** Set when zenohosp-brochure.pdf is uploaded (the document then appears in Documents). */
   uploadedAt?: string;
-  /** Set when the simulated Furrow agent run finishes. */
+  /** Set when the simulated Furrow AI agent run finishes. */
   analysedAt?: string;
   /** Set when the author generates brochures; only these roles' brochures appear in the folder. */
   generation?: { roles: ZhRoleId[]; keywords: string[]; at: string };
@@ -554,7 +554,7 @@ export function useRewriteProposals(brochureId: string = BROCHURE_ID): RewritePr
   );
 }
 
-/** Author decision for a Furrow finding ("open" unless set). `FrictionFinding.resolvedInVersion` says where the seed fixed it. */
+/** Author decision for a Furrow AI finding ("open" unless set). `FrictionFinding.resolvedInVersion` says where the seed fixed it. */
 export function useFindingStatus(): (findingId: string) => FindingStatus {
   const status = useSimStore((s) => s.findingStatus);
   return React.useCallback((id: string) => status[id] ?? "open", [status]);

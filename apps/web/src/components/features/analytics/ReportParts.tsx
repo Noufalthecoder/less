@@ -188,7 +188,7 @@ export function QuestionsByPage({ report, previous }: { report: Report; previous
   );
 }
 
-// ------------------------------------------------------------------ Furrow recommendations
+// ------------------------------------------------------------------ Furrow AI recommendations
 
 /** In compare mode pass the earlier report as `basis`: questions come from it, resolution is judged as of `report`. */
 export function FurrowRecommendations({ report, basis, brochureId }: { report: Report; basis?: Report; brochureId: string }) {
@@ -198,7 +198,7 @@ export function FurrowRecommendations({ report, basis, brochureId }: { report: R
   const resolved = recs.filter((r) => r.resolved);
   return (
     <Section
-      title="Furrow recommendations"
+      title="Furrow AI recommendations"
       description="Reader questions linked to source friction, with a suggested treatment."
     >
       {open.length === 0 && <p className="text-[13px] text-lx-muted">No open recommendations for this version.</p>}

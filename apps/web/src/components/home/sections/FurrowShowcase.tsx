@@ -75,13 +75,13 @@ export function FurrowShowcase() {
         <div className="grid gap-16 lg:grid-cols-12 lg:gap-10">
           {/* copy column */}
           <div className="lg:col-span-5 lg:pt-6">
-            <Eyebrow index="04">Furrow</Eyebrow>
+            <Eyebrow index="04">Furrow AI</Eyebrow>
             <div id="furrow-title">
               <SplitHeadline lines={["Find friction", "before your", "audience does."]} className={HEADLINE} />
             </div>
             <Reveal delay={0.15}>
               <p className="mt-8 max-w-md text-lg leading-relaxed text-lx-muted">
-                Furrow identifies confusing content, missing evidence, and unanswered questions before publication.
+                Furrow AI identifies confusing content, missing evidence, and unanswered questions before publication.
               </p>
             </Reveal>
 
@@ -212,7 +212,7 @@ export function FurrowShowcase() {
                     <span className="grid size-6 place-items-center rounded-full bg-gradient-to-br from-lx-accent-bright to-lx-blush">
                       <Sparkles className="size-3 text-white" aria-hidden />
                     </span>
-                    <MonoTag className="text-lx-accent-ink">Furrow · 01</MonoTag>
+                    <MonoTag className="text-lx-accent-ink">Furrow AI · 01</MonoTag>
                   </div>
                   <p className="mt-3 text-[17px] leading-snug font-semibold tracking-[-0.02em] text-lx-ink">Consider simplifying this explanation.</p>
                   <p className="mt-2 text-[13px] leading-relaxed text-lx-muted">

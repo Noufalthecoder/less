@@ -152,7 +152,7 @@ function Body({
             <div className="mt-2 rounded-lg border border-dashed border-lx-line bg-lx-canvas/50 p-3">
               <p className="text-[12.5px] leading-relaxed text-lx-muted">
                 {gap
-                  ? "The source is silent here, so Furrow will not invent wording. Ask the author for the facts, or draft wording yourself and check it below."
+                  ? "The source is silent here, so Furrow AI will not invent wording. Ask the author for the facts, or draft wording yourself and check it below."
                   : "No rewrite proposed: the fix needs information the source does not contain. Ask the author, or draft wording yourself and check it below."}
               </p>
               <button type="button" onClick={() => setDrafting(true)} className={cn(BTN_SECONDARY, "mt-2.5 h-8 text-[12px]")}>

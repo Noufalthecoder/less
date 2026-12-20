@@ -1,7 +1,7 @@
 /**
  * Use case 2 — ZenoHosp product brochure → one brochure per stakeholder (CEO, PM, Developer).
  *
- * Flow: upload `zenohosp-brochure.pdf` → Furrow agent run → Furrow Analysis → Generate brochure
+ * Flow: upload `zenohosp-brochure.pdf` → Furrow AI agent run → Furrow AI Analysis → Generate brochure
  * (pick stakeholders + keywords) → generation screen → ZenoHosp folder → preview → edit → publish.
  *
  * Every id, route and label for the ZenoHosp flow lives here. Source text: ./source.ts.
@@ -79,12 +79,12 @@ export const ZH_ROUTES = {
   brochure: (brochureId: string) => `/app/brochures/${brochureId}`,
 } as const;
 
-/** Furrow agent run on upload — label + duration (ms). Total ≈ 8 s. */
+/** Furrow AI agent run on upload — label + duration (ms). Total ≈ 8 s. */
 export const ZH_AGENT_STEPS: { id: string; label: string; detail: string; ms: number }[] = [
   { id: "parse", label: "Reading the PDF", detail: "17 pages · text, headings, feature lists", ms: 1400 },
   { id: "structure", label: "Mapping structure", detail: "9 modules · 60 features · 1 worked workflow", ms: 1300 },
   { id: "stakeholders", label: "Detecting stakeholders", detail: "CEO · Product Manager · Developer", ms: 1200 },
-  { id: "furrow", label: "Running Furrow friction detector", detail: "Checking claims, terms, consistency, density", ms: 2200 },
+  { id: "furrow", label: "Running Furrow AI friction detector", detail: "Checking claims, terms, consistency, density", ms: 2200 },
   { id: "score", label: "Scoring and linking evidence", detail: "Every finding linked to its page", ms: 1100 },
 ];
 

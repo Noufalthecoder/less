@@ -1,4 +1,4 @@
-/** Furrow source-level friction findings (§6.1) for the Northwind proposal. */
+/** Furrow AI source-level friction findings (§6.1) for the Northwind proposal. */
 import { MONEY, OPS, inr, num } from "../constants";
 import type { FrictionCategory, FrictionFinding } from "../types";
 

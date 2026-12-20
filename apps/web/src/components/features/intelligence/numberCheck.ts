@@ -1,5 +1,5 @@
 /**
- * Deterministic critical-fact check for Furrow rewrites (blueprint §6.5).
+ * Deterministic critical-fact check for Furrow AI rewrites (blueprint §6.5).
  *
  * Extracts money (₹ / INR / Rs / $ / € with Indian or western grouping and
  * lakh / crore / k / million multipliers), percentages, durations, dates and

@@ -46,7 +46,7 @@ export interface BrochureMeta {
   roleOptions: string[];
   /** Stakeholder this brochure is written for (ZenoHosp); undefined for multi-role brochures. */
   zhRole: ZhRole | undefined;
-  /** Furrow findings, locks and rewrite proposals exist for Northwind only. */
+  /** Furrow AI findings, locks and rewrite proposals exist for Northwind only. */
   isNorthwind: boolean;
   chatSuggestions: ChatSuggestion[];
 }

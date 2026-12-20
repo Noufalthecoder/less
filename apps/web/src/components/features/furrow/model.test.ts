@@ -1,6 +1,6 @@
 import { byPriority, countByCategory, datasetFor, frictionByPage, isAddressed } from "./model";
 
-describe("Furrow dataset", () => {
+describe("Furrow AI dataset", () => {
   it("builds both sample documents, nothing else", () => {
     expect(datasetFor("zenohosp-brochure")?.findings).toHaveLength(11);
     expect(datasetFor("northwind-proposal")?.findings).toHaveLength(10);

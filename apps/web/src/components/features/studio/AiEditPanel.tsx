@@ -96,7 +96,7 @@ export function AiEditPanel({
 
       {finding && (
         <div className="rounded-md border border-lx-line bg-lx-cream/50 px-3 py-2 text-[12.5px] leading-5">
-          <p className="font-medium text-lx-ink">From Furrow: {finding.title}</p>
+          <p className="font-medium text-lx-ink">From Furrow AI: {finding.title}</p>
           <p className="text-lx-muted">
             {finding.exact === false
               ? `The flagged passage was reworked${finding.resolvedInVersion ? ` in v${finding.resolvedInVersion}` : ""}; the related block is selected.`

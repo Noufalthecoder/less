@@ -39,7 +39,7 @@ export function DocumentOverview({ studioHref, source = NORTHWIND, generate }: {
   const params = useSearchParams();
   const requested = params?.get("chunk") ?? null;
   const initialChunk = requested && source.byId[requested] ? requested : null;
-  // Remount the viewer when the requested passage changes (deep links from Furrow Analysis).
+  // Remount the viewer when the requested passage changes (deep links from Furrow AI Analysis).
   return <Overview key={initialChunk ?? "start"} studioHref={studioHref} generate={generate} src={source} initialChunk={initialChunk} />;
 }
 
@@ -191,7 +191,7 @@ function Overview({ studioHref, generate, src, initialChunk }: { studioHref?: st
         />
         {page > sdoc.pageCount && (
           <p className="mt-3 text-[12.5px] text-lx-muted">
-            Added by the author on {fmtDate("2026-12-08")} to answer reader questions. Furrow Analysis covers the original 12 pages.
+            Added by the author on {fmtDate("2026-12-08")} to answer reader questions. Furrow AI Analysis covers the original 12 pages.
           </p>
         )}
 

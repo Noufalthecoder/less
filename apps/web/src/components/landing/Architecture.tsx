@@ -10,7 +10,7 @@ import { block, Cluster, type G, Iso, MorphCube } from "./cubes";
 import { Crop, Rise, SectionHead, WRAP } from "./parts";
 import { Scene, Thread, useSeg } from "./scene";
 
-const FLOW = ["Source files", "Extraction", "Structured knowledge", "Evidence retrieval", "Stakeholder experience", "Reader interaction", "Furrow insights"];
+const FLOW = ["Source files", "Extraction", "Structured knowledge", "Evidence retrieval", "Stakeholder experience", "Reader interaction", "Furrow AI insights"];
 const DEPLOY = [
   { k: "Cloud workspace", d: "Managed authoring, publishing, and AI services." },
   { k: "Private deployment", d: "Controlled environment for organisations with stricter data requirements." },

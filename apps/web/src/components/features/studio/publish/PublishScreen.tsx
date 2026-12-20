@@ -281,12 +281,12 @@ export function PublishScreen({ brochureId }: { brochureId: string }) {
 
               <CheckRow
                 state={openFindings.length ? "warn" : "ok"}
-                title={openFindings.length ? `${openFindings.length} open Furrow finding${openFindings.length > 1 ? "s" : ""}` : "No open friction findings"}
+                title={openFindings.length ? `${openFindings.length} open Furrow AI finding${openFindings.length > 1 ? "s" : ""}` : "No open friction findings"}
                 detail={openFindings.length ? "Not blocking. These passages may slow readers down." : "Every source friction finding is resolved or dismissed."}
                 action={
                   openFindings.length ? (
                     <Link href={`/app/documents/${DOC_ID}/friction`} className="text-[12.5px] font-medium text-lx-accent-ink hover:underline">
-                      Review in Furrow
+                      Review in Furrow AI
                     </Link>
                   ) : null
                 }
