@@ -103,6 +103,14 @@ class ModelRouter:
         self.routes = routing_table(settings)
         # Absolute URLs everywhere so a shared client (and a test MockTransport) can be injected.
         self._base = settings.ollama_base_url.rstrip("/")
+        self._hosted = settings.hosted_llm
+        self._hosted_base = settings.llm_base_url.rstrip("/")
+        self._chat_url = (
+            f"{self._hosted_base}/chat/completions"
+            if self._hosted
+            else f"{self._base}/v1/chat/completions"
+        )
+        self._headers = settings.llm_headers
         self._client = client or httpx.AsyncClient(
             timeout=httpx.Timeout(settings.llm_timeout_s, connect=settings.llm_connect_timeout_s),
         )
@@ -178,6 +186,11 @@ class ModelRouter:
         }
         if json_mode:
             payload["response_format"] = {"type": "json_object"}
+        if self._hosted:
+            payload["max_tokens"] += self.settings.llm_max_tokens_headroom
+            if self.settings.llm_reasoning_effort:
+                payload["reasoning_effort"] = self.settings.llm_reasoning_effort
+            return payload
         # Ollama's OpenAI endpoint defaults to a 2k window; documents need the configured one.
         payload["options"] = {"num_ctx": self.settings.llm_num_ctx}
         if stream:
@@ -207,7 +220,7 @@ class ModelRouter:
         started = time.perf_counter()
 
         async def call() -> dict[str, Any]:
-            resp = await self._client.post(f"{self._base}/v1/chat/completions", json=payload)
+            resp = await self._client.post(self._chat_url, json=payload, headers=self._headers)
             resp.raise_for_status()
             data: dict[str, Any] = resp.json()
             return data
@@ -261,7 +274,7 @@ class ModelRouter:
         for attempt in range(attempts):
             try:
                 async with self._client.stream(
-                    "POST", f"{self._base}/v1/chat/completions", json=payload
+                    "POST", self._chat_url, json=payload, headers=self._headers
                 ) as resp:
                     resp.raise_for_status()
                     async for line in resp.aiter_lines():
@@ -337,6 +350,8 @@ class ModelRouter:
         self, texts: list[str], *, org_id: uuid.UUID | None = None, batch_size: int = 32
     ) -> list[list[float]]:
         model = self.model_for(Task.EMBED)
+        if self._hosted:
+            return await self._embed_hosted(texts, model, org_id=org_id, batch_size=batch_size)
         vectors: list[list[float]] = []
         for i in range(0, len(texts), batch_size):
             batch = texts[i : i + batch_size]
@@ -369,6 +384,52 @@ class ModelRouter:
             vectors.extend(embs)
         return vectors
 
+    async def _embed_hosted(
+        self, texts: list[str], model: str, *, org_id: uuid.UUID | None, batch_size: int
+    ) -> list[list[float]]:
+        """OpenAI-style /embeddings. Vectors are cut to EMBEDDING_DIM (the pgvector column
+        size); models that accept `dimensions` return that size directly."""
+        dim = self.settings.embedding_dim
+        url = f"{self._hosted_base}/embeddings"
+        vectors: list[list[float]] = []
+        for i in range(0, len(texts), batch_size):
+            batch = texts[i : i + batch_size]
+            started = time.perf_counter()
+
+            async def call(batch: list[str] = batch) -> dict[str, Any]:
+                body: dict[str, Any] = {"model": model, "input": batch, "dimensions": dim}
+                resp = await self._client.post(url, json=body, headers=self._headers)
+                if resp.status_code == 400:  # service that rejects `dimensions`
+                    del body["dimensions"]
+                    resp = await self._client.post(url, json=body, headers=self._headers)
+                resp.raise_for_status()
+                data: dict[str, Any] = resp.json()
+                return data
+
+            try:
+                data = await self._with_retries(call)
+            except Exception as exc:
+                await self._record(Task.EMBED, model, started, org_id=org_id, error=repr(exc))
+                raise LLMError(f"embedding failed: {exc}") from exc
+            rows = sorted(data.get("data") or [], key=lambda r: r.get("index", 0))
+            embs = [list(r.get("embedding") or []) for r in rows]
+            if len(embs) != len(batch):
+                raise LLMError("embedding count mismatch")
+            if any(len(e) < dim for e in embs):
+                raise LLMError(
+                    f"embedding model {model} returns fewer than {dim} dimensions "
+                    "(EMBEDDING_DIM must match the database column)"
+                )
+            await self._record(
+                Task.EMBED,
+                model,
+                started,
+                org_id=org_id,
+                prompt_tokens=(data.get("usage") or {}).get("prompt_tokens"),
+            )
+            vectors.extend(e[:dim] for e in embs)
+        return vectors
+
     async def caption_image(
         self,
         image: bytes,
@@ -377,6 +438,8 @@ class ModelRouter:
         org_id: uuid.UUID | None = None,
     ) -> str:
         model = self.model_for(Task.VISION)
+        if self._hosted:
+            raise LLMError("image captions are only available with the Ollama runtime")
         started = time.perf_counter()
         payload = {
             "model": model,
@@ -409,7 +472,12 @@ class ModelRouter:
 
     async def ping(self) -> bool:
         try:
-            resp = await self._client.get(f"{self._base}/api/tags", timeout=2.0)
+            if self._hosted:
+                resp = await self._client.get(
+                    f"{self._hosted_base}/models", headers=self._headers, timeout=5.0
+                )
+            else:
+                resp = await self._client.get(f"{self._base}/api/tags", timeout=2.0)
             return resp.status_code == 200
         except httpx.HTTPError:
             return False

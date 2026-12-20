@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field, ValidationError
 
 from less_api.config import SUPPORTED_LANGUAGES
 from less_api.mvp.documents import read_document_text
+from less_api.mvp.model_stream import ModelStreamError, stream_text
 from less_api.mvp.state import MvpState, get_state
 
 router = APIRouter(tags=["chat"])
@@ -90,34 +91,19 @@ async def stream_chat(state: MvpState, req: ChatRequest) -> AsyncIterator[str]:
 
     context = build_context(state, req)
     history = list(_history[conversation_id])
-    payload = {
-        "model": state.settings.model_answer,
-        "messages": build_messages(req, context, history),
-        "stream": True,
-        "options": {"temperature": 0.1, "num_ctx": state.settings.llm_num_ctx},
-    }
     answer: list[str] = []
     try:
-        async with state.http.stream(
-            "POST", f"{state.settings.ollama_base_url}/api/chat", json=payload
-        ) as resp:
-            if resp.status_code != 200:
-                body = (await resp.aread()).decode(errors="replace")[:200]
-                yield _sse("error", {"message": f"Model error {resp.status_code}: {body}"})
-                return
-            async for line in resp.aiter_lines():
-                if not line.strip():
-                    continue
-                chunk = json.loads(line)
-                if chunk.get("error"):
-                    yield _sse("error", {"message": str(chunk["error"])})
-                    return
-                piece = chunk.get("message", {}).get("content", "")
-                if piece:
-                    answer.append(piece)
-                    yield _sse("token", {"text": piece})
-                if chunk.get("done"):
-                    break
+        async for piece in stream_text(
+            state,
+            state.settings.model_answer,
+            build_messages(req, context, history),
+            temperature=0.1,
+        ):
+            answer.append(piece)
+            yield _sse("token", {"text": piece})
+    except ModelStreamError as exc:
+        yield _sse("error", {"message": str(exc)})
+        return
     except Exception as exc:
         yield _sse("error", {"message": f"Model unavailable: {exc.__class__.__name__}"})
         return

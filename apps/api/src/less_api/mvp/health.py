@@ -22,7 +22,13 @@ async def db_ok(state: MvpState) -> bool:
 
 
 async def ollama_ok(state: MvpState) -> bool:
+    s = state.settings
     try:
+        if s.hosted_llm:  # hosted model API: same "ollama" key, so the web keeps working
+            r = await state.http.get(
+                f"{s.llm_base_url.rstrip('/')}/models", headers=s.llm_headers, timeout=3.0
+            )
+            return r.status_code == 200
         r = await state.http.get(f"{state.settings.ollama_base_url}/api/tags", timeout=1.5)
         return r.status_code == 200
     except Exception:

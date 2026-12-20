@@ -66,6 +66,15 @@ class Settings(BaseSettings):
     llm_max_retries: int = 2
     llm_backoff_base_s: float = 0.5
 
+    # --- hosted model API instead of Ollama (any OpenAI-compatible service) ---
+    # LLM_PROVIDER=openai sends chat to {LLM_BASE_URL}/chat/completions and embeddings to
+    # {LLM_BASE_URL}/embeddings with the API key. Model names come from MODEL_* above.
+    llm_provider: Literal["ollama", "openai"] = "ollama"
+    llm_base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai"
+    llm_api_key: str | None = None
+    llm_reasoning_effort: str | None = None  # e.g. "low" for models that think by default
+    llm_max_tokens_headroom: int = 0  # extra output tokens so thinking can't eat the answer
+
     # --- ml-service (Docling, reranker, STT, TTS) ---
     ml_service_url: str = "http://localhost:8100"
     ml_timeout_s: float = 300.0
@@ -106,6 +115,16 @@ class Settings(BaseSettings):
     )
     furrow_llm_max_chunks: int = 8
     generation_max_pages: int = 5
+
+    @property
+    def hosted_llm(self) -> bool:
+        return self.llm_provider == "openai"
+
+    @property
+    def llm_headers(self) -> dict[str, str]:
+        if self.hosted_llm and self.llm_api_key:
+            return {"Authorization": f"Bearer {self.llm_api_key}"}
+        return {}
 
     @property
     def auth_bypass_active(self) -> bool:

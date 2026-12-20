@@ -18,6 +18,7 @@ from fastapi import APIRouter, Depends
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
+from less_api.mvp.model_stream import ModelStreamError, stream_text
 from less_api.mvp.state import MvpState, get_state
 from less_api.validators import (
     compare_currencies,
@@ -194,38 +195,20 @@ def run_checks(
 async def stream_rewrite(state: MvpState, req: RewriteRequest) -> AsyncIterator[str]:
     # Rough budget: a rewrite should never be much longer than its source.
     num_predict = min(600, max(96, len(req.text) // 2))
-    payload = {
-        "model": state.settings.model_rewrite,
-        "messages": build_messages(req),
-        "stream": True,
-        "options": {
-            "temperature": 0.2,
-            "num_ctx": state.settings.llm_num_ctx,
-            "num_predict": num_predict,
-        },
-    }
     pieces: list[str] = []
     try:
-        async with state.http.stream(
-            "POST", f"{state.settings.ollama_base_url}/api/chat", json=payload
-        ) as resp:
-            if resp.status_code != 200:
-                body = (await resp.aread()).decode(errors="replace")[:200]
-                yield _sse("error", {"message": f"Model error {resp.status_code}: {body}"})
-                return
-            async for line in resp.aiter_lines():
-                if not line.strip():
-                    continue
-                chunk = json.loads(line)
-                if chunk.get("error"):
-                    yield _sse("error", {"message": str(chunk["error"])})
-                    return
-                piece = chunk.get("message", {}).get("content", "")
-                if piece:
-                    pieces.append(piece)
-                    yield _sse("token", {"text": piece})
-                if chunk.get("done"):
-                    break
+        async for piece in stream_text(
+            state,
+            state.settings.model_rewrite,
+            build_messages(req),
+            temperature=0.2,
+            max_tokens=num_predict,
+        ):
+            pieces.append(piece)
+            yield _sse("token", {"text": piece})
+    except ModelStreamError as exc:
+        yield _sse("error", {"message": str(exc)})
+        return
     except Exception as exc:
         yield _sse("error", {"message": f"Model unavailable: {exc.__class__.__name__}"})
         return

@@ -1,6 +1,6 @@
-# Render Blueprint: LESS. API + Postgres.
-# Render dashboard -> New -> Blueprint -> pick this repo. It asks for the three
-# values marked `sync: false`, then builds and deploys everything.
+# Render Blueprint: LESS. API + Postgres. No Docker, no Ollama.
+# The API is a plain Python service; the models are a hosted OpenAI-compatible API
+# (Google Gemini by default). The only secret to add by hand is LLM_API_KEY.
 
 databases:
   - name: less-db
@@ -10,31 +10,59 @@ databases:
 
 services:
   - type: web
-    name: less-api
-    runtime: docker
+    name: less-backend
+    runtime: python
     plan: free
-    dockerfilePath: ./infra/docker/api.Dockerfile
-    dockerContext: .
+    rootDir: apps/api
+    buildCommand: pip install .
     # Migrate, then serve. One process: jobs, cache and rate limits live in memory.
-    dockerCommand: sh -c "alembic upgrade head && uvicorn less_api.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips '*'"
+    startCommand: alembic upgrade head && uvicorn less_api.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips '*'
     healthCheckPath: /healthz
     envVars:
-      - key: PORT
-        value: "8000"
+      - key: PYTHON_VERSION
+        value: "3.12.8"
       - key: DATABASE_URL
         fromDatabase:
           name: less-db
           property: connectionString
       - key: RATE_LIMIT_BACKEND
         value: memory
-      # The web app sends no auth token yet, so the API maps every request to the
-      # dev organisation. Anyone with the API URL can use it until real auth is wired.
+      # The web app sends no auth token yet, so the API maps every request to the dev
+      # organisation and accepts any origin. Anyone with the API URL can use it.
       - key: DEV_AUTH_BYPASS
         value: "true"
-      # Asked for when the Blueprint is created:
-      - key: CORS_ORIGINS # frontend URL, e.g. https://your-app.vercel.app
+      - key: CORS_ORIGINS
+        value: "*"
+
+      # ---- models: hosted API instead of Ollama
+      - key: LLM_PROVIDER
+        value: openai
+      - key: LLM_BASE_URL
+        value: https://generativelanguage.googleapis.com/v1beta/openai
+      - key: LLM_API_KEY # add in the dashboard: less-backend -> Environment
         sync: false
-      - key: PUBLIC_BASE_URL # same frontend URL (used in share links)
-        sync: false
-      - key: OLLAMA_BASE_URL # where Ollama runs, e.g. https://your-ollama-host
+      - key: MODEL_ANSWER
+        value: gemini-3.5-flash-lite
+      - key: MODEL_GENERATE
+        value: gemini-3.5-flash-lite
+      - key: MODEL_REWRITE
+        value: gemini-3.5-flash-lite
+      - key: MODEL_TRANSLATE
+        value: gemini-3.5-flash-lite
+      - key: MODEL_CLASSIFY
+        value: gemini-3.5-flash-lite
+      - key: MODEL_EMBED
+        value: gemini-embedding-001
+      - key: LLM_REASONING_EFFORT
+        value: low
+      - key: LLM_MAX_TOKENS_HEADROOM
+        value: "2000"
+      # Free-tier rate limits: wait longer between retries.
+      - key: LLM_MAX_RETRIES
+        value: "4"
+      - key: LLM_BACKOFF_BASE_S
+        value: "2"
+
+      # Frontend URL, used in share links. Set when the frontend URL is known.
+      - key: PUBLIC_BASE_URL
         sync: false
