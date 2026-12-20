@@ -60,7 +60,8 @@ export function MotionCanvas({ spec, className, children }: { spec: MotionSpec; 
       const [vgpu, shader] = await Promise.all([import("vgpu"), SHADERS[preset]()]);
       if (cancelled) return;
 
-      const s = vgpu.surface(gpu, canvas, { dpr: [1, 1.5] });
+      // Transparent when empty: the warm CSS gradient shows through instead of a black canvas.
+      const s = vgpu.surface(gpu, canvas, { dpr: [1, 1.5], alphaMode: "premultiplied", clearColor: [0, 0, 0, 0] });
       const [a, b, c] = colorKey.split(",").map(hexToRgb) as [number, number, number][];
       const aspect = () => Math.max(canvas.clientWidth, 1) / Math.max(canvas.clientHeight, 1);
       const fx = vgpu.effect(gpu, shader.default, {
@@ -73,8 +74,8 @@ export function MotionCanvas({ spec, className, children }: { spec: MotionSpec; 
         s.dispose();
         return;
       }
-      const offResize = s.onResize(() => fx.set({ aspect: aspect() }));
       const start = performance.now();
+      const now = () => (reduce ? 4 : (performance.now() - start) / 1000);
       const drawOnce = (t: number) => vgpu.frame(gpu, (f) => {
         fx.set({ time: t });
         f.pass(s, fx);
@@ -95,6 +96,21 @@ export function MotionCanvas({ spec, className, children }: { spec: MotionSpec; 
         }
       };
 
+      // A resize wipes the canvas; redraw at once rather than waiting for the next loop tick.
+      // Resize callbacks run inside a frame, so the redraw is queued for the next one.
+      let redraw = 0;
+      const offResize = s.onResize(() => {
+        fx.set({ aspect: aspect() });
+        cancelAnimationFrame(redraw);
+        redraw = requestAnimationFrame(() => {
+          if (!loop && !cancelled) drawOnce(now());
+        });
+      });
+      // GPU lost (sleep, driver reset, memory pressure): fade back to the CSS gradient.
+      void gpu.lost.then(() => {
+        if (!cancelled) setLive(false);
+      });
+
       drawOnce(reduce ? 4 : 0);
       setLive(true);
 
@@ -109,11 +125,16 @@ export function MotionCanvas({ spec, className, children }: { spec: MotionSpec; 
         io.disconnect();
         document.removeEventListener("visibilitychange", run);
         loop?.stop();
+        cancelAnimationFrame(redraw);
         offResize();
         fx.dispose();
         s.dispose();
       };
-    })().catch(() => setLive(false));
+    })().catch((err: unknown) => {
+      // Decorative only: log and keep the CSS gradient.
+      console.warn("[motion] WebGPU backdrop unavailable, using the CSS gradient.", err);
+      setLive(false);
+    });
 
     return () => {
       cancelled = true;
