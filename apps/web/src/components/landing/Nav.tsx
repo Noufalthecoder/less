@@ -94,16 +94,15 @@ export function Nav() {
         </ul>
 
         <div className="flex items-center gap-2">
-          <a
-            href="#access"
-            onClick={(e) => link(e, "#access")}
+          <Link
+            href="/app"
             className={cn(
               "hidden rounded-full bg-lp-ink px-5 py-2.5 text-[0.9rem] font-medium text-lp-canvas transition-colors hover:bg-lp-accent-ink sm:block",
               FOCUS,
             )}
           >
-            Request access <span aria-hidden>→</span>
-          </a>
+            Console <span aria-hidden>→</span>
+          </Link>
           <button
             type="button"
             onClick={() => setOpen((o) => !o)}
@@ -133,13 +132,9 @@ export function Nav() {
               </Link>
             </li>
           </ul>
-          <a
-            href="#access"
-            onClick={(e) => link(e, "#access")}
-            className={cn("mt-5 block rounded-full bg-lp-ink py-3 text-center text-sm font-medium text-lp-canvas", FOCUS)}
-          >
-            Request access
-          </a>
+          <Link href="/app" className={cn("mt-5 block rounded-full bg-lp-ink py-3 text-center text-sm font-medium text-lp-canvas", FOCUS)}>
+            Console →
+          </Link>
         </div>
       )}
     </header>

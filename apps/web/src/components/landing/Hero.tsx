@@ -7,7 +7,7 @@ import { EASE, useReduceMotion } from "@/components/home/motion";
 import { cn } from "@/lib/utils";
 
 import { CubeFaces, type G, Iso } from "./cubes";
-import { Eyebrow, FOCUS, RiseLines, WRAP, useGoTo } from "./parts";
+import { Eyebrow, RiseLines, WRAP } from "./parts";
 import { EASE_MOVE, Thread } from "./scene";
 
 /** The curtain preloader clears at ~1s; hero motion starts just after it. */
@@ -109,14 +109,14 @@ function Field({ anchors }: { anchors: React.RefObject<(HTMLDivElement | null)[]
     measure();
 
     const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
-    const cloud = () => [w * (0.08 + gauss() * 0.12), h * (0.55 + gauss() * 0.32)] as const;
+    const cloud = () => [w * (0.13 + gauss() * 0.2), h * (0.5 + gauss() * 0.5)] as const;
     const make = (travel: boolean): P => {
       const [x, y] = cloud();
       const tg = targets[Math.floor(Math.random() * Math.max(1, targets.length))] ?? [w * 0.6, h * 0.5];
       return {
         x,
         y,
-        r: 2.5 + Math.random() * (travel ? 4 : 5),
+        r: 7 + Math.random() * (travel ? 5 : 7),
         a: Math.random() * Math.PI,
         va: (Math.random() - 0.5) * 0.03,
         tilt: Math.random() * Math.PI * 2,
@@ -129,7 +129,7 @@ function Field({ anchors }: { anchors: React.RefObject<(HTMLDivElement | null)[]
         travel,
       };
     };
-    const N = w < 700 ? 60 : 170;
+    const N = w < 700 ? 34 : 110;
     const ps: P[] = Array.from({ length: N }, (_, i) => make(i % 3 === 0));
 
     const cube = (p: P, alpha: number) => {
@@ -178,6 +178,17 @@ function Field({ anchors }: { anchors: React.RefObject<(HTMLDivElement | null)[]
         cube(p, alpha);
       }
       ctx.globalAlpha = 1;
+      ctx.strokeStyle = "#657765";
+      ctx.lineWidth = 1;
+      for (let i = 0; i + 1 < ps.length; i += 7) {
+        const a = ps[i]!;
+        const b = ps[i + 1]!;
+        if (a.travel || b.travel || Math.hypot(a.x - b.x, a.y - b.y) > 70) continue;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+      }
       if (visible && !reduce) id = requestAnimationFrame(frame);
     };
     frame();
@@ -222,8 +233,8 @@ const STAKES = [
   { label: "Product", need: "Customer and roadmap fit", accent: 4, cells: cells((x, y, z) => (z === 0 && !(x === 1 && y === 1)) || (z === 1 && y === 0)) },
   { label: "Engineering", need: "Architecture, integrations, risk", accent: 10, cells: cells((x, y, z) => z < 2 && (y === 0 || (y === 1 && x > 0) || (y === 2 && x === 2 && z === 0))) },
 ];
-const CS = 25; // cube size
-const SLOT_X = [-300, 0, 260, 380]; // assembling → in the bracket → leaving → gone
+const CS = 31; // cube size
+const SLOT_X = [-340, 0, 300, 420]; // assembling → in the bracket → leaving → gone
 const STEP_MS = 2800;
 const mod = (n: number, m: number) => ((n % m) + m) % m;
 const rnd = (a: number, b: number) => {
@@ -280,7 +291,7 @@ function Conveyor({ anchor }: { anchor: (el: HTMLDivElement | null) => void }) {
     <div
       role="img"
       aria-label="One source document becomes three stakeholder experiences: CEO, Product and Engineering."
-      className="pointer-events-none absolute top-[56%] left-[58%] hidden origin-center lg:block [@media(max-height:820px)]:scale-[0.72]"
+      className="pointer-events-none absolute top-[56%] left-[52%] hidden origin-center lg:block [@media(max-height:820px)]:scale-[0.72]"
     >
       {/* where the particle stream flows to */}
       <div ref={anchor} className="absolute -top-8 size-16" style={{ left: SLOT_X[0]! - 32 }} />
@@ -290,7 +301,7 @@ function Conveyor({ anchor }: { anchor: (el: HTMLDivElement | null) => void }) {
       ))}
 
       {/* The bracket in the middle: crop marks, the stakeholder tag and a live dot */}
-      <div className="absolute -top-[96px] -left-[125px] h-[192px] w-[250px]">
+      <div className="absolute -top-[115px] -left-[150px] h-[230px] w-[300px]">
         {["top-0 left-0 border-t border-l", "top-0 right-0 border-t border-r", "bottom-0 left-0 border-b border-l", "right-0 bottom-0 border-r border-b"].map((c) => (
           <span key={c} className={cn("absolute size-3 border-lp-accent", c)} />
         ))}
@@ -323,14 +334,12 @@ function Conveyor({ anchor }: { anchor: (el: HTMLDivElement | null) => void }) {
 /* ---------------------------------------------------------------- hero */
 
 export function Hero() {
-  const go = useGoTo();
   const reduce = useReduceMotion();
   const anchors = React.useRef<(HTMLDivElement | null)[]>([]);
   const ref = React.useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   // The thread drops out of the headline's full stop as the hero scrolls away.
   const drop = useTransform(scrollYProgress, [0.02, 0.55], [0, 1], { clamp: true });
-  const lift = useTransform(scrollYProgress, [0, 1], [0, -90]);
 
   const fade = (delay: number) => ({
     initial: reduce ? false : { opacity: 0, y: 14 },
@@ -345,7 +354,7 @@ export function Hero() {
       <div className={cn(WRAP, "relative flex flex-1 flex-col")}>
         <div className="grid flex-1 gap-8 lg:grid-cols-12">
           {/* One screen tall: the block row takes whatever height is left between the two halves of the headline. */}
-          <div className="flex flex-col lg:col-span-8 lg:col-start-2">
+          <div className="flex flex-col lg:col-span-10 lg:col-start-2">
             <Eyebrow>Content, reimagined</Eyebrow>
             <h1 className="sr-only">Less content. More decisions.</h1>
             <div aria-hidden className="mt-5 flex flex-1 flex-col text-[clamp(2.6rem,min(7vw,10vh),6.75rem)] leading-[0.9] font-medium tracking-[-0.06em] text-lp-ink">
@@ -374,31 +383,6 @@ export function Hero() {
             </div>
           </div>
 
-          <motion.aside className="relative z-10 self-start border-l border-lp-accent pl-5 lg:col-span-3 lg:mt-12" {...fade(0.6)} style={{ y: lift }}>
-            <p className="text-[0.98rem] leading-6 font-medium text-lp-ink">
-              Turn one business document into clear, evidence-backed experiences for every person involved in the decision.
-            </p>
-            <p className="mt-3 text-[0.82rem] leading-6 text-lp-muted">
-              A CEO needs the business case. A product manager needs customer and roadmap fit. A technical lead needs architecture, integrations and
-              risk — without digging through the same 40-page document.
-            </p>
-            <div className="mt-5 flex flex-wrap gap-2">
-              <a
-                href="#access"
-                onClick={(e) => go(e, "#access")}
-                className={cn("rounded-full bg-lp-ink px-5 py-2.5 text-sm font-medium text-lp-canvas transition-colors hover:bg-lp-accent-ink", FOCUS)}
-              >
-                Request access
-              </a>
-              <a
-                href="#demo"
-                onClick={(e) => go(e, "#demo")}
-                className={cn("rounded-full border border-lp-line bg-lp-canvas/80 px-5 py-2.5 text-sm text-lp-ink transition-colors hover:bg-lp-surface", FOCUS)}
-              >
-                Explore the experience
-              </a>
-            </div>
-          </motion.aside>
         </div>
 
         <motion.div className="flex items-end justify-between gap-6 pt-6 font-mono text-[11px] tracking-[0.18em] text-lp-muted uppercase" {...fade(0.9)}>
