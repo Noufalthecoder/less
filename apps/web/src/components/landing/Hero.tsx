@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
 import * as React from "react";
 
 import { EASE, useReduceMotion } from "@/components/home/motion";
+import { Ocean } from "@/components/sea/Ocean";
 import { cn } from "@/lib/utils";
 
 import { CubeFaces, type G, Iso } from "./cubes";
@@ -470,7 +471,8 @@ export function Hero() {
   });
 
   return (
-    <section ref={ref} id="top" className="relative flex flex-col overflow-hidden bg-lp-canvas pt-24 pb-6 md:pt-28 lg:h-svh lg:min-h-[600px] [@media(max-height:820px)]:lg:pt-20">
+    <section ref={ref} id="top" className="relative flex flex-col overflow-hidden bg-lp-canvas pt-24 pb-[26svh] md:pt-28 lg:h-svh lg:pb-6 lg:min-h-[600px] [@media(max-height:820px)]:lg:pt-20">
+      <Ocean className="h-[30svh]" />
       <Field anchors={anchors} />
 
       <div className={cn(WRAP, "relative flex flex-1 flex-col")}>
@@ -479,7 +481,7 @@ export function Hero() {
           <div className="flex flex-col lg:col-span-10 lg:col-start-2">
             <Eyebrow>Content, reimagined</Eyebrow>
             <h1 className="sr-only">Less content. More decisions.</h1>
-            <div aria-hidden className="mt-5 flex flex-1 flex-col text-[clamp(2.6rem,min(7vw,10vh),6.75rem)] leading-[0.9] font-medium tracking-[-0.06em] text-lp-ink">
+            <div aria-hidden className="mt-5 flex flex-1 flex-col text-[clamp(2.6rem,min(7vw,8.4vh),6.75rem)] leading-[0.9] font-medium tracking-[-0.06em] text-lp-ink">
               <span className="relative z-10">
                 <RiseLines immediate delay={0.1 + PRE} lines={[{ text: "Less" }, { text: "content.", className: "pl-[0.9em]" }]} />
               </span>
@@ -507,7 +509,7 @@ export function Hero() {
 
         </div>
 
-        <motion.div className="flex items-end justify-between gap-6 pt-6 font-mono text-[11px] tracking-[0.18em] text-lp-muted uppercase" {...fade(0.9)}>
+        <motion.div className="flex items-end justify-between gap-6 pt-6 font-mono text-[11px] tracking-[0.18em] text-lp-muted uppercase lg:mt-[12svh] lg:text-white lg:[text-shadow:0_1px_2px_rgb(10_37_64/0.7),0_0_14px_rgb(10_37_64/0.75)]" {...fade(0.9)}>
           <Scramble text="IN / One source document" every={5200} start={PRE + 1.6} />
           <span className="hidden max-w-xs text-center normal-case tracking-normal xl:block">
             One source of truth. Multiple decision journeys. Every claim traceable.
