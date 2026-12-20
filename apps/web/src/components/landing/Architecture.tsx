@@ -65,15 +65,15 @@ const LAND = "calc(58% - 72px)";
 const AQUA = "rgb(60 198 217";
 
 /**
- * The thread falls from the section top, accelerating, and the drop hits the block just as it assembles:
+ * The thread falls from the section top, accelerating, and the drop hits the block just as its last cube snaps in (p = 0.2):
  * the drop squashes, the block dips, and rings spread across its top face. Scroll back up and it lifts off again.
  */
 function Drop({ p, block }: { p: MotionValue<number>; block: React.RefObject<HTMLDivElement | null> }) {
-  const fall = useTransform(p, [0, 0.08], [0, 1], { clamp: true, ease: (t) => t * t });
+  const fall = useTransform(p, [0.02, 0.2], [0, 1], { clamp: true, ease: (t) => t * t });
   const head = useTransform(fall, (g) => `${g * 100}%`);
   const stretch = useTransform(fall, [0, 0.8, 0.97, 1], [1, 1.6, 1.8, 1]);
-  const lineO = useTransform(p, [0.16, 0.24], [1, 0.25]);
-  const dotO = useTransform(p, [0.15, 0.2], [1, 0]);
+  const lineO = useTransform(p, [0.36, 0.44], [1, 0.25]);
+  const dotO = useTransform(p, [0.34, 0.39], [1, 0]);
   const squash = React.useRef<HTMLSpanElement>(null);
   const [hits, setHits] = React.useState(0);
   const [landed, setLanded] = React.useState(false);
