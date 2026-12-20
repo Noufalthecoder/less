@@ -80,6 +80,23 @@ class Settings(BaseSettings):
     ml_timeout_s: float = 300.0
     rerank_enabled: bool = True
 
+    # --- voice (STT / TTS) ---
+    # ml: the native ML service above (whisper.cpp + Kokoro/Indic Parler, ~6 GB of weights).
+    # openai: any OpenAI-compatible speech API ({VOICE_BASE_URL}/audio/transcriptions and
+    #         /audio/speech), so voice works without the ML service.
+    # auto: ml when it answers, otherwise openai if a voice key is set (VOICE_API_KEY, or
+    #       LLM_API_KEY when LLM_BASE_URL is the same service as VOICE_BASE_URL).
+    # With neither available, /voice/status reports it and the web falls back to the
+    # browser's own speech recognition and synthesis.
+    voice_provider: Literal["auto", "ml", "openai"] = "auto"
+    voice_base_url: str = "https://api.openai.com/v1"
+    voice_api_key: str | None = None
+    voice_stt_model: str = "whisper-1"
+    voice_tts_model: str = "gpt-4o-mini-tts"
+    voice_tts_voice_professional: str = "alloy"
+    voice_tts_voice_conversational: str = "nova"
+    voice_tts_voice_technical: str = "onyx"
+
     # --- retrieval / chat ---
     retrieval_candidates: int = 20
     retrieval_top_k: int = 6
@@ -125,6 +142,14 @@ class Settings(BaseSettings):
         if self.hosted_llm and self.llm_api_key:
             return {"Authorization": f"Bearer {self.llm_api_key}"}
         return {}
+
+    @property
+    def voice_key(self) -> str | None:
+        """Key for the hosted speech API (falls back to the LLM key on the same service)."""
+        if self.voice_api_key:
+            return self.voice_api_key
+        same = self.llm_base_url.rstrip("/") == self.voice_base_url.rstrip("/")
+        return self.llm_api_key if same else None
 
     @property
     def auth_bypass_active(self) -> bool:

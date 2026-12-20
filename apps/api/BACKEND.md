@@ -85,7 +85,8 @@ instead of leaving them "processing" forever.
 | `GET /analytics/{brochure_id}` | Totals + per published version (sessions, views, questions, unresolved, helpful rate, dwell) + per page (views, revisits, dwell, questions, unresolved, scroll reversals, friction signal, source friction from Furrow) + per-role engagement | real |
 | `GET /stakeholders/personas`, `/priorities` | Default personas | real (static defaults) |
 | `GET /evidence/chunks/{id}` | Chunk text, page, section | real |
-| `POST /voice/transcribe`, `/voice/speak` | MVP proxy to ml-service | real if ml-service has STT/TTS |
+| `POST /voice/transcribe`, `/voice/speak` | ML service when it is up, else a hosted OpenAI-compatible speech API (`VOICE_API_KEY`, `VOICE_BASE_URL`, `VOICE_PROVIDER=auto\|ml\|openai`) | real |
+| `GET /voice/status` | `{provider: ml\|openai\|none, stt, tts}`; with `none` the web reader uses the browser's own speech recognition and synthesis | real |
 
 ## Real vs stubbed / limits (honest list)
 
@@ -111,6 +112,21 @@ instead of leaving them "processing" forever.
 facts), `stakeholder_requirements`, `jobs`; `brochures.role`, `brochures.generation_error`;
 `friction_findings.excerpt`, `.affected_roles`, `severity` → smallint 1-3; GIN trigram index on
 `source_chunks.text`.
+
+## Live workspace in the web (`/app/live`)
+
+The web has a live workspace wired to these endpoints end to end, next to the demo simulation:
+
+| Route | What it calls |
+|---|---|
+| `/app/live` | `GET /healthz`, `POST /documents` (upload), `GET /documents` (polls while extracting) |
+| `/app/live/[docId]` | `/documents/{id}`, `/intelligence`, `/friction`, `/evidence/chunks/{id}`, `/stakeholders/personas`, `POST /generate {roles, keywords, max_pages, title}`, `/brochures` folder (polls while generating), `POST /analyse`, `POST /ingest` |
+| `/app/live/brochures/[id]` | `GET /brochures/{id}`, `/versions`, `PATCH /pages/{page_id}` (shows `checks`), MVP `/rewrite` for AI edits, `POST /publish`, `GET /analytics/{id}` |
+| `/b/[token]` | Public reader: `/share/{token}`, `/reader/sessions`, grounded `/chat`, `/reader/events`, `/reader/feedback`, voice (`/voice/*`, browser fallback) |
+
+Run: Postgres (pgvector) + `uv run alembic upgrade head`, the API, and a model runtime (Ollama, or
+`LLM_PROVIDER=openai` + `LLM_API_KEY` for a hosted model), then `pnpm dev` in `apps/web` and open
+http://localhost:3000/app/live.
 
 ## Switching the web from simulation to the API
 

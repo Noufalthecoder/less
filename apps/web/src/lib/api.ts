@@ -134,6 +134,17 @@ export async function speakText(body: SpeakRequest): Promise<Blob> {
   return res.blob();
 }
 
+export interface VoiceStatus {
+  provider: "ml" | "openai" | "none";
+  stt: boolean;
+  tts: boolean;
+}
+
+/** GET /voice/status: which server speech backend is usable (the browser fills the gaps). */
+export async function voiceStatus(): Promise<VoiceStatus> {
+  return request<VoiceStatus>("/voice/status");
+}
+
 /** Abstraction so the reader can run against the real API or a mock (demo). */
 export interface ReaderBackend {
   createSession(body: CreateSessionRequest): Promise<CreateSessionResponse>;
@@ -143,6 +154,8 @@ export interface ReaderBackend {
   /** Voice agent (optional: the demo mock has none, so the mic is hidden there). */
   transcribe?(sessionId: string, audio: Blob, language?: string): Promise<TranscribeResult>;
   speak?(body: SpeakRequest): Promise<Blob>;
+  /** Server voice availability; when a side is off the browser's own speech is used. */
+  voiceStatus?(): Promise<VoiceStatus>;
 }
 
 export const httpReaderBackend: ReaderBackend = {
@@ -152,6 +165,7 @@ export const httpReaderBackend: ReaderBackend = {
   events: api.sendEvents,
   transcribe: transcribeAudio,
   speak: speakText,
+  voiceStatus,
 };
 
 // ---- Prompt-based rewrite (POST /rewrite, SSE: token* -> done | error) ----

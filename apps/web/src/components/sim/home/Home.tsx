@@ -337,6 +337,17 @@ export function SimHome() {
 
   return (
     <div className="space-y-6">
+      {/* real pipeline on your own documents (the rest of this screen is the demo workspace) */}
+      <Link
+        href="/app/live"
+        className="flex items-center gap-3 rounded-xl border border-lx-accent/40 bg-lx-peach/40 px-4 py-3 text-sm text-lx-ink transition-colors hover:bg-lx-peach/70"
+      >
+        <span className="font-medium">Live workspace</span>
+        <span className="min-w-0 flex-1 truncate text-lx-muted">
+          Upload your own document: extract, analyse, generate, publish, then chat and talk to it.
+        </span>
+        <ArrowRight className="size-4 shrink-0" />
+      </Link>
       {/* ------------------------------------------------ hero: where the deal stands */}
       <section className="lx-rise overflow-hidden rounded-2xl border border-lx-line bg-white">
         {/* aurora band: greeting + the content pipeline */}
