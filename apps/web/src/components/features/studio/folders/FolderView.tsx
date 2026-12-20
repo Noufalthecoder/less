@@ -115,7 +115,7 @@ export function FolderView({ folderId }: { folderId: string }) {
         </div>
       ) : (
         <>
-        {isZh && view && <NewVersionCard view={view} />}
+        {view && <NewVersionCard view={view} />}
         <ul className="space-y-3" aria-label={`${folder.name} brochures`}>
           {view!.brochures.map((b) => (
             <BrochureRow key={b.brochure.id} item={b} onPublish={() => setReleaseId(b.brochure.id)} />

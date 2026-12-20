@@ -1,10 +1,18 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
 import { FetchingUpdates } from "@/components/features/generate/FetchingUpdates";
 
-export const metadata: Metadata = { title: "Fetching updates" };
+export const metadata: Metadata = { title: "Fetching new data" };
 
-/** /app/brochures/updates — "Create new version" for the ZenoHosp folder, then back to the document. */
+/**
+ * /app/brochures/updates?folder=<id> — "Create new version": fetch new data for the folder's source, then back to
+ * the document overview with New markers. `&step=generate` writes the next version (Northwind) and opens the folder.
+ */
 export default function UpdatesPage() {
-  return <FetchingUpdates />;
+  return (
+    <Suspense fallback={null}>
+      <FetchingUpdates />
+    </Suspense>
+  );
 }

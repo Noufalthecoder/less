@@ -6,7 +6,9 @@ import Link from "next/link";
 
 import { SimButton } from "@/components/sim/ui/Button";
 import { EmptyState } from "@/components/sim/ui/EmptyState";
-import { useZenoHosp } from "@/lib/sim/store";
+import { useSimStore, useZenoHosp } from "@/lib/sim/store";
+import { NW_UPDATE, NW_UPDATE_CHUNK_IDS, NW_UPDATE_CHUNKS, NW_UPDATE_SECTIONS, withNwUpdate } from "@/lib/sim/seed/update";
+import { NW_FOLDER_ID } from "@/lib/sim/updates";
 import { ZH_DOC_ID, ZH_ROUTES } from "@/lib/sim/zenohosp/constants";
 import { withUpdate, ZH_UPDATE, ZH_UPDATE_CHUNK_IDS, ZH_UPDATE_CHUNKS, ZH_UPDATE_SECTIONS } from "@/lib/sim/zenohosp/updates";
 import { ZH_CHUNKS, ZH_CHUNKS_BY_ID, ZH_SOURCE_DOCUMENT } from "@/lib/sim/zenohosp/source";
@@ -15,7 +17,7 @@ import { cn } from "@/lib/utils";
 import { useOpenGenerate } from "../generate/GenerateDialog";
 import { FurrowAnalysis } from "../furrow/FurrowAnalysis";
 import { datasetFor } from "../furrow/model";
-import { isSampleDoc, SAMPLE_DOC_ID } from "./data";
+import { CHUNKS_BY_ID, DOC_LABEL, isSampleDoc, SAMPLE_DOC_ID, SOURCE_CHUNKS, SOURCE_DOCUMENT } from "./data";
 import { BTN_PRIMARY } from "./DocHeader";
 import { type DocSource, DocumentOverview } from "./DocumentOverview";
 import { studioHref, useUploadedDoc } from "./DocShell";
@@ -26,7 +28,7 @@ const ZH_SOURCE: DocSource = { doc: ZH_SOURCE_DOCUMENT, chunks: ZH_CHUNKS, byId:
 
 /** /app/documents/[docId] */
 export function OverviewPage({ docId }: { docId: string }) {
-  if (isSampleDoc(docId)) return <DocumentOverview studioHref={studioHref()} />;
+  if (isSampleDoc(docId)) return <NwOverview />;
   if (docId === ZH_DOC_ID) return <ZhOverview />;
   return <UploadedOverview docId={docId} />;
 }
@@ -60,6 +62,56 @@ function ZhOverview() {
       source={{ ...source, banner: fetched ? <UpdateBanner applied={!pending} /> : undefined }}
       generate={<ZhGenerateCta v2={pending} />}
     />
+  );
+}
+
+/** Northwind overview; after "Create new version" it shows the fetched data merged in, with New markers. */
+function NwOverview() {
+  const update = useSimStore((s) => s.nwUpdate);
+  const fetched = !!update;
+  const applied = !!update?.appliedAt;
+  const source = useMemo<DocSource | undefined>(() => {
+    if (!fetched) return undefined;
+    const merged = withNwUpdate(SOURCE_DOCUMENT, SOURCE_CHUNKS);
+    return {
+      doc: merged.doc,
+      chunks: merged.chunks,
+      byId: { ...CHUNKS_BY_ID, ...Object.fromEntries(NW_UPDATE_CHUNKS.map((c) => [c.id, c])) },
+      label: DOC_LABEL,
+      marks: NW_UPDATE_SECTIONS,
+      newChunkIds: NW_UPDATE_CHUNK_IDS,
+    };
+  }, [fetched]);
+  if (!source) return <DocumentOverview studioHref={studioHref()} />;
+  return <DocumentOverview studioHref={studioHref()} source={{ ...source, banner: <NwUpdateBanner applied={applied} /> }} />;
+}
+
+function NwUpdateBanner({ applied }: { applied: boolean }) {
+  const sections = Object.keys(NW_UPDATE_SECTIONS).length;
+  return (
+    <div className="mb-5 flex flex-col gap-3 rounded-xl border border-[#F6CDB8] bg-gradient-to-r from-[#FFF4EC] to-white p-4 sm:flex-row sm:items-center" data-testid="update-banner">
+      <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-white text-lx-accent-ink shadow-[0_0_0_1px_#F6CDB8]">
+        <RefreshCw className="size-4" aria-hidden />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-[14px] font-semibold text-lx-ink">
+          {NW_UPDATE.label} {applied ? "· applied as a new version" : "· fetched"}
+        </p>
+        <p className="mt-0.5 text-[12.5px] leading-snug text-lx-muted">
+          {NW_UPDATE_CHUNKS.length} new passages in {sections} sections, marked <span className="font-semibold text-lx-accent-ink">New</span> in the outline.{" "}
+          {applied ? "The proposal now has a new draft version with a “What’s new” page." : "Review them, then generate the new version. The live version stays as it is."}
+        </p>
+      </div>
+      {applied ? (
+        <Link href={`/app/brochures/folder/${NW_FOLDER_ID}`} className={cn(BTN_PRIMARY, "shrink-0 justify-center")}>
+          <FolderOpen className="size-4" aria-hidden /> Open folder
+        </Link>
+      ) : (
+        <Link href={`/app/brochures/updates?folder=${NW_FOLDER_ID}&step=generate`} className={cn(BTN_PRIMARY, "shrink-0 justify-center")} data-testid="generate-next-version">
+          <Sparkles className="size-4" aria-hidden /> Generate new version
+        </Link>
+      )}
+    </div>
   );
 }
 

@@ -28,7 +28,7 @@ const SEGMENT_LABEL: Record<string, string> = {
   friction: "Furrow AI friction",
   furrow: "Furrow AI analysis",
   generating: "Generating",
-  updates: "Fetching updates",
+  updates: "Fetching new data",
   studio: "Studio",
   publish: "Publish",
   versions: "Versions",

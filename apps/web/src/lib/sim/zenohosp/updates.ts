@@ -15,8 +15,8 @@ export const ZH_UPDATE = {
   source: "ZenoHosp release notes",
   /** Shown on the loading page, ~0.9 s each. */
   steps: [
-    "Connecting to ZenoHosp release notes",
-    "Pulling changes since v1",
+    "Fetching new data from ZenoHosp release notes",
+    "Checking for data changed since v1",
     "Comparing with zenohosp-brochure.pdf",
     "Marking new and updated sections",
   ],

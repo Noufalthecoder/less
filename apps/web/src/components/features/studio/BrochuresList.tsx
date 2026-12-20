@@ -1,15 +1,17 @@
 "use client";
 
-import { ArrowRight, FileText, Folder, Loader2, Sparkles } from "lucide-react";
+import { ArrowRight, FileText, Folder, Loader2, PanelTop, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { CoverArt } from "@/components/art/CoverArt";
-import { PageHeader, Pill } from "@/components/sim/ui";
+import { PageHeader, Pill, simButton } from "@/components/sim/ui";
+import { fmtDate } from "@/lib/sim/constants";
 import { FOLDERS } from "@/lib/sim/registry";
 import { SOURCE_DOCUMENT } from "@/lib/sim/seed";
 import { type FolderView, useFolders, useSimHydrated } from "@/lib/sim/store";
 import { ZH_FILENAME, ZH_FOLDER_ID, ZH_ROUTES } from "@/lib/sim/zenohosp/constants";
+import { cn } from "@/lib/utils";
+import { VersionActions } from "./folders/VersionActions";
 import { brochureMeta, folderHref } from "./lib/brochure-meta";
-import { timeAgo } from "./lib/status";
 import { StakeholderChip } from "./StakeholderChip";
 
 const sourceName = (folderId: string) => (folderId === ZH_FOLDER_ID ? ZH_FILENAME : SOURCE_DOCUMENT.filename);
@@ -65,11 +67,13 @@ export function BrochuresList() {
   );
 }
 
+/** One client folder: status, last update, then "Create new version" and "Explore journey". */
 function FolderCard({ folder }: { folder: FolderView }) {
-  const n = folder.brochures.length;
-  const live = folder.brochures.filter((b) => b.liveVersion > 0).length;
+  const latest = Math.max(0, ...folder.brochures.map((b) => b.latest?.version ?? 0));
+  const live = Math.max(0, ...folder.brochures.map((b) => b.liveVersion));
+
   return (
-    <li className="group relative flex flex-col overflow-hidden rounded-xl border border-lx-line bg-white transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:border-[#c5c9d9] hover:shadow-[0_18px_40px_-24px_rgba(13,27,46,0.45)]">
+    <li className="group relative flex flex-col overflow-hidden rounded-xl border border-lx-line bg-white transition-[border-color,box-shadow] duration-300 hover:border-[#c5c9d9] hover:shadow-[0_18px_40px_-24px_rgba(13,27,46,0.45)]" data-testid="folder-card">
       <div className="relative h-28 overflow-hidden">
         <CoverArt seed={folder.id} className="transition-transform duration-500 group-hover:scale-[1.04]" />
       </div>
@@ -79,38 +83,37 @@ function FolderCard({ folder }: { folder: FolderView }) {
           <Folder className="size-4" aria-hidden />
         </span>
         <div className="min-w-0 flex-1">
-          <h2 className="text-[15px] font-semibold text-lx-ink">
-            <Link
-              href={folderHref(folder.id)}
-              className="after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-lx-accent/40"
-            >
-              {folder.name}
-            </Link>
-          </h2>
-          <p className="text-[12px] text-lx-muted">
-            {n} brochure{n === 1 ? "" : "s"} · updated {timeAgo(folder.updatedAt)}
-          </p>
+          <h2 className="text-[15px] font-semibold text-lx-ink">{folder.name}</h2>
+          <Link
+            href={`/app/documents/${folder.documentId}`}
+            className="inline-flex max-w-full items-center gap-1 text-[12px] text-lx-muted hover:text-lx-ink"
+          >
+            <FileText className="size-3 shrink-0" aria-hidden />
+            <span className="truncate">{sourceName(folder.id)}</span>
+          </Link>
         </div>
-        {live > 0 ? <Pill tone="success">{live} live</Pill> : <Pill>Draft</Pill>}
+        <Link href={folderHref(folder.id)} aria-label={`View ${folder.name}`} className={cn(simButton({ variant: "outline", size: "sm" }), "shrink-0")}>
+          <PanelTop aria-hidden /> View
+        </Link>
       </div>
-      <p className="mt-3 text-[13px] leading-5 text-lx-muted">{folder.description}</p>
+
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {live > 0 ? <Pill tone="success">Published · v{live}</Pill> : <Pill>Draft · v{latest}</Pill>}
+          {live > 0 && latest > live && <Pill>Draft · v{latest}</Pill>}
+        </div>
+        {folder.updatedAt && <span className="text-[12px] text-lx-muted">Last updated: {fmtDate(folder.updatedAt)}</span>}
+      </div>
+
       <div className="mt-3 flex flex-wrap gap-1.5">
         {folder.brochures.map((b) => {
           const m = brochureMeta(b.brochure.id);
           return <StakeholderChip key={b.brochure.id} roleId={m?.zhRole?.id} label={m?.zhRole?.label} size="xs" />;
         })}
       </div>
-      <div className="mt-4 flex items-center justify-between gap-2 border-t border-lx-line pt-3">
-        <Link
-          href={`/app/documents/${folder.documentId}`}
-          className="relative z-10 inline-flex min-w-0 items-center gap-1 text-[12px] text-lx-muted hover:text-lx-ink"
-        >
-          <FileText className="size-3.5 shrink-0" aria-hidden />
-          <span className="truncate">{sourceName(folder.id)}</span>
-        </Link>
-        <span className="inline-flex shrink-0 items-center gap-1 text-[12.5px] font-medium text-lx-ink">
-          Open <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden />
-        </span>
+
+      <div className="mt-4 flex-1 border-t border-lx-line pt-4">
+        <VersionActions folder={folder} />
       </div>
       </div>
     </li>

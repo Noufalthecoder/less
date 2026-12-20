@@ -19,6 +19,7 @@ import { createJSONStorage, persist } from "zustand/middleware";
 import { useShallow } from "zustand/react/shallow";
 import type { Page } from "@/lib/types";
 import { FOLDERS, defaultPublishSettings, seedVersionsFor, simBrochureFor, type BrochureFolder } from "./registry";
+import { AUTHOR, DOC_ID } from "./constants";
 import {
   BROCHURE_ID,
   PUBLISH_SETTINGS,
@@ -44,6 +45,7 @@ import type {
 import { ZH_AUTHOR, ZH_DOC_ID, ZH_FOLDER_ID, ZH_ROLES, type ZhRoleId } from "./zenohosp/constants";
 import { whatsNewPage, ZH_UPDATE } from "./zenohosp/updates";
 import { ZH_SOURCE_DOCUMENT } from "./zenohosp/source";
+import { NW_UPDATE, nwWhatsNewPage } from "./seed/update";
 
 export const SIM_STORAGE_KEY = "less-sim-v1";
 /** Bump when the persisted shape changes; older persisted state is discarded. */
@@ -59,6 +61,12 @@ export interface BrochureDraft {
   updatedAt: string;
   /** Human-readable edit log for the change summary when saving a version. */
   edits: { at: string; pageId: string; blockId?: string; summary: string; via: "manual" | "prompt" | "rewrite" }[];
+}
+
+/** A product update fetched for a folder ("Create new version"); applied once the next version is generated. */
+export interface FolderUpdateState {
+  fetchedAt: string;
+  appliedAt?: string;
 }
 
 export interface TourState {
@@ -103,6 +111,8 @@ export interface SimData {
   findingStatus: Record<string, FindingStatus>;
   tour: TourState;
   zenohosp: ZenoHospState;
+  /** Northwind "Create new version" update (ZenoHosp keeps its own in `zenohosp.update`). */
+  nwUpdate?: FolderUpdateState;
   /** Every publish during the demo, newest last (for "Published 2 min ago"). */
   publishLog: PublishEvent[];
 }
@@ -144,6 +154,10 @@ export interface SimActions {
   zhGenerate(input: { roles: ZhRoleId[]; keywords: string[]; update?: boolean }): void;
   /** Fetch the product update; the document overview then marks new sections. */
   zhFetchUpdates(): void;
+  /** Northwind: fetch the product update; the overview then marks new sections. */
+  nwFetchUpdates(): void;
+  /** Northwind: write the next version (latest pages + "What's new") as a draft. Returns its number. */
+  nwApplyUpdate(): number | null;
   // reset
   resetDemo(): void;
 }
@@ -396,6 +410,40 @@ export const useSimStore = create<SimState>()(
         set((s) => ({ zenohosp: { ...s.zenohosp, update: { fetchedAt: now() } } }));
       },
 
+      nwFetchUpdates() {
+        set({ nwUpdate: { fetchedAt: now() } });
+      },
+      nwApplyUpdate() {
+        const s = get();
+        if (!s.nwUpdate || s.nwUpdate.appliedAt) return null;
+        const versions = allVersions(s, BROCHURE_ID);
+        const latest = versions.at(-1);
+        const base = latest?.pages ?? [];
+        const version = (latest?.version ?? 0) + 1;
+        const at = now();
+        set({
+          userVersions: {
+            ...s.userVersions,
+            [BROCHURE_ID]: [
+              ...(s.userVersions[BROCHURE_ID] ?? []),
+              {
+                brochureId: BROCHURE_ID,
+                version,
+                label: `v${version} — ${NW_UPDATE.label}`,
+                status: "draft",
+                createdAt: at,
+                author: AUTHOR.name,
+                documentId: DOC_ID,
+                changeSummary: [`Added “What’s new” from the ${NW_UPDATE.label}`, "Pricing and terms blocks unchanged"],
+                pages: [...base, nwWhatsNewPage(base.length + 1)],
+              },
+            ],
+          },
+          nwUpdate: { ...s.nwUpdate, appliedAt: at },
+        });
+        return version;
+      },
+
       resetDemo() {
         set((s) => ({ ...initialSimData(), tour: s.tour }));
       },
@@ -417,6 +465,7 @@ export const useSimStore = create<SimState>()(
         findingStatus: s.findingStatus,
         tour: s.tour,
         zenohosp: s.zenohosp,
+        nwUpdate: s.nwUpdate,
         publishLog: s.publishLog,
       }),
       // Different version → start fresh from the seed.
@@ -567,6 +616,16 @@ export function useZenoHosp(): ZenoHospState {
 }
 
 /** True between "Create new version" (update fetched) and generating v2. */
+/** The "Create new version" update for a folder: fetched (New markers) and/or applied (next version written). */
+export function useFolderUpdate(folderId: string): { fetched: boolean; applied: boolean } {
+  return useSimStore(
+    useShallow((s) => {
+      const u = folderId === ZH_FOLDER_ID ? s.zenohosp.update : folderId === "northwind" ? s.nwUpdate : undefined;
+      return { fetched: !!u, applied: !!u?.appliedAt };
+    }),
+  );
+}
+
 export function useZhPendingUpdate(): boolean {
   return useSimStore((s) => !!s.zenohosp.update && !s.zenohosp.update.appliedAt);
 }
