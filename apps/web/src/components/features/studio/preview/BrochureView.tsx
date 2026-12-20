@@ -1,16 +1,18 @@
 "use client";
 
-import { ArrowUpRight, FileText, Loader2, PencilLine, Rocket } from "lucide-react";
+import { ArrowUpRight, FileText, Loader2, PencilLine, Play, Rocket } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useReduceMotion } from "@/components/home/motion";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import * as React from "react";
 import { BrochureRenderer } from "@/components/brochure/BrochureRenderer";
-import { motionFor } from "@/components/motion/presets";
+import { Presenter } from "@/components/brochure/present/Presenter";
+import { motionFor, stageMotion } from "@/components/motion/presets";
 import { EmptyState, PageHeader, Pill, SimButton, simButton } from "@/components/sim/ui";
 import { FOLDERS } from "@/lib/sim/registry";
-import { useBrochureVersions, usePublishSettings, useSimHydrated, useStudioPages } from "@/lib/sim/store";
+import { useBrochureVersions, usePublishSettings, useSimHydrated, useSimStore, useStudioPages } from "@/lib/sim/store";
+import { ZH_ROLES, ZH_ROUTES } from "@/lib/sim/zenohosp/constants";
 import type { Page } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { brochureMeta, folderHref } from "../lib/brochure-meta";
@@ -150,6 +152,27 @@ function Preview({ brochureId, onEdit, onRelease }: { brochureId: string; onEdit
   };
 
   const setView = (v: string) => router.replace(v === "draft" ? pathname : `${pathname}?v=${v}`, { scroll: false });
+
+  // Present mode (?present=1): the brochure as a full-screen slideshow. Straight after generation
+  // (&from=generate) it plays on its own, offers the next stakeholder's brochure, and closes to the folder.
+  const presenting = params.get("present") === "1";
+  const fromGenerate = params.get("from") === "generate";
+  const generated = useSimStore((s) => s.zenohosp.generation?.roles);
+  const roleIdx = ZH_ROLES.findIndex((r) => r.id === meta.zhRole?.id);
+  const nextRole = roleIdx >= 0 ? ZH_ROLES.slice(roleIdx + 1).find((r) => generated?.includes(r.id)) : undefined;
+  const present = () => {
+    const q = new URLSearchParams(params.toString());
+    q.set("present", "1");
+    router.push(`${pathname}?${q.toString()}`, { scroll: false });
+  };
+  const closePresenter = () => {
+    if (fromGenerate && folder) return router.replace(folderHref(folder.id));
+    const q = new URLSearchParams(params.toString());
+    q.delete("present");
+    q.delete("from");
+    const rest = q.toString();
+    router.replace(rest ? `${pathname}?${rest}` : pathname, { scroll: false });
+  };
   const stateOf = (n: number) => VERSION_STATE_LABEL[versionState(versions.find((v) => v.version === n)!, live, published)];
 
   return (
@@ -195,6 +218,9 @@ function Preview({ brochureId, onEdit, onRelease }: { brochureId: string; onEdit
                 </option>
               ))}
             </select>
+            <SimButton variant="primary" onClick={present} disabled={pages.length === 0}>
+              <Play aria-hidden /> Present
+            </SimButton>
             <SimButton variant="outline" onClick={() => onEdit()}>
               <PencilLine aria-hidden /> Edit
             </SimButton>
@@ -303,6 +329,24 @@ function Preview({ brochureId, onEdit, onRelease }: { brochureId: string; onEdit
         </div>
       </div>
 
+      {presenting && pages.length > 0 && (
+        <Presenter
+          key={`${brochureId}:${view}`}
+          title={meta.title}
+          audience={meta.zhRole?.label}
+          sourceLabel={meta.sourceFilename}
+          pages={pages}
+          backdrop={stageMotion({ brochureId, role: meta.zhRole?.id ?? "cfo" })}
+          autoplay={fromGenerate}
+          upNext={
+            nextRole
+              ? { label: `For the ${nextRole.label}`, href: `${ZH_ROUTES.brochure(nextRole.brochureId)}?present=1${fromGenerate ? "&from=generate" : ""}` }
+              : null
+          }
+          closeLabel={fromGenerate ? "Go to the folder" : "Back to the brochure"}
+          onClose={closePresenter}
+        />
+      )}
     </div>
   );
 }

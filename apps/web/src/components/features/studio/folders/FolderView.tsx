@@ -1,6 +1,6 @@
 "use client";
 
-import { BarChart3, Download, Eye, FileText, FolderOpen, History, Loader2, PencilLine, Rocket, Sparkles } from "lucide-react";
+import { BarChart3, Download, Eye, FileText, FolderOpen, History, Loader2, PencilLine, Play, Rocket, Sparkles } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 import { EmptyState, PageHeader, Pill, simButton } from "@/components/sim/ui";
@@ -193,6 +193,9 @@ function BrochureRow({ item, onPublish }: { item: FolderBrochure; onPublish: () 
           </ol>
         </div>
         <div className="flex flex-wrap gap-2 md:justify-end">
+          <Link href={`${href}?present=1`} className={action}>
+            <Play aria-hidden /> Present
+          </Link>
           <Link href={href} className={action}>
             <Eye aria-hidden /> Preview
           </Link>

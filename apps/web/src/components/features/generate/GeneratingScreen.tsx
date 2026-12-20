@@ -12,7 +12,7 @@ import { roleTint } from "@/components/sim/ui/RoleChip";
 import { useSimStore } from "@/lib/sim/store";
 import type { StakeholderRoleId } from "@/lib/sim/types";
 import { ZH_PAGES } from "@/lib/sim/zenohosp/brochures";
-import { ZH_COMPANY, ZH_GENERATION_MS, zhBrochureName, ZH_PAGE_COUNT, ZH_ROLE_BY_ID, ZH_ROUTES, type ZhRole, type ZhRoleId } from "@/lib/sim/zenohosp/constants";
+import { ZH_COMPANY, ZH_GENERATION_MS, zhBrochureName, ZH_PAGE_COUNT, ZH_ROLE_BY_ID, ZH_ROLES, ZH_ROUTES, type ZhRole, type ZhRoleId } from "@/lib/sim/zenohosp/constants";
 import { ZH_UPDATE_CHUNKS } from "@/lib/sim/zenohosp/updates";
 import { cn } from "@/lib/utils";
 
@@ -68,7 +68,9 @@ export function GeneratingScreen({ roles, keywords, update = false, client = "" 
     if (finished.current) return;
     finished.current = true;
     zhGenerate({ roles, keywords, update, client });
-    router.replace(ZH_ROUTES.folder);
+    // Land in the first new brochure, playing as a slideshow; closing it goes on to the folder.
+    const first = ZH_ROLES.find((r) => roles.includes(r.id));
+    router.replace(first ? `${ZH_ROUTES.brochure(first.brochureId)}?present=1&from=generate` : ZH_ROUTES.folder);
   }, [zhGenerate, roles, keywords, update, client, router]);
 
   useEffect(() => {

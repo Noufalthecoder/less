@@ -81,6 +81,22 @@ export function motionFor({ brochureId, role, pageIndex }: { brochureId: string;
   };
 }
 
+/**
+ * Dark "stage" palette for Present mode: deep navy into teal with an aqua highlight. The tokens are
+ * stage-only (no app variable), so the hexes always apply and the light app theme never bleeds in.
+ */
+const STAGE_COLORS: Record<MotionPreset, readonly [Swatch, Swatch, Swatch]> = {
+  aurora: [sw("stage-base", "#050c16"), sw("stage-mid", "#0b3244"), sw("stage-glow", "#3cc6d9")],
+  flow: [sw("stage-base", "#060d17"), sw("stage-mid", "#102a40"), sw("stage-glow", "#5fd4e4")],
+  cells: [sw("stage-base", "#040a11"), sw("stage-mid", "#0b2130"), sw("stage-glow", "#1fb3c9")],
+};
+
+/** The full-bleed backdrop for a brochure presented as a slideshow. */
+export function stageMotion({ brochureId, role }: { brochureId: string; role?: string | null }): MotionSpec {
+  const preset = presetForRole(role);
+  return { preset, seed: hashSeed(brochureId), colors: STAGE_COLORS[preset], variant: "hero" };
+}
+
 /** "#EB5027" → [0.92, 0.31, 0.15] for a vec3f uniform. */
 export function hexToRgb(hex: string): [number, number, number] {
   const h = hex.replace("#", "");
