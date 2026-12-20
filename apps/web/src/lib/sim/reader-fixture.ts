@@ -32,6 +32,7 @@ import {
   toReaderBrochure,
 } from "./seed";
 import { simBrochureFor } from "./registry";
+import { SUMMARY_RE, summarisePage } from "./summarise";
 import { ensureSimHydrated, useSimStore } from "./store";
 import type { BrochureVersion, SourceChunk } from "./types";
 import { ZH_COMPANY, ZH_DOC_ID, ZH_ROLES, type ZhRole } from "./zenohosp/constants";
@@ -162,7 +163,12 @@ export function createSimReaderBackend(
   async function* canned(req: ChatRequest, signal?: AbortSignal): AsyncGenerator<ChatStreamEvent> {
     seq += 1;
     yield { event: "meta", data: { conversation_id: req.conversation_id ?? `sim_conv_${Date.now().toString(36)}`, message_id: `sim_msg_${Date.now().toString(36)}_${seq}` } };
-    const a = answers.find((c) => c.match.test(req.question)) ?? (opts.fallbackText ? { ...FALLBACK, text: opts.fallbackText } : FALLBACK);
+    // The Summarise chip: summarise the open page from its own blocks.
+    const page = SUMMARY_RE.test(req.question) ? share.brochure.pages.find((p) => p.id === req.page_id) : undefined;
+    const summary = page ? summarisePage(page) : null;
+    const a: Canned = summary
+      ? { match: SUMMARY_RE, text: summary.text, chunks: summary.chunkIds.filter((id) => !!chunkMap[id]) }
+      : (answers.find((c) => c.match.test(req.question)) ?? (opts.fallbackText ? { ...FALLBACK, text: opts.fallbackText } : FALLBACK));
     await sleep(300, signal);
     for (const w of a.text.split(/(\s+)/)) {
       if (!w) continue;
