@@ -20,7 +20,7 @@ export const SELLER = "ZenoHosp";
 export const BUYER = "SRM Hospitals";
 export const PROPOSAL_TITLE = `${SELLER} Proposal for ${BUYER}`;
 export const PROPOSAL_SHORT_TITLE = `${BUYER} Proposal`;
-export const AUTHOR = { name: "Kavya Menon", title: "Solutions Lead", initials: "KM" } as const;
+export const AUTHOR = { name: "Karthi", title: "Solutions Lead", initials: "KM" } as const;
 
 // ------------------------------------------------------------------ money (INR, excl. GST)
 

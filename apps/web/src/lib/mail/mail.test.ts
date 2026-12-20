@@ -26,7 +26,7 @@ const pages: Page[] = [
   },
 ];
 
-const base = { brochureTitle: "AI Support Proposal", company: "ZenoHosp", recipientOrg: "Meridian", pages, link: "https://x.test/b/northwind?role=cfo", senderName: "Kavya" };
+const base = { brochureTitle: "AI Support Proposal", company: "ZenoHosp", recipientOrg: "Meridian", pages, link: "https://x.test/b/northwind?role=cfo", senderName: "Karthi" };
 
 describe("email suggestions from brochure content", () => {
   it("uses the pages tagged for the role, and their figures", () => {
@@ -73,7 +73,7 @@ describe("sending through Twilio SendGrid", () => {
   beforeEach(() => {
     process.env.SENDGRID_API_KEY = "SG.test";
     process.env.MAIL_FROM = "author@lumen.test";
-    process.env.MAIL_FROM_NAME = "Kavya";
+    process.env.MAIL_FROM_NAME = "Karthi";
   });
   afterEach(() => {
     process.env = { ...env };
@@ -83,7 +83,7 @@ describe("sending through Twilio SendGrid", () => {
   const msg = { id: "CFO", to: ["cfo@northwind.in"], subject: "Hello", text: "Body", html: "<p>Body</p>" };
 
   it("reports whether it is configured", async () => {
-    expect(await getMailStatus()).toEqual({ configured: true, from: "author@lumen.test", fromName: "Kavya" });
+    expect(await getMailStatus()).toEqual({ configured: true, from: "author@lumen.test", fromName: "Karthi" });
     delete process.env.SENDGRID_API_KEY;
     expect((await getMailStatus()).configured).toBe(false);
   });
@@ -99,7 +99,7 @@ describe("sending through Twilio SendGrid", () => {
     expect((init.headers as Record<string, string>).Authorization).toBe("Bearer SG.test");
     const body = JSON.parse(String(init.body));
     expect(body.personalizations).toEqual([{ to: [{ email: "cfo@northwind.in" }], cc: [{ email: "lead@lumen.test" }] }]);
-    expect(body.from).toEqual({ email: "author@lumen.test", name: "Kavya" });
+    expect(body.from).toEqual({ email: "author@lumen.test", name: "Karthi" });
     expect(body.reply_to).toEqual({ email: "kavya@lumen.test" });
     expect(body.content.map((c: { type: string }) => c.type)).toEqual(["text/plain", "text/html"]);
   });

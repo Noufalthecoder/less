@@ -20,7 +20,7 @@ export interface ReaderWelcomeProps {
   buyerName: string;
   title: string;
   intro: string;
-  /** "Kavya Menon, Solutions Lead" */
+  /** "Karthi, Solutions Lead" */
   preparedBy?: string;
   /** "Valid until 31 Jan 2027" */
   meta?: string;
