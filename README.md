@@ -15,6 +15,11 @@
 </p>
 
 <p align="center">
+  <a href="https://less-pink.vercel.app/"><img alt="Live demo" src="https://img.shields.io/badge/%E2%96%B6%20live%20demo-less--pink.vercel.app-FF6B4A?style=for-the-badge&labelColor=0A2540"></a>
+</p>
+
+<p align="center">
+  <a href="https://less-pink.vercel.app/"><b>Live site</b></a> ·
   <a href="#-the-idea">The idea</a> ·
   <a href="#-how-it-works">How it works</a> ·
   <a href="#-one-source-every-audience">Audiences</a> ·
@@ -46,7 +51,11 @@ that matter to them.
 ## 🎬 See it
 
 <p align="center">
-  <img src="docs/assets/landing-hero.jpg" alt="The LESS. landing page, with a live 3D ocean" width="100%">
+  <a href="https://less-pink.vercel.app/">
+    <img src="docs/assets/landing-hero.jpg" alt="The LESS. landing page, with a live 3D ocean" width="100%">
+  </a>
+  <br>
+  <sub>Click the image to open the live site: <a href="https://less-pink.vercel.app/">less-pink.vercel.app</a></sub>
 </p>
 
 <br>
@@ -157,7 +166,7 @@ Then start the four processes it prints:
 | Worker | `cd apps/api && uv run celery -A less_api.worker.celery_app worker --pool=threads` |
 | Web | `pnpm install && pnpm --filter @less/web dev` |
 
-Open **http://localhost:3000**. Full details, the Linux server profile and backups are in [`infra/README.md`](infra/README.md).
+Open **http://localhost:3000**, or try the hosted version at **[less-pink.vercel.app](https://less-pink.vercel.app/)**. Full details, the Linux server profile and backups are in [`infra/README.md`](infra/README.md).
 
 <br>
 
