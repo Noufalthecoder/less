@@ -5,7 +5,7 @@ import { fmtDuration } from "@/lib/sim/seed";
 import type { Report } from "./model";
 
 export const CHART = {
-  current: "#5B5BD6",
+  current: "#0F9AB3",
   previous: "#AAD1DF",
   grid: "#E6E8EE",
   axis: "#5D6475",

@@ -454,7 +454,7 @@ export const SIM_BROCHURE: SimBrochure = {
   id: BROCHURE_ID,
   documentId: DOC_ID,
   title: PROPOSAL_TITLE,
-  theme: { primary: "#4A48C4", font: "Geist" },
+  theme: { primary: "#0B7D93", font: "Geist" },
   createdAt: DATES.v1Generated,
   liveVersion: 2,
 };

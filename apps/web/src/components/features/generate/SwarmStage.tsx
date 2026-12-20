@@ -29,7 +29,7 @@ interface Agent {
 
 // The four agents inside FixingStage (shown in the header roster and log).
 const PAGE_AGENTS = [
-  { id: "furrow-01", color: "#5B5BD6" },
+  { id: "furrow-01", color: "#0F9AB3" },
   { id: "editor", color: "#B7791F" },
   { id: "proof-01", color: "#0F8A5F" },
   { id: "evidence-01", color: "#3E63B8" },
@@ -40,7 +40,7 @@ function swarmAgents(roles: ZhRole[]): Agent[] {
   return [
     { id: "furrow-02", color: "#D7261E", path: [[0, "src-1"], [800, "src-5"], [1700, "src-9"], [2600, "src-14"], [3500, "src-16"], [4400, "src-2"]] },
     { id: "writer-02", color: "#A1458F", path: [[0, `role-${r(1)}`], [1100, `lane-${r(1)}`], [2300, "kw-1"], [3400, `role-${r(1)}`], [4500, `lane-${r(1)}`]] },
-    { id: "writer-03", color: "#4A48C4", path: [[0, `role-${r(2)}`], [1300, `lane-${r(2)}`], [2500, "kw-3"], [3700, `role-${r(2)}`]] },
+    { id: "writer-03", color: "#0B7D93", path: [[0, `role-${r(2)}`], [1300, `lane-${r(2)}`], [2500, "kw-3"], [3700, `role-${r(2)}`]] },
     { id: "evidence-02", color: "#4F46E5", path: [[0, "src-11"], [900, `lane-${r(0)}`], [1900, "src-7"], [2900, `lane-${r(1)}`], [3900, "src-4"]] },
     { id: "factcheck-01", color: "#4D7C0F", path: [[0, "fc-numbers"], [1200, "fc-claims"], [2400, "fc-evidence"], [3600, "fc-numbers"], [4600, "fc-claims"]] },
     { id: "layout-01", color: "#DB2777", path: [[0, `lane-${r(0)}`], [1000, `lane-${r(1)}`], [2000, `lane-${r(2)}`], [3000, `role-${r(0)}`], [4200, `lane-${r(0)}`]] },
@@ -62,8 +62,8 @@ function buildLog(roles: ZhRole[]): { at: number; who: string; color: string; te
     const [who, color, text] = bg[i % bg.length]!;
     out.push({ at: 120 + i * 150, who, color, text: text(Math.floor(i / bg.length) + i) });
   }
-  roles.forEach((r, i) => out.push({ at: 600 + i * 450, who: `editor-${r.id}`, color: i === 0 ? "#B7791F" : i === 1 ? "#A1458F" : "#4A48C4", text: `writing for the ${r.label} · ${(ZH_PAGES[r.id] ?? []).length} pages` }));
-  const colorOf: Record<string, string> = { "furrow-01": "#5B5BD6", "editor-01": "#B7791F", "proof-01": "#0F8A5F", "evidence-01": "#3E63B8" };
+  roles.forEach((r, i) => out.push({ at: 600 + i * 450, who: `editor-${r.id}`, color: i === 0 ? "#B7791F" : i === 1 ? "#A1458F" : "#0B7D93", text: `writing for the ${r.label} · ${(ZH_PAGES[r.id] ?? []).length} pages` }));
+  const colorOf: Record<string, string> = { "furrow-01": "#0F9AB3", "editor-01": "#B7791F", "proof-01": "#0F8A5F", "evidence-01": "#3E63B8" };
   FIX_LOG.forEach((l) => out.push({ at: l.at + 300, who: l.who === "editor-01" ? `editor-${roles[0]!.id}` : l.who, color: colorOf[l.who] ?? "#5D6475", text: l.text }));
   return out.sort((a, b) => a.at - b.at);
 }
@@ -159,7 +159,7 @@ export function SwarmStage({
                     className="relative flex aspect-[3/4] flex-col gap-[2px] rounded-[4px] border bg-white p-1 transition-all duration-300"
                     style={by ? { borderColor: by.color, boxShadow: `0 0 0 1.5px ${by.color}`, transform: "translateY(-2px)" } : { borderColor: "#E6E8EE" }}
                   >
-                    <span className="h-[2px] w-3/4 rounded-full bg-[#4A48C4]/40" />
+                    <span className="h-[2px] w-3/4 rounded-full bg-[#0B7D93]/40" />
                     <span className="h-[2px] w-full rounded-full bg-lx-line" />
                     <span className="h-[2px] w-2/3 rounded-full bg-lx-line" />
                     <span className="mt-auto text-[8px] leading-none text-lx-muted tabular-nums">{i + 1}</span>
@@ -218,7 +218,7 @@ export function SwarmStage({
                           animate={{ opacity: i < shown ? 1 : 0, scaleX: i < shown ? 1 : 0.4 }}
                           transition={{ duration: reduce ? 0 : 0.3, ease: EASE }}
                           className="flex min-w-0 flex-1 origin-left items-center truncate rounded-[4px] px-1.5 text-[10px] font-medium text-white"
-                          style={{ background: ["#4A48C4", "#B7791F", "#4A48C4"][ri % 3] }}
+                          style={{ background: ["#0B7D93", "#B7791F", "#0B7D93"][ri % 3] }}
                         >
                           {title}
                         </motion.span>
@@ -256,7 +256,7 @@ export function SwarmStage({
           </Panel>
           <Panel title="Fact check" meta="live" className="hidden lg:block">
             <Meter swarm="fc-numbers" label="Blocks with figures checked" value={`${Math.round(figureBlocks * p)}/${figureBlocks}`} fill={p} tone="#0F8A5F" by={grabbed.get("fc-numbers")} />
-            <Meter swarm="fc-claims" label="Unsupported claims flagged" value={`${Math.min(3, Math.floor(p * 3.4))}`} fill={Math.min(1, p * 1.15)} tone="#5B5BD6" by={grabbed.get("fc-claims")} />
+            <Meter swarm="fc-claims" label="Unsupported claims flagged" value={`${Math.min(3, Math.floor(p * 3.4))}`} fill={Math.min(1, p * 1.15)} tone="#0F9AB3" by={grabbed.get("fc-claims")} />
             <Meter swarm="fc-evidence" label="Blocks linked to a page" value={`${placed}/${totalBlocks}`} fill={p} tone="#3E63B8" by={grabbed.get("fc-evidence")} />
           </Panel>
           <Panel title="Keywords" meta={`${keywords.length}`} className="hidden lg:block">

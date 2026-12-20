@@ -20,7 +20,7 @@ const NOTES: { id: Kind; n: string; label: string; text: string; tone: "butter" 
 ];
 
 const TONE = {
-  butter: { hex: "#F1F2F7", strong: "#DFE1FB", dot: "bg-lx-accent-bright" },
+  butter: { hex: "#F1F2F7", strong: "#D6F0F4", dot: "bg-lx-accent-bright" },
   peach: { hex: "#E2E4EC", strong: "#FFCFAE", dot: "bg-[#E59A68]" },
 };
 

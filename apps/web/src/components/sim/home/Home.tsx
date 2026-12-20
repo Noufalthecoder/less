@@ -3,6 +3,8 @@
 import { ArrowRight, ArrowUpRight, Check, Copy, MessageSquareText, Mic, PenLine, Send, Users } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
+
+import { Pipeline3D } from "@/components/art/Pipeline3D";
 import { roleTint, SimButton } from "@/components/sim/ui";
 import {
   BROCHURE_ID,
@@ -336,19 +338,15 @@ export function SimHome() {
   return (
     <div className="space-y-6">
       {/* ------------------------------------------------ hero: where the deal stands */}
-      <section className="lx-rise relative overflow-hidden rounded-2xl border border-lx-line bg-white">
-        <div aria-hidden className="pointer-events-none absolute -right-24 -top-32 size-[420px] rounded-full bg-[radial-gradient(closest-side,#f1f2fb,transparent)]" />
-        <div aria-hidden className="pointer-events-none absolute -bottom-40 left-1/3 size-[360px] rounded-full bg-[radial-gradient(closest-side,#f1f2f7,transparent)]" />
-
-        <div className="relative flex flex-col gap-8 p-6 sm:p-8 lg:flex-row lg:items-center lg:gap-10">
-          <ConsensusRing seats={seats} aligned={aligned.length} />
-
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-lx-muted">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#cfe8d7] bg-[#f1faf3] px-2 py-0.5 font-medium text-[#1f6b41]">
+      <section className="lx-rise overflow-hidden rounded-2xl border border-lx-line bg-white">
+        {/* aurora band: greeting + the content pipeline */}
+        <div className="lx-aurora grid items-center gap-6 px-6 pt-7 pb-6 text-white sm:px-8 lg:grid-cols-[1.1fr_1fr] lg:py-8">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-white/60">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2 py-0.5 font-medium text-white backdrop-blur">
                 <span className="relative inline-flex size-1.5">
-                  <span aria-hidden className="lp-pulse absolute inset-0 rounded-full bg-[#2f8f5b]" />
-                  <span className="relative size-1.5 rounded-full bg-[#2f8f5b]" />
+                  <span aria-hidden className="lp-pulse absolute inset-0 rounded-full bg-[#5fe0a0]" />
+                  <span className="relative size-1.5 rounded-full bg-[#5fe0a0]" />
                 </span>
                 Live · v{liveVersion} · {livePages} pages
               </span>
@@ -356,33 +354,36 @@ export function SimHome() {
                 {BUYER} × {SELLER}
               </span>
             </div>
-
-            <h1 className="mt-3 text-[28px] font-semibold leading-[1.1] tracking-[-0.03em] text-lx-ink sm:text-[34px]">
-              Welcome back, {AUTHOR.name.split(" ")[0]}
+            <h1 className="mt-4 text-[30px] font-semibold leading-[1.05] tracking-[-0.035em] sm:text-[40px]">
+              Welcome back, <span className="lx-grad-text">{AUTHOR.name.split(" ")[0]}.</span>
             </h1>
-            <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-lx-muted sm:text-base">
-              <span className="font-medium text-lx-ink">{PROPOSAL_SHORT_TITLE}.</span> {verdict}
+            <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-white/70">
+              <span className="font-medium text-white">{PROPOSAL_SHORT_TITLE}.</span> {verdict}
             </p>
+          </div>
+          <Pipeline3D className="mx-auto max-w-[460px] lg:-my-4" />
+        </div>
 
-            <div className="mt-5 flex flex-wrap items-center gap-2">
-              {seats.map((s) => (
-                <span key={s.role} title={`${s.name}, ${ROLE_LABEL[s.role]}: ${STANCE[s.stance].label}`}>
-                  <Avatar seat={s} size="sm" />
+        {/* where everyone stands */}
+        <div className="flex flex-col gap-6 p-6 sm:px-8 lg:flex-row lg:items-center lg:gap-10">
+          <ConsensusRing seats={seats} aligned={aligned.length} />
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+            {seats.map((s) => (
+              <span key={s.role} title={`${s.name}, ${ROLE_LABEL[s.role]}: ${STANCE[s.stance].label}`}>
+                <Avatar seat={s} size="sm" />
+              </span>
+            ))}
+            <span className="ml-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-lx-muted">
+              {(["aligned", "question", "unseen"] as Stance[]).map((k) => (
+                <span key={k} className="inline-flex items-center gap-1.5">
+                  <span aria-hidden className={cn("size-2 rounded-full", STANCE[k].dot)} />
+                  <span className="tabular-nums text-lx-ink">{seats.filter((s) => s.stance === k).length}</span> {STANCE[k].label.toLowerCase()}
                 </span>
               ))}
-              <span className="ml-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-lx-muted">
-                {(["aligned", "question", "unseen"] as Stance[]).map((k) => (
-                  <span key={k} className="inline-flex items-center gap-1.5">
-                    <span aria-hidden className={cn("size-2 rounded-full", STANCE[k].dot)} />
-                    <span className="tabular-nums text-lx-ink">{seats.filter((s) => s.stance === k).length}</span> {STANCE[k].label.toLowerCase()}
-                  </span>
-                ))}
-              </span>
-            </div>
+            </span>
           </div>
-
-          <div className="flex shrink-0 flex-row gap-2 lg:flex-col lg:items-stretch">
-            <SimButton asChild variant="primary" size="lg">
+          <div className="flex shrink-0 flex-row gap-2">
+            <SimButton asChild variant="primary" size="lg" className="lx-grad-ring">
               <Link href={`/app/brochures/${BROCHURE_ID}/studio`}>
                 Open Studio <ArrowRight aria-hidden />
               </Link>

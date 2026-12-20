@@ -28,11 +28,11 @@ interface Insight {
 }
 
 const INSIGHTS: Insight[] = [
-  { id: "evidence", label: "Source Evidence", example: "p.7 · Pricing, row 2", icon: BookOpenCheck, mark: "#E6E8EF", dot: "#5B5BD6", y: 222, cx: 742, cy: 92 },
+  { id: "evidence", label: "Source Evidence", example: "p.7 · Pricing, row 2", icon: BookOpenCheck, mark: "#E6E8EF", dot: "#0F9AB3", y: 222, cx: 742, cy: 92 },
   { id: "requirements", label: "Stakeholder Requirements", example: "CFO needs total cost over 3 years", icon: ListChecks, mark: "#FDE3DE", dot: "#D7261E", y: 306, cx: 828, cy: 214 },
   { id: "context", label: "Business Context", example: "Replacing a manual review process", icon: Compass, mark: "#DADDE7", dot: "#D99A1E", y: 390, cx: 716, cy: 336 },
   { id: "missing", label: "Missing Information", example: "Implementation timeline not stated", icon: CircleDashed, mark: "#E0E2EB", dot: "#F0A271", y: 476, cx: 806, cy: 476, dashed: true },
-  { id: "insights", label: "Key Insights", example: "Pricing scales with seats", icon: Lightbulb, mark: "#DFE1FB", dot: "#C98A12", y: 560, cx: 734, cy: 580 },
+  { id: "insights", label: "Key Insights", example: "Pricing scales with seats", icon: Lightbulb, mark: "#D6F0F4", dot: "#C98A12", y: 560, cx: 734, cy: 580 },
 ];
 
 const PAPER = { x: 96, y: 64, w: 420, h: 590 };
@@ -126,8 +126,8 @@ function DesktopStage() {
           <svg aria-hidden className="absolute inset-0" width={STAGE_W} height={STAGE_H} fill="none">
             <defs>
               <linearGradient id="und-line" gradientUnits="userSpaceOnUse" x1="500" y1="0" x2="860" y2="0">
-                <stop offset="0" stopColor="#C9CBF5" stopOpacity="0.2" />
-                <stop offset="1" stopColor="#5B5BD6" stopOpacity="0.7" />
+                <stop offset="0" stopColor="#B6E2EA" stopOpacity="0.2" />
+                <stop offset="1" stopColor="#0F9AB3" stopOpacity="0.7" />
               </linearGradient>
             </defs>
             {INSIGHTS.map((ins, i) => {
@@ -146,9 +146,9 @@ function DesktopStage() {
                     viewport={{ once: true, margin: "-120px" }}
                     transition={{ duration: 1.4, ease: EASE, delay: 0.3 + i * 0.12 }}
                   />
-                  <circle cx={sx} cy={ins.y} r={3} fill="#5B5BD6" />
+                  <circle cx={sx} cy={ins.y} r={3} fill="#0F9AB3" />
                   {live && (
-                    <circle r={2.4} fill="#5B5BD6">
+                    <circle r={2.4} fill="#0F9AB3">
                       <animateMotion dur={`${4 + i * 0.6}s`} repeatCount="indefinite" path={d} begin={`${i * 0.7}s`} />
                     </circle>
                   )}

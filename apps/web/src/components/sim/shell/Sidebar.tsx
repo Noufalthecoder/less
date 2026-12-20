@@ -61,10 +61,11 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                   onClick={onNavigate}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13.5px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent/40",
+                    "relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13.5px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent/40",
                     active ? "bg-white text-lx-ink shadow-[0_1px_2px_rgba(10,37,64,0.06)] ring-1 ring-lx-line" : "text-lx-muted hover:bg-white/70 hover:text-lx-ink",
                   )}
                 >
+                  {active && <span aria-hidden className="lx-grad-bg absolute top-1.5 bottom-1.5 left-0 w-[3px] rounded-full" />}
                   <Icon aria-hidden className={cn("size-4", active ? "text-lx-accent-ink" : "text-lx-muted")} />
                   {item.label}
                 </Link>

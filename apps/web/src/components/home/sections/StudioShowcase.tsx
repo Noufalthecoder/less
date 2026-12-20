@@ -155,8 +155,8 @@ function EditorCanvas({ live, reduce }: { live: boolean; reduce: boolean }) {
             <div className="absolute -bottom-10 -left-6 size-36 rounded-full bg-white/50 blur-xl" />
             <div className="absolute top-5 right-6 size-10 rounded-full bg-white/80" />
             <svg viewBox="0 0 160 110" className="relative h-full min-h-[120px] w-full" aria-hidden preserveAspectRatio="none">
-              <path d="M0 90 C 40 60, 70 80, 100 58 S 150 50, 160 44 L160 110 L0 110Z" fill="#8B8BF5" fillOpacity=".35" />
-              <path d="M0 100 C 50 82, 90 96, 160 74 L160 110 L0 110Z" fill="#5B5BD6" fillOpacity=".45" />
+              <path d="M0 90 C 40 60, 70 80, 100 58 S 150 50, 160 44 L160 110 L0 110Z" fill="#3CC6D9" fillOpacity=".35" />
+              <path d="M0 100 C 50 82, 90 96, 160 74 L160 110 L0 110Z" fill="#0F9AB3" fillOpacity=".45" />
             </svg>
             <MonoTag className="absolute bottom-2 left-3 text-white">Image</MonoTag>
           </div>
@@ -214,7 +214,7 @@ function ChartBars({ reduce }: { reduce: boolean }) {
           width="22"
           height={h}
           rx="5"
-          fill={i === 5 ? "#5B5BD6" : "#C9CBF5"}
+          fill={i === 5 ? "#0F9AB3" : "#B6E2EA"}
           fillOpacity={i === 5 ? 1 : 0.45}
           style={{ transformBox: "fill-box", originY: 1 }}
           initial={reduce ? false : { scaleY: 0 }}

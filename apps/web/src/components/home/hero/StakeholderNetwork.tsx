@@ -214,14 +214,14 @@ function Links({
             x2={n.x}
             y2={n.y}
           >
-            <stop offset="0" stopColor="#C9CBF5" />
-            <stop offset="0.6" stopColor="#C9CBF5" />
-            <stop offset="1" stopColor="#5B5BD6" />
+            <stop offset="0" stopColor="#B6E2EA" />
+            <stop offset="0.6" stopColor="#B6E2EA" />
+            <stop offset="1" stopColor="#0F9AB3" />
           </linearGradient>
         ))}
         <radialGradient id={`${uid}-p`}>
-          <stop offset="0" stopColor="#8B8BF5" stopOpacity="0.55" />
-          <stop offset="1" stopColor="#8B8BF5" stopOpacity="0" />
+          <stop offset="0" stopColor="#3CC6D9" stopOpacity="0.55" />
+          <stop offset="1" stopColor="#3CC6D9" stopOpacity="0" />
         </radialGradient>
       </defs>
 
@@ -235,7 +235,7 @@ function Links({
             key={`${a}-${b}`}
             d={curve(A, B, bend)}
             fill="none"
-            stroke="#C9CBF5"
+            stroke="#B6E2EA"
             strokeWidth={1}
             strokeDasharray="2 6"
             vectorEffect="non-scaling-stroke"
@@ -257,7 +257,7 @@ function Links({
               <path
                 d={d}
                 fill="none"
-                stroke="#8B8BF5"
+                stroke="#3CC6D9"
                 strokeOpacity={0.16}
                 strokeWidth={10}
                 strokeLinecap="round"
@@ -284,7 +284,7 @@ function Links({
                 <circle r={mobile ? 18 : 9} fill={`url(#${uid}-p)`} opacity="0">
                   <Travel pid={pid} i={i} />
                 </circle>
-                <circle r={mobile ? 6.5 : 3.2} fill="#5B5BD6" opacity="0">
+                <circle r={mobile ? 6.5 : 3.2} fill="#0F9AB3" opacity="0">
                   <Travel pid={pid} i={i} />
                 </circle>
               </g>

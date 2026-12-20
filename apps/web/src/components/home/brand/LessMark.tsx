@@ -30,16 +30,16 @@ export function LessMark({
     >
       <defs>
         <linearGradient id={`${id}-a`} x1="20" y1="5" x2="20" y2="35" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#8B8BF5" />
-          <stop offset="1" stopColor="#5B5BD6" />
+          <stop offset="0" stopColor="#3CC6D9" />
+          <stop offset="1" stopColor="#0F9AB3" />
         </linearGradient>
         <linearGradient id={`${id}-b`} x1="20" y1="5" x2="20" y2="35" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#E4E6FB" />
-          <stop offset="1" stopColor="#C9CBF5" />
+          <stop offset="0" stopColor="#E2F4F7" />
+          <stop offset="1" stopColor="#B6E2EA" />
         </linearGradient>
         <linearGradient id={`${id}-c`} x1="20" y1="5" x2="20" y2="35" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#DFE1FB" />
-          <stop offset="1" stopColor="#C9CBF5" />
+          <stop offset="0" stopColor="#D6F0F4" />
+          <stop offset="1" stopColor="#B6E2EA" />
         </linearGradient>
       </defs>
       <path d={petal} transform="rotate(-38 20 35) translate(0 1.5) scale(1 0.96)" fill={`url(#${id}-b)`} opacity="0.9" />
@@ -61,7 +61,7 @@ export function LessLogo({ className, markClassName }: { className?: string; mar
     <span className={cn("inline-flex items-center gap-[0.45em] font-semibold tracking-[-0.04em] text-[#151823]", className)}>
       <LessMark className={cn("text-[1.45em]", markClassName)} />
       <span>
-        LESS<span className="text-[#5B5BD6]">.</span>
+        LESS<span className="text-[#0F9AB3]">.</span>
       </span>
     </span>
   );

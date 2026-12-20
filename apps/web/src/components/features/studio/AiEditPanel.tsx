@@ -237,7 +237,7 @@ export function AiEditPanel({
                   type="checkbox"
                   checked={reviewed}
                   onChange={(e) => setReviewed(e.target.checked)}
-                  className="mt-0.5 size-3.5 accent-[#4A48C4]"
+                  className="mt-0.5 size-3.5 accent-[#0B7D93]"
                 />
                 I&apos;ve reviewed the flagged values and approve this change as the author.
               </label>

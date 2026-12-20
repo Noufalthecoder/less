@@ -56,7 +56,7 @@ export function Convergence({ view }: { view: CollectiveView }) {
             <radialGradient id="conv-core" cx="50%" cy="50%" r="50%">
               <stop offset="0" stopColor="#FFFFFF" />
               <stop offset="0.6" stopColor="#F1F2F7" />
-              <stop offset="1" stopColor="#F1F2FB" stopOpacity="0.4" />
+              <stop offset="1" stopColor="#EEF8FA" stopOpacity="0.4" />
             </radialGradient>
           </defs>
 
@@ -78,7 +78,7 @@ export function Convergence({ view }: { view: CollectiveView }) {
             <motion.path
               key={`c-${c.id}`}
               d={curve(cx + 92, c.y, meter.x - meter.r - 8, meter.y)}
-              stroke="#C9CBF5"
+              stroke="#B6E2EA"
               strokeWidth={1.6}
               fill="none"
               strokeLinecap="round"
@@ -120,7 +120,7 @@ export function Convergence({ view }: { view: CollectiveView }) {
             cy={meter.y}
             r={meter.r}
             fill="none"
-            stroke="#5B5BD6"
+            stroke="#0F9AB3"
             strokeWidth={10}
             strokeLinecap="round"
             transform={`rotate(-90 ${meter.x} ${meter.y})`}

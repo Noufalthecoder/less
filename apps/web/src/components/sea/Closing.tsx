@@ -4,6 +4,8 @@ import { formatInr, PRICING_TIERS } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 
 import { SEA_FOCUS, SeaLogo } from "./Nav";
+import { Pipeline3D } from "@/components/art/Pipeline3D";
+
 import { Reveal } from "./Reveal";
 import { Waves } from "./Waves";
 
@@ -90,10 +92,11 @@ export function SeaCta() {
       />
       <div aria-hidden className="absolute bottom-0 left-1/2 -z-10 h-[500px] w-[900px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(255_106_61/0.3),transparent)]" />
       <Reveal className="relative mx-auto max-w-3xl px-6 text-center">
+        <Pipeline3D className="mx-auto mb-10 max-w-[520px]" />
         <h2 className="text-[clamp(40px,6.5vw,80px)] leading-[0.98] font-semibold tracking-[-0.045em]">
           Make every
           <br />
-          document <span className="bg-gradient-to-r from-sea-aqua to-[#ff9a7f] bg-clip-text text-transparent">count.</span>
+          document <span className="lx-grad-text">count.</span>
         </h2>
         <div className="mt-10 flex flex-wrap justify-center gap-3">
           <Link

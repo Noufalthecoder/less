@@ -2,6 +2,7 @@
 
 import { ArrowRight, FileText, Folder, Loader2, Sparkles } from "lucide-react";
 import Link from "next/link";
+import { CoverArt } from "@/components/art/CoverArt";
 import { PageHeader, Pill } from "@/components/sim/ui";
 import { FOLDERS } from "@/lib/sim/registry";
 import { SOURCE_DOCUMENT } from "@/lib/sim/seed";
@@ -68,7 +69,11 @@ function FolderCard({ folder }: { folder: FolderView }) {
   const n = folder.brochures.length;
   const live = folder.brochures.filter((b) => b.liveVersion > 0).length;
   return (
-    <li className="group relative flex flex-col rounded-xl border border-lx-line bg-white p-5 transition-colors hover:border-[#c5c9d9]">
+    <li className="group relative flex flex-col overflow-hidden rounded-xl border border-lx-line bg-white transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:border-[#c5c9d9] hover:shadow-[0_18px_40px_-24px_rgba(13,27,46,0.45)]">
+      <div className="relative h-28 overflow-hidden">
+        <CoverArt seed={folder.id} className="transition-transform duration-500 group-hover:scale-[1.04]" />
+      </div>
+      <div className="flex flex-1 flex-col p-5">
       <div className="flex items-start gap-2.5">
         <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-lx-butter/50 text-[#7A4A06]">
           <Folder className="size-4" aria-hidden />
@@ -106,6 +111,7 @@ function FolderCard({ folder }: { folder: FolderView }) {
         <span className="inline-flex shrink-0 items-center gap-1 text-[12.5px] font-medium text-lx-ink">
           Open <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden />
         </span>
+      </div>
       </div>
     </li>
   );

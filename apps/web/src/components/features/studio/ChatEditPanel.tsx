@@ -375,7 +375,7 @@ function AssistantBubble({
               <>
                 {!passed && (
                   <label className="flex items-start gap-2 text-[12px] leading-5 text-lx-ink">
-                    <input type="checkbox" checked={!!m.reviewed} onChange={(e) => onReview(e.target.checked)} className="mt-0.5 size-3.5 accent-[#4A48C4]" />
+                    <input type="checkbox" checked={!!m.reviewed} onChange={(e) => onReview(e.target.checked)} className="mt-0.5 size-3.5 accent-[#0B7D93]" />
                     I’ve reviewed the flagged values and approve this change.
                   </label>
                 )}

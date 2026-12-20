@@ -71,13 +71,13 @@ export function FloatingDocument({ active, play }: { active: boolean; play: bool
             <svg viewBox="0 0 120 44" className="h-[2.9em] w-[60%]" aria-hidden>
               <defs>
                 <linearGradient id="doc-area" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stopColor="#8B8BF5" stopOpacity="0.28" />
-                  <stop offset="1" stopColor="#8B8BF5" stopOpacity="0" />
+                  <stop offset="0" stopColor="#3CC6D9" stopOpacity="0.28" />
+                  <stop offset="1" stopColor="#3CC6D9" stopOpacity="0" />
                 </linearGradient>
               </defs>
               <path d="M0 38 C 18 34, 26 30, 40 27 S 66 24, 78 16 S 104 8, 120 4 L120 44 L0 44 Z" fill="url(#doc-area)" />
-              <path d="M0 38 C 18 34, 26 30, 40 27 S 66 24, 78 16 S 104 8, 120 4" fill="none" stroke="#5B5BD6" strokeWidth="2" strokeLinecap="round" />
-              <circle cx="120" cy="4" r="3" fill="#5B5BD6" />
+              <path d="M0 38 C 18 34, 26 30, 40 27 S 66 24, 78 16 S 104 8, 120 4" fill="none" stroke="#0F9AB3" strokeWidth="2" strokeLinecap="round" />
+              <circle cx="120" cy="4" r="3" fill="#0F9AB3" />
             </svg>
             <div className="flex flex-1 items-end justify-end gap-[0.25em]">
               {[38, 56, 44, 72, 90].map((h, i) => (

@@ -253,7 +253,7 @@ export function PublishScreen({ brochureId }: { brochureId: string }) {
                       ))}
                     </ul>
                     <label className="mt-2.5 flex items-start gap-2 text-[12.5px] leading-5 text-lx-ink">
-                      <input type="checkbox" checked={lockedApproved} onChange={(e) => setLockedApproved(e.target.checked)} className="mt-0.5 size-3.5 accent-[#4A48C4]" />
+                      <input type="checkbox" checked={lockedApproved} onChange={(e) => setLockedApproved(e.target.checked)} className="mt-0.5 size-3.5 accent-[#0B7D93]" />
                       Finance and Legal have approved these changes.
                     </label>
                   </>
@@ -319,7 +319,7 @@ export function PublishScreen({ brochureId }: { brochureId: string }) {
                     type="checkbox"
                     checked={authorApproved}
                     onChange={(e) => setAuthorApproved(e.target.checked)}
-                    className="mt-0.5 size-3.5 accent-[#4A48C4]"
+                    className="mt-0.5 size-3.5 accent-[#0B7D93]"
                   />
                   I&apos;ve reviewed this version and approve it for {settings.anonymousAccess ? "anyone with the link" : "invited readers"}.
                 </label>

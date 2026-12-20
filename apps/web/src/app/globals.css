@@ -29,13 +29,13 @@
 
 :root {
   --background: #ffffff;
-  /* Base (shadcn) tokens follow the app lx-* palette: white and cloud-grey surfaces, neutral ink, iris accent. */
+  /* Base (shadcn) tokens follow the app lx-* palette: white and cloud-grey surfaces, neutral ink, aqua→coral brand accent. */
   --foreground: #151823;
   --muted: #f5f6f9;
   --muted-foreground: #5d6475;
   --border: #e6e8ee;
   --input: #e6e8ee;
-  --ring: #b9bdf0;
+  --ring: #9fd8e4;
   --card: #ffffff;
   --primary: #151823;
   --primary-foreground: #ffffff;
@@ -96,9 +96,9 @@ body {
 :root {
   --lx-ink: #151823;
   --lx-paper: #f7f8fa;
-  --lx-accent: #4a48c4;        /* iris — text-safe on white */
-  --lx-accent-strong: #3a38a8; /* darker iris for hover / active text */
-  --lx-accent-soft: #eef0ff;   /* iris tint */
+  --lx-accent: #0b7d93;        /* brand aqua, deep — text-safe on white */
+  --lx-accent-strong: #075f70; /* darker aqua for hover / active text */
+  --lx-accent-soft: #e8f6f9;   /* aqua tint */
 }
 
 body {
@@ -150,19 +150,19 @@ h1, h2, h3, h4 {
 }
 
 /* ---------------------------------------------------------------- LESS. product palette (sea) */
-/* App palette: white + cloud-grey surfaces, neutral ink, iris accent; red only for errors and risk. */
+/* App palette: white + cloud-grey surfaces, neutral ink, aqua→coral brand gradient accent; red only for errors and risk. */
 @theme {
   --color-lx-canvas: #f7f8fa;       /* cloud page background */
   --color-lx-white: #ffffff;
   --color-lx-cream: #f1f2f7;        /* soft surface tint */
-  --color-lx-butter: #dfe1fb;       /* light iris accent */
-  --color-lx-accent: #5b5bd6;       /* iris primary (fills, large text, lines) */
-  --color-lx-accent-bright: #8b8bf5;
-  --color-lx-accent-ink: #4a48c4;   /* accent for small text: AA on white */
+  --color-lx-butter: #d6f0f4;       /* light aqua accent */
+  --color-lx-accent: #0f9ab3;       /* aqua primary (fills, large text, lines) */
+  --color-lx-accent-bright: #3cc6d9;
+  --color-lx-accent-ink: #0b7d93;   /* accent for small text: AA on white */
   --color-lx-red: #d7261e;
-  --color-lx-coral: #c9cbf5;        /* soft lines / rules */
-  --color-lx-blush: #e4e6fb;
-  --color-lx-peach: #f1f2fb;
+  --color-lx-coral: #b6e2ea;        /* soft lines / rules */
+  --color-lx-blush: #e2f4f7;
+  --color-lx-peach: #eef8fa;
   --color-lx-rose: #fde3de;         /* pale red tint */
   --color-lx-ink: #151823;          /* neutral near-black text */
   --color-lx-muted: #5d6475;
@@ -364,3 +364,43 @@ html:has(.sea-root) { scroll-behavior: smooth; }
 .sea-root #architecture .lp-face-top { background: #e8f8fb; }
 .sea-root #architecture .lp-face-a { background: #9fdbe7; }
 .sea-root #architecture .lp-face-b { background: #5fbfd2; }
+
+/* ================================================================ Brand gradient ("count.": aqua → mist → coral)
+   One signature gradient for landing + app. Animations are background-position / transform only. */
+:root {
+  --lx-grad: linear-gradient(100deg, #3cc6d9 0%, #8fd0d3 32%, #d9b7a6 62%, #ff8a6b 100%);
+  --lx-navy: #0d1b2e;
+}
+@keyframes lx-grad-shift { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+.lx-grad-text {
+  background-image: linear-gradient(100deg, #3cc6d9, #8fd0d3, #f2a98f, #ff8a6b, #8fd0d3, #3cc6d9);
+  background-size: 300% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: lx-grad-shift 8s ease-in-out infinite;
+}
+.lx-grad-bg { background-image: var(--lx-grad); }
+/* Gradient hairline that slowly travels around the element (for primary actions / highlights). */
+.lx-grad-ring { position: relative; isolation: isolate; }
+.lx-grad-ring::before {
+  content: ""; position: absolute; inset: -1.5px; z-index: -1; border-radius: inherit; padding: 1.5px;
+  background: linear-gradient(100deg, #3cc6d9, #f2a98f, #ff8a6b, #3cc6d9); background-size: 300% 100%;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: lx-grad-shift 6s linear infinite; opacity: 0.9;
+}
+/* Aurora: deep navy with drifting aqua + coral light. */
+@keyframes lx-aurora-a { 0%, 100% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(8%, 6%, 0) scale(1.15); } }
+@keyframes lx-aurora-b { 0%, 100% { transform: translate3d(0, 0, 0) scale(1.1); } 50% { transform: translate3d(-10%, -4%, 0) scale(0.95); } }
+.lx-aurora { position: relative; isolation: isolate; overflow: hidden; background: radial-gradient(120% 140% at 0% 0%, #13294a 0%, #0d1b2e 55%, #0a1626 100%); }
+.lx-aurora::before, .lx-aurora::after { content: ""; position: absolute; z-index: -1; border-radius: 9999px; filter: blur(40px); pointer-events: none; }
+.lx-aurora::before { width: 60%; height: 90%; left: -10%; top: -30%; background: radial-gradient(closest-side, rgb(60 198 217 / 0.55), transparent); animation: lx-aurora-a 14s ease-in-out infinite; }
+.lx-aurora::after { width: 55%; height: 85%; right: -12%; bottom: -35%; background: radial-gradient(closest-side, rgb(255 138 107 / 0.45), transparent); animation: lx-aurora-b 17s ease-in-out infinite; }
+/* Pipeline (components/art/Pipeline3D.tsx) */
+@keyframes lx-flow { to { stroke-dashoffset: -48; } }
+.lx-flow { stroke-dasharray: 10 14; animation: lx-flow 1.6s linear infinite; }
+@keyframes lx-hover { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+.lx-hover { animation: lx-hover 4.5s ease-in-out infinite; transform-box: fill-box; }
+@keyframes lx-glow { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+.lx-glow { animation: lx-glow 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .lx-grad-text, .lx-grad-ring::before, .lx-aurora::before, .lx-aurora::after, .lx-flow, .lx-hover, .lx-glow { animation: none; }
+}
