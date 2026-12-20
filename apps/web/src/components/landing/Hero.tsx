@@ -227,14 +227,26 @@ const cells = (f: (x: number, y: number, z: number) => boolean, n = 3): G[] => {
   return centre(out);
 };
 
-/** One block per stakeholder: a rising bar (business case), a framed view (product fit) and a stacked system (engineering). */
+/** A finished brochure: one 3×3 slab of small cubes per page, stacked into a dense block (top page first). */
+const brochureCells = (pages: number): G[] => {
+  const out: G[] = [];
+  for (let p = pages - 1; p >= 0; p--) for (let z = 0; z < 3; z++) for (let x = 0; x < 3; x++) out.push([x, p * 1.3, z]);
+  return centre(out);
+};
+
+/**
+ * One block per stakeholder: a rising bar (business case), a framed view (product fit) and a stacked system (engineering).
+ * Page counts match the generated brochures in "How it works".
+ */
 const STAKES = [
-  { label: "CEO", need: "Business case", accent: 8, cells: cells((x, y, z) => z < 2 && y <= x) },
-  { label: "Product", need: "Customer and roadmap fit", accent: 4, cells: cells((x, y, z) => (z === 0 && !(x === 1 && y === 1)) || (z === 1 && y === 0)) },
-  { label: "Engineering", need: "Architecture, integrations, risk", accent: 10, cells: cells((x, y, z) => z < 2 && (y === 0 || (y === 1 && x > 0) || (y === 2 && x === 2 && z === 0))) },
-];
-const CS = 31; // cube size
-const SLOT_X = [-340, 0, 300, 420]; // assembling → in the bracket → leaving → gone
+  { label: "CEO", need: "Business case", pages: 6, accent: 8, cells: cells((x, y, z) => z < 2 && y <= x) },
+  { label: "Product", need: "Customer and roadmap fit", pages: 7, accent: 4, cells: cells((x, y, z) => (z === 0 && !(x === 1 && y === 1)) || (z === 1 && y === 0)) },
+  { label: "Engineering", need: "Architecture, integrations, risk", pages: 8, accent: 10, cells: cells((x, y, z) => z < 2 && (y === 0 || (y === 1 && x > 0) || (y === 2 && x === 2 && z === 0))) },
+].map((s) => ({ ...s, brochure: brochureCells(s.pages) }));
+
+const CS = 38; // cube size
+const BS = 0.56; // brochure cubes are smaller, so the finished brochure reads as dense panels
+const SLOT_X = [-390, 0, 520, 700]; // assembling → named in the centre → finished brochure at the right end → gone
 const STEP_MS = 2800;
 const mod = (n: number, m: number) => ((n % m) + m) % m;
 const rnd = (a: number, b: number) => {
@@ -242,15 +254,43 @@ const rnd = (a: number, b: number) => {
   return v - Math.floor(v);
 };
 
-function BlockCube({ g, k, i, assemble, accent }: { g: G; k: number; i: number; assemble: boolean; accent: boolean }) {
-  // Cubes fly in from the particle stream on the left and click into place.
-  const from = { x: g[0] * CS - 160 - Math.round(rnd(k, i) * 140), y: -g[1] * CS + Math.round(rnd(i, k) * 160 - 80), z: g[2] * CS + Math.round(rnd(k + i, 3) * 120 - 60), opacity: 0 };
+function BlockCube({
+  shape,
+  page,
+  done,
+  k,
+  i,
+  assemble,
+  accent,
+}: {
+  shape: G | undefined;
+  page: G | undefined;
+  done: boolean;
+  k: number;
+  i: number;
+  assemble: boolean;
+  accent: boolean;
+}) {
+  const at = (g: G, f: number) => ({ x: Math.round(g[0] * CS * f), y: Math.round(-g[1] * CS * f), z: Math.round(g[2] * CS * f) });
+  // In the block: the stakeholder shape (extra cubes hidden). At the right end: one panel per brochure page.
+  const target = done
+    ? page
+      ? { ...at(page, BS), scale: BS, opacity: 1 }
+      : { ...at(shape ?? [0, 0, 0], BS), scale: 0, opacity: 0 }
+    : shape
+      ? { ...at(shape, 1), scale: 1, opacity: 1 }
+      : { ...at(page ?? [0, 0, 0], 1), scale: 0, opacity: 0 };
+  // Cubes of a new block fly in from the particle stream on the left and click into place.
+  const from =
+    assemble && shape
+      ? { x: Math.round(shape[0] * CS - 170 - rnd(k, i) * 150), y: Math.round(-shape[1] * CS + rnd(i, k) * 170 - 85), z: Math.round(shape[2] * CS + rnd(k + i, 3) * 120 - 60), scale: 1, opacity: 0 }
+      : false;
   return (
     <motion.div
       className="lp-cube"
-      initial={assemble ? from : false}
-      animate={{ x: g[0] * CS, y: -g[1] * CS, z: g[2] * CS, opacity: 1 }}
-      transition={{ duration: 0.9, ease: EASE_MOVE, delay: 0.05 + i * 0.045 }}
+      initial={from}
+      animate={target}
+      transition={{ duration: done ? 1.05 : 0.9, ease: EASE_MOVE, delay: done ? 0.1 + i * 0.01 : 0.05 + i * 0.045 }}
     >
       <CubeFaces s={CS} accent={accent} />
     </motion.div>
@@ -259,23 +299,75 @@ function BlockCube({ g, k, i, assemble, accent }: { g: G; k: number; i: number; 
 
 function Block({ k, pos, assemble }: { k: number; pos: number; assemble: boolean }) {
   const st = STAKES[mod(k, 3)]!;
+  const n = Math.max(st.cells.length, st.brochure.length);
   return (
     <motion.div
       className="absolute top-0 left-0"
       initial={assemble ? { x: SLOT_X[0], opacity: 1 } : false}
-      animate={{ x: SLOT_X[Math.min(pos, 3)], opacity: pos >= 2 ? 0 : 1 }}
-      transition={{ duration: 0.95, ease: EASE_MOVE }}
+      animate={{ x: SLOT_X[Math.min(pos, 3)], opacity: pos >= 3 ? 0 : 1 }}
+      transition={{ duration: 1.05, ease: EASE_MOVE }}
     >
       <Iso className="top-0 left-0">
-        {st.cells.map((g, i) => (
-          <BlockCube key={i} g={g} k={k} i={i} assemble={assemble} accent={pos === 1 && i === st.accent} />
+        {Array.from({ length: n }, (_, i) => (
+          <BlockCube
+            key={i}
+            shape={st.cells[i]}
+            page={st.brochure[i]}
+            done={pos >= 2}
+            k={k}
+            i={i}
+            assemble={assemble}
+            accent={(pos === 1 && i === st.accent) || (pos === 2 && i < 9)}
+          />
         ))}
       </Iso>
     </motion.div>
   );
 }
 
-/** Blocks build up from the particle stream, slide into the bracket where they are named, then move on. */
+const CORNERS = ["top-0 left-0 border-t border-l", "top-0 right-0 border-t border-r", "bottom-0 left-0 border-b border-l", "right-0 bottom-0 border-r border-b"];
+
+function Bracket({ x, w, h, tag, children }: { x: number; w: number; h: number; tag: React.ReactNode; children?: React.ReactNode }) {
+  return (
+    <div className="absolute" style={{ left: x - w / 2, top: -h / 2, width: w, height: h }}>
+      {CORNERS.map((c) => (
+        <span key={c} className={cn("absolute size-3 border-lp-accent", c)} />
+      ))}
+      {children}
+      <div className="absolute -top-10 left-1/2 -translate-x-1/2">
+        <AnimatePresence mode="wait" initial={false}>
+          {tag}
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}
+
+function Tag({ id, strong, rest }: { id: string; strong: string; rest: string[] }) {
+  return (
+    <motion.div
+      key={id}
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -6 }}
+      transition={{ duration: 0.25 }}
+      className="flex items-center gap-3 border border-lp-line bg-lp-canvas/90 px-3 py-1.5 font-mono text-[11px] tracking-[0.12em] whitespace-nowrap uppercase"
+    >
+      <span className="size-1.5 bg-lp-accent" />
+      <span className="font-medium text-lp-ink">{strong}</span>
+      {rest.map((r) => (
+        <span key={r} className="text-lp-muted">
+          {r}
+        </span>
+      ))}
+    </motion.div>
+  );
+}
+
+/**
+ * Blocks build up from the particle stream, are named in the centre bracket, then travel to the right end where they
+ * re-form as the finished brochure: one panel per page.
+ */
 function Conveyor({ anchor }: { anchor: (el: HTMLDivElement | null) => void }) {
   const reduce = useReduceMotion();
   const [tick, setTick] = React.useState(1);
@@ -285,48 +377,41 @@ function Conveyor({ anchor }: { anchor: (el: HTMLDivElement | null) => void }) {
     return () => clearInterval(id);
   }, [reduce]);
   const cur = STAKES[mod(tick, 3)]!;
+  const out = STAKES[mod(tick - 1, 3)]!;
   const keys = [tick + 1, tick, tick - 1, tick - 2];
 
   return (
     <div
       role="img"
-      aria-label="One source document becomes three stakeholder experiences: CEO, Product and Engineering."
-      className="pointer-events-none absolute top-[56%] left-[52%] hidden origin-center lg:block [@media(max-height:820px)]:scale-[0.72]"
+      aria-label="One source document becomes three stakeholder experiences, CEO, Product and Engineering, each published as its own brochure."
+      className="pointer-events-none absolute top-[56%] left-[46%] hidden origin-center lg:block [@media(max-height:1000px)]:scale-[0.86] [@media(max-height:820px)]:scale-[0.7]"
     >
       {/* where the particle stream flows to */}
       <div ref={anchor} className="absolute -top-8 size-16" style={{ left: SLOT_X[0]! - 32 }} />
 
-      {keys.map((k) => (
-        <Block key={k} k={k} pos={tick - k + 1} assemble={k > 2} /* blocks on screen at load start assembled */ />
-      ))}
-
-      {/* The bracket in the middle: crop marks, the stakeholder tag and a live dot */}
-      <div className="absolute -top-[115px] -left-[150px] h-[230px] w-[300px]">
-        {["top-0 left-0 border-t border-l", "top-0 right-0 border-t border-r", "bottom-0 left-0 border-b border-l", "right-0 bottom-0 border-r border-b"].map((c) => (
-          <span key={c} className={cn("absolute size-3 border-lp-accent", c)} />
-        ))}
+      <Bracket x={0} w={330} h={280} tag={<Tag id={cur.label} strong={cur.label} rest={[cur.need, `${mod(tick, 3) + 1} / 3`]} />}>
         <span className="absolute right-5 bottom-5 size-1.5">
           <span className="lp-pulse absolute inset-0 rounded-full bg-lp-accent" />
           <span className="absolute inset-0 rounded-full bg-lp-accent" />
         </span>
-        <div className="absolute -top-10 left-1/2 -translate-x-1/2">
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={cur.label}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.25 }}
-              className="flex items-center gap-3 border border-lp-line bg-lp-canvas/90 px-3 py-1.5 font-mono text-[11px] tracking-[0.12em] whitespace-nowrap uppercase"
-            >
-              <span className="size-1.5 bg-lp-accent" />
-              <span className="font-medium text-lp-ink">{cur.label}</span>
-              <span className="text-lp-muted">{cur.need}</span>
-              <span className="text-lp-muted">{mod(tick, 3) + 1} / 3</span>
-            </motion.div>
-          </AnimatePresence>
-        </div>
-      </div>
+      </Bracket>
+
+      {/* the hand-off between the two brackets */}
+      <span className="absolute -top-[3px] size-1.5" style={{ left: (165 + SLOT_X[2]! - 160) / 2 }}>
+        <span className="lp-pulse absolute inset-0 rounded-full bg-lp-accent" />
+        <span className="absolute inset-0 rounded-full bg-lp-accent" />
+      </span>
+
+      <Bracket
+        x={SLOT_X[2]!}
+        w={300}
+        h={300}
+        tag={<Tag id={`out-${out.label}`} strong={`${out.label} brochure`} rest={[`${out.pages} pages`, "Ready"]} />}
+      />
+
+      {keys.map((k) => (
+        <Block key={k} k={k} pos={tick - k + 1} assemble={k > 2} /* blocks on screen at load start assembled */ />
+      ))}
     </div>
   );
 }
