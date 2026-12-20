@@ -223,7 +223,7 @@ const STAKES = [
   { label: "Engineering", need: "Architecture, integrations, risk", accent: 10, cells: cells((x, y, z) => z < 2 && (y === 0 || (y === 1 && x > 0) || (y === 2 && x === 2 && z === 0))) },
 ];
 const CS = 25; // cube size
-const SLOT_X = [-340, 0, 340, 600]; // assembling → in the bracket → leaving → gone
+const SLOT_X = [-300, 0, 260, 380]; // assembling → in the bracket → leaving → gone
 const STEP_MS = 2800;
 const mod = (n: number, m: number) => ((n % m) + m) % m;
 const rnd = (a: number, b: number) => {
@@ -252,7 +252,7 @@ function Block({ k, pos, assemble }: { k: number; pos: number; assemble: boolean
     <motion.div
       className="absolute top-0 left-0"
       initial={assemble ? { x: SLOT_X[0], opacity: 1 } : false}
-      animate={{ x: SLOT_X[Math.min(pos, 3)], opacity: pos >= 3 ? 0 : pos === 2 ? 0.55 : 1 }}
+      animate={{ x: SLOT_X[Math.min(pos, 3)], opacity: pos >= 2 ? 0 : 1 }}
       transition={{ duration: 0.95, ease: EASE_MOVE }}
     >
       <Iso className="top-0 left-0">
@@ -280,7 +280,7 @@ function Conveyor({ anchor }: { anchor: (el: HTMLDivElement | null) => void }) {
     <div
       role="img"
       aria-label="One source document becomes three stakeholder experiences: CEO, Product and Engineering."
-      className="pointer-events-none absolute top-[clamp(17rem,47vh,26rem)] left-[54%] hidden lg:block"
+      className="pointer-events-none absolute top-[56%] left-[58%] hidden origin-center lg:block [@media(max-height:820px)]:scale-[0.72]"
     >
       {/* where the particle stream flows to */}
       <div ref={anchor} className="absolute -top-8 size-16" style={{ left: SLOT_X[0]! - 32 }} />
@@ -290,7 +290,7 @@ function Conveyor({ anchor }: { anchor: (el: HTMLDivElement | null) => void }) {
       ))}
 
       {/* The bracket in the middle: crop marks, the stakeholder tag and a live dot */}
-      <div className="absolute -top-[110px] -left-[130px] h-[220px] w-[260px]">
+      <div className="absolute -top-[96px] -left-[125px] h-[192px] w-[250px]">
         {["top-0 left-0 border-t border-l", "top-0 right-0 border-t border-r", "bottom-0 left-0 border-b border-l", "right-0 bottom-0 border-r border-b"].map((c) => (
           <span key={c} className={cn("absolute size-3 border-lp-accent", c)} />
         ))}
@@ -298,7 +298,7 @@ function Conveyor({ anchor }: { anchor: (el: HTMLDivElement | null) => void }) {
           <span className="lp-pulse absolute inset-0 rounded-full bg-lp-accent" />
           <span className="absolute inset-0 rounded-full bg-lp-accent" />
         </span>
-        <div className="absolute -top-11 left-1/2 -translate-x-1/2">
+        <div className="absolute -top-10 left-1/2 -translate-x-1/2">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={cur.label}
@@ -339,30 +339,42 @@ export function Hero() {
   });
 
   return (
-    <section ref={ref} id="top" className="relative flex min-h-svh flex-col overflow-hidden bg-lp-canvas pt-24 pb-8 md:pt-28">
+    <section ref={ref} id="top" className="relative flex flex-col overflow-hidden bg-lp-canvas pt-24 pb-6 md:pt-28 lg:h-svh lg:min-h-[600px] [@media(max-height:820px)]:lg:pt-20">
       <Field anchors={anchors} />
 
       <div className={cn(WRAP, "relative flex flex-1 flex-col")}>
-        <div className="grid gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-8 lg:col-start-2">
+        <div className="grid flex-1 gap-8 lg:grid-cols-12">
+          {/* One screen tall: the block row takes whatever height is left between the two halves of the headline. */}
+          <div className="flex flex-col lg:col-span-8 lg:col-start-2">
             <Eyebrow>Content, reimagined</Eyebrow>
-            <h1 className="mt-6 text-[clamp(3rem,7vw,6.75rem)] leading-[0.9] font-medium tracking-[-0.06em] text-lp-ink">
-              <RiseLines immediate delay={0.1 + PRE} lines={[{ text: "Less" }, { text: "content.", className: "pl-[0.9em]" }]} />
-              <span className="sr-only"> </span>
-              <motion.span className="mt-2 block lg:mt-[clamp(10rem,31vh,17rem)] pl-[1.4em] whitespace-nowrap md:pl-[2.6em]" {...fade(0.35)}>
+            <h1 className="sr-only">Less content. More decisions.</h1>
+            <div aria-hidden className="mt-5 flex flex-1 flex-col text-[clamp(2.6rem,min(7vw,10vh),6.75rem)] leading-[0.9] font-medium tracking-[-0.06em] text-lp-ink">
+              <span className="relative z-10">
+                <RiseLines immediate delay={0.1 + PRE} lines={[{ text: "Less" }, { text: "content.", className: "pl-[0.9em]" }]} />
+              </span>
+              <span className="relative my-4 min-h-[2rem] flex-1 lg:my-0 lg:min-h-[12rem]">
+                <motion.span className="absolute inset-0 block" {...fade(0.5)}>
+                  <Conveyor
+                    anchor={(el) => {
+                      anchors.current[0] = el;
+                    }}
+                  />
+                </motion.span>
+              </span>
+              <motion.span className="relative z-10 block pl-[1.4em] whitespace-nowrap md:pl-[2.6em]" {...fade(0.35)}>
                 <Scramble text="More" start={PRE + 1.1} />
               </motion.span>
-              <motion.span className="block pl-[2em] whitespace-nowrap md:pl-[3.4em]" {...fade(0.45)}>
+              <motion.span className="relative z-10 block pl-[2em] whitespace-nowrap md:pl-[3.4em]" {...fade(0.45)}>
                 <Scramble text="decisions" start={PRE + 1.1} />
                 <span className="relative inline-block text-lp-accent">
                   .
                   <Thread grow={drop} className="top-[0.82em] left-[0.12em] h-[40vh]" />
                 </span>
               </motion.span>
-            </h1>
+            </div>
           </div>
 
-          <motion.aside className="relative z-10 self-start border-l border-lp-accent bg-lp-canvas/70 pl-5 lg:col-span-3 lg:mt-12" {...fade(0.6)} style={{ y: lift }}>
+          <motion.aside className="relative z-10 self-start border-l border-lp-accent pl-5 lg:col-span-3 lg:mt-12" {...fade(0.6)} style={{ y: lift }}>
             <p className="text-[0.98rem] leading-6 font-medium text-lp-ink">
               Turn one business document into clear, evidence-backed experiences for every person involved in the decision.
             </p>
@@ -389,16 +401,7 @@ export function Hero() {
           </motion.aside>
         </div>
 
-        {/* The stream of cubes builds one block per stakeholder; each is named as it reaches the bracket. */}
-        <motion.div {...fade(0.5)}>
-          <Conveyor
-            anchor={(el) => {
-              anchors.current[0] = el;
-            }}
-          />
-        </motion.div>
-
-        <motion.div className="mt-auto flex items-end justify-between gap-6 pt-10 font-mono text-[11px] tracking-[0.18em] text-lp-muted uppercase" {...fade(0.9)}>
+        <motion.div className="flex items-end justify-between gap-6 pt-6 font-mono text-[11px] tracking-[0.18em] text-lp-muted uppercase" {...fade(0.9)}>
           <Scramble text="IN / One source document" every={5200} start={PRE + 1.6} />
           <span className="hidden max-w-xs text-center normal-case tracking-normal xl:block">
             One source of truth. Multiple decision journeys. Every claim traceable.
