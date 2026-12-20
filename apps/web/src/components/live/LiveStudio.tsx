@@ -1,9 +1,12 @@
 "use client";
 
-import { Copy, ExternalLink, Loader2, Lock, Rocket, Save, Sparkles, Wand2 } from "lucide-react";
+import { Copy, ExternalLink, Loader2, Lock, Play, Rocket, Save, Sparkles, Wand2 } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 import { BrochureRenderer } from "@/components/brochure/BrochureRenderer";
+import { Presenter } from "@/components/brochure/present/Presenter";
+import { SlideshowPreview } from "@/components/brochure/present/SlideshowPreview";
+import { stageMotion } from "@/components/motion/presets";
 import { EmptyState, PageHeader, Pill, Section, SimButton, StatTile } from "@/components/sim/ui";
 import { type RewriteChecks, streamRewrite } from "@/lib/api";
 import { errorText, live, type LiveBrochure, type PageCheck, type Published } from "@/lib/live/api";
@@ -11,6 +14,7 @@ import type { Block, Page } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { BLOCK_LABEL, editableText, withText } from "./block-edit";
 import { usePoll } from "./usePoll";
+import { LiveSwarm } from "./LiveSwarm";
 
 const GENERATING = new Set(["pending", "running"]);
 
@@ -186,6 +190,9 @@ export function LiveStudio({ brochureId }: { brochureId: string }) {
   const versions = usePoll(() => live.versions(brochureId), [brochureId]);
   const [role, setRole] = React.useState<string | null>(null);
   const [docId, setDocId] = React.useState<string | null>(null);
+  const [sourceName, setSourceName] = React.useState<string | null>(null);
+  /** Full-screen slideshow: opened by Present, or on its own when generation finishes on this screen. */
+  const [presenting, setPresenting] = React.useState<{ autoplay: boolean; slide: number } | null>(null);
   const [drafts, setDrafts] = React.useState<Record<string, Page>>({});
   const [pageId, setPageId] = React.useState<string | null>(null);
   const [saving, setSaving] = React.useState(false);
@@ -205,6 +212,7 @@ export function LiveStudio({ brochureId }: { brochureId: string }) {
           if (hit) {
             setRole(hit.role);
             setDocId(d.id);
+            setSourceName(d.filename);
             return;
           }
         }
@@ -213,6 +221,14 @@ export function LiveStudio({ brochureId }: { brochureId: string }) {
   }, [brochureId]);
 
   const b: LiveBrochure | null = brochure.data;
+
+  // Generation finished while watching: play the new brochure as a slideshow straight away.
+  const status = b?.generation_status ?? null;
+  const [prevStatus, setPrevStatus] = React.useState(status);
+  if (status !== prevStatus) {
+    setPrevStatus(status);
+    if (prevStatus && GENERATING.has(prevStatus) && (status === "ready" || status === undefined)) setPresenting({ autoplay: true, slide: 0 });
+  }
   const pages = React.useMemo(() => (b ? [...b.pages].sort((x, y) => x.order - y.order).map((p) => drafts[p.id] ?? p) : []), [b, drafts]);
   const current = pages.find((p) => p.id === pageId) ?? pages[0] ?? null;
   const dirty = Object.keys(drafts);
@@ -262,15 +278,7 @@ export function LiveStudio({ brochureId }: { brochureId: string }) {
   if (brochure.error && !b) return <EmptyState title="Couldn't load this brochure" description={brochure.error} />;
   if (!b) return <p className="text-sm text-lx-muted">Loading…</p>;
 
-  if (GENERATING.has(b.generation_status ?? "ready")) {
-    return (
-      <EmptyState
-        icon={<Loader2 className="size-6 animate-spin text-lx-muted" />}
-        title="Generating this brochure"
-        description="Pages are written one at a time from the source document. This screen opens the editor when it's done."
-      />
-    );
-  }
+  if (GENERATING.has(b.generation_status ?? "ready")) return <LiveSwarm title={b.title || "this brochure"} />;
   if (b.generation_status === "failed") {
     return (
       <EmptyState
@@ -296,6 +304,9 @@ export function LiveStudio({ brochureId }: { brochureId: string }) {
         }
         actions={
           <>
+            <SimButton variant="primary" onClick={() => setPresenting({ autoplay: false, slide: 0 })} disabled={!pages.length}>
+              <Play /> Present
+            </SimButton>
             <SimButton onClick={() => void saveAll()} disabled={!dirty.length || saving}>
               {saving ? <Loader2 className="animate-spin" /> : <Save />} Save{dirty.length ? ` (${dirty.length})` : ""}
             </SimButton>
@@ -307,6 +318,34 @@ export function LiveStudio({ brochureId }: { brochureId: string }) {
       />
       {error && <p className="text-sm text-[#A3241B]">{error}</p>}
       {shareInfo && <ShareBox pub={shareInfo} />}
+
+      {pages.length > 0 && !presenting && (
+        <section aria-label="Slideshow">
+          <SlideshowPreview
+            key={b.id}
+            title={b.title}
+            audience={role ?? undefined}
+            sourceLabel={sourceName ?? "the source document"}
+            pages={pages}
+            backdrop={stageMotion({ brochureId: b.id, role })}
+            autoplay
+            onExpand={(slide) => setPresenting({ autoplay: false, slide })}
+          />
+        </section>
+      )}
+      {presenting && pages.length > 0 && (
+        <Presenter
+          title={b.title}
+          audience={role ?? undefined}
+          sourceLabel={sourceName ?? "the source document"}
+          pages={pages}
+          backdrop={stageMotion({ brochureId: b.id, role })}
+          autoplay={presenting.autoplay}
+          initialIndex={presenting.slide}
+          closeLabel="Back to the editor"
+          onClose={() => setPresenting(null)}
+        />
+      )}
 
       {pages.length === 0 ? (
         <EmptyState title="This brochure has no pages" description="Generate it again from the document." />
