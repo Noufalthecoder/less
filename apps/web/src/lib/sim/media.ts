@@ -2,7 +2,7 @@
  * Overview videos for the simulated brochures, keyed by share token. Paste a YouTube,
  * Vimeo, Google Drive or direct .mp4/.webm link; the reader's "Video overview" chip embeds it.
  */
-const DEMO_VIDEO = "";
+const DEMO_VIDEO = "https://youtu.be/tbBu8-okHTc";
 
 const VIDEO_BY_TOKEN: Record<string, string> = {
   northwind: DEMO_VIDEO,
@@ -20,8 +20,15 @@ export function videoFor(shareToken?: string): string | undefined {
 
 export type VideoEmbed = { type: "iframe"; src: string } | { type: "file"; src: string };
 
-/** Turns a share link into something embeddable. */
-export function toEmbed(url: string): VideoEmbed | null {
+/** Turns a share link into something embeddable. With `autoplay`, the player starts at once. */
+export function toEmbed(url: string, autoplay = false): VideoEmbed | null {
+  const embed = toEmbedSrc(url);
+  if (!embed || !autoplay || embed.type === "file") return embed;
+  if (!/youtube\.com\/embed|player\.vimeo\.com/.test(embed.src)) return embed;
+  return { ...embed, src: `${embed.src}${embed.src.includes("?") ? "&" : "?"}autoplay=1` };
+}
+
+function toEmbedSrc(url: string): VideoEmbed | null {
   let u: URL;
   try {
     u = new URL(url);

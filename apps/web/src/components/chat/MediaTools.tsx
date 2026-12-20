@@ -164,13 +164,14 @@ export function AudioOverviewCard({ page }: { page: Page }) {
 // ------------------------------------------------------------------ video
 
 export function VideoOverviewCard({ url, title }: { url?: string; title: string }) {
-  const embed = url ? toEmbed(url) : null;
+  // The card appears when the reader clicks "Video overview", so the video starts playing straight away.
+  const embed = url ? toEmbed(url, true) : null;
   return (
     <Shell icon={<Video className="size-4" aria-hidden />} tone="bg-emerald-50 text-emerald-600" title="Video overview" sub={title}>
       {embed ? (
         <div className="aspect-video overflow-hidden rounded-lg bg-black">
           {embed.type === "file" ? (
-            <video src={embed.src} controls playsInline className="size-full" />
+            <video src={embed.src} controls autoPlay playsInline className="size-full" />
           ) : (
             <iframe
               src={embed.src}
