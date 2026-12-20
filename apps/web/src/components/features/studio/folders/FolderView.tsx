@@ -1,12 +1,13 @@
 "use client";
 
-import { BarChart3, Eye, FileText, FolderOpen, History, Loader2, PencilLine, Rocket, Sparkles } from "lucide-react";
+import { BarChart3, Download, Eye, FileText, FolderOpen, History, Loader2, PencilLine, Rocket, Sparkles } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 import { EmptyState, PageHeader, Pill, simButton } from "@/components/sim/ui";
 import { FOLDERS } from "@/lib/sim/registry";
 import { type FolderBrochure, useFolders, useSimHydrated, useSimStore, useZenoHosp } from "@/lib/sim/store";
 import { ZH_FILENAME, ZH_FOLDER_ID, ZH_ROUTES } from "@/lib/sim/zenohosp/constants";
+import { downloadBrochure } from "@/lib/brochure-export";
 import { cn } from "@/lib/utils";
 import { brochureHref, brochureMeta, editHref } from "../lib/brochure-meta";
 import { brochureStatus, timeAgo, usePublishedVersions, versionState } from "../lib/status";
@@ -198,6 +199,24 @@ function BrochureRow({ item, onPublish }: { item: FolderBrochure; onPublish: () 
           <Link href={editHref(id)} className={action}>
             <PencilLine aria-hidden /> Edit
           </Link>
+          <button
+            type="button"
+            disabled={!latest}
+            title={latest ? `Download v${latest.version} as an HTML file (print it to save a PDF)` : "No saved version to download yet"}
+            onClick={() =>
+              latest &&
+              downloadBrochure({
+                title: meta?.title ?? item.brochure.title,
+                version: latest.version,
+                theme: item.brochure.theme,
+                pages: latest.pages,
+                audience: meta?.zhRole?.label,
+              })
+            }
+            className={cn(action, "disabled:pointer-events-none disabled:opacity-50")}
+          >
+            <Download aria-hidden /> Download
+          </button>
           <button type="button" onClick={onPublish} className={cn(simButton({ variant: "primary", size: "sm" }), "relative z-10")}>
             <Rocket aria-hidden /> Publish
           </button>
