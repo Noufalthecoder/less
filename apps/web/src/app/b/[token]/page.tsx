@@ -24,7 +24,7 @@ export default async function SharePage({
   const [{ token }, query] = await Promise.all([params, searchParams]);
   if (token === ZH_COMMON_TOKEN) return <ZhCommonReader />;
   const zhRole = zhRoleForToken(token);
-  if (zhRole) return <ZhReader role={zhRole} />;
+  if (zhRole) return <ZhReader role={zhRole} preview={query.preview === "1"} />;
   if (isSimToken(token)) {
     const role = query.role === "other" ? "other" : parseRoleParam(query.role);
     return <SimReader initialRole={role} />;

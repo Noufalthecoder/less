@@ -25,6 +25,7 @@ import {
   PUBLISH_SETTINGS,
   QUESTIONS,
   REWRITE_PROPOSALS,
+  SHARE_PATH,
   SOURCE_DOCUMENT,
 } from "./seed";
 import type {
@@ -685,4 +686,15 @@ export function useFolders(): FolderView[] {
 // Dev-only handle for screenshot/e2e scripts: window.__lessSim.getState().zhGenerate({...}).
 if (typeof window !== "undefined" && process.env.NODE_ENV !== "production") {
   (window as unknown as { __lessSim?: typeof useSimStore }).__lessSim = useSimStore;
+}
+
+/**
+ * Where "Open live reader" goes: the brochures generated most recently (opened as a preview, so
+ * they show before they are published), otherwise the sample proposal.
+ */
+export function useLiveReaderHref(): string {
+  const hydrated = useSimHydrated();
+  const roles = useSimStore((s) => s.zenohosp.generation?.roles);
+  const first = hydrated && roles?.length ? ZH_ROLES.find((r) => roles.includes(r.id)) : undefined;
+  return first ? `/b/${first.shareToken}?preview=1` : SHARE_PATH;
 }

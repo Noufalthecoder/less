@@ -21,7 +21,7 @@ import {
   pct,
 } from "@/lib/sim/seed";
 import { AUTHOR, PROPOSAL_SHORT_TITLE } from "@/lib/sim/constants";
-import { useBrochureVersions, useLiveVersion, useReaderQuestions, useSimHydrated } from "@/lib/sim/store";
+import { useBrochureVersions, useLiveReaderHref, useLiveVersion, useReaderQuestions, useSimHydrated } from "@/lib/sim/store";
 import type { ReaderQuestion, StakeholderRoleId } from "@/lib/sim/types";
 import { cn } from "@/lib/utils";
 import { BringContentIn } from "./BringContentIn";
@@ -270,6 +270,7 @@ function SeatRow({ seat, total, liveVersion, index }: { seat: Seat; total: numbe
 
 export function SimHome() {
   const hydrated = useSimHydrated();
+  const readerHref = useLiveReaderHref();
   const live = useLiveVersion();
   const versions = useBrochureVersions();
   const questions = useReaderQuestions();
@@ -400,7 +401,7 @@ export function SimHome() {
               </Link>
             </SimButton>
             <SimButton asChild size="lg">
-              <a href={SHARE_PATH} target="_blank" rel="noreferrer">
+              <a href={readerHref} target="_blank" rel="noreferrer">
                 Open live reader <ArrowUpRight aria-hidden />
               </a>
             </SimButton>

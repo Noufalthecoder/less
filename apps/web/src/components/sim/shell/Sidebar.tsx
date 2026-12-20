@@ -6,8 +6,8 @@ import { usePathname, useRouter } from "next/navigation";
 import * as React from "react";
 import { LessMark } from "@/components/home/brand/LessMark";
 import { Dialog, SimButton } from "@/components/sim/ui";
-import { SHARE_PATH, WORKSPACE } from "@/lib/sim/seed";
-import { useSimStore } from "@/lib/sim/store";
+import { WORKSPACE } from "@/lib/sim/seed";
+import { useLiveReaderHref, useSimStore } from "@/lib/sim/store";
 import { TOUR_STEPS } from "@/lib/sim/tour";
 import { cn } from "@/lib/utils";
 import { NAV } from "./nav";
@@ -16,6 +16,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname() ?? "/app";
   const resetDemo = useSimStore((s) => s.resetDemo);
   const startTour = useSimStore((s) => s.startTour);
+  const readerHref = useLiveReaderHref();
   const router = useRouter();
   const beginTour = () => {
     const here = TOUR_STEPS.findIndex((s) => s.route.split("?")[0] === pathname);
@@ -120,7 +121,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           Reset demo
         </button>
         <a
-          href={SHARE_PATH}
+          href={readerHref}
           target="_blank"
           rel="noreferrer"
           className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-[12.5px] font-medium text-lx-accent-ink hover:bg-white/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent/40"

@@ -4,8 +4,8 @@ import { Clock } from "lucide-react";
 import * as React from "react";
 import { LoadingScreen } from "@/components/StatusScreen";
 import { buildZhShare, createSimReaderBackend, SIM_DEMO_LIVE, ZH_CANNED, zhCitationsFor } from "@/lib/sim/reader-fixture";
-import { useBrochureVersions, usePublishSettings, useSimHydrated } from "@/lib/sim/store";
-import { ZH_COMPANY, type ZhRole } from "@/lib/sim/zenohosp/constants";
+import { useBrochureVersions, usePublishSettings, useSimHydrated, useSimStore } from "@/lib/sim/store";
+import { ZH_COMPANY, ZH_ROLES, type ZhRole } from "@/lib/sim/zenohosp/constants";
 import { ZH_CHUNKS_BY_ID } from "@/lib/sim/zenohosp/source";
 import type { Citation, Page } from "@/lib/types";
 import { resolveBrochureCitation } from "./citations";
@@ -27,12 +27,54 @@ const STARTERS: Record<ZhRole["id"], string[]> = {
 
 const resolveCitation = (c: Citation, pages: Page[]) => resolveBrochureCitation(c, pages, ZH_CHUNKS_BY_ID);
 
-/** /b/zenohosp-<role>: the live version of a ZenoHosp stakeholder brochure, or "Not published yet". */
-export function ZhReader({ role }: { role: ZhRole }) {
+/**
+ * Strip above a preview: says it isn't published yet and links the brochures generated
+ * together, so each one opens alongside the others.
+ */
+function PreviewBanner({ role, published }: { role: ZhRole; published: boolean }) {
+  const generation = useSimStore((s) => s.zenohosp.generation);
+  const together = ZH_ROLES.filter((r) => generation?.roles.includes(r.id));
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-amber-200 bg-amber-50 px-4 py-2 text-[12.5px] text-amber-900" data-testid="preview-banner">
+      <span>
+        <strong className="font-semibold">Preview</strong>
+        {" · "}the brochure generated for {generation?.client ?? "your client"}
+        {published ? "" : ", not published yet"}
+      </span>
+      {together.length > 1 && (
+        <nav className="flex flex-wrap items-center gap-1.5" aria-label="Brochures generated together">
+          <span className="text-amber-800/80">Generated together:</span>
+          {together.map((r) => (
+            <a
+              key={r.id}
+              href={`/b/${r.shareToken}?preview=1`}
+              aria-current={r.id === role.id ? "page" : undefined}
+              className={
+                r.id === role.id
+                  ? "rounded-full bg-amber-900 px-2.5 py-0.5 font-medium text-white"
+                  : "rounded-full border border-amber-300 bg-white px-2.5 py-0.5 font-medium text-amber-900 hover:border-amber-500"
+              }
+            >
+              {r.label}
+            </a>
+          ))}
+        </nav>
+      )}
+    </div>
+  );
+}
+
+/**
+ * /b/zenohosp-<role>: the live version of a ZenoHosp stakeholder brochure, or "Not published yet".
+ * With `preview` (?preview=1, from "Open live reader"), the newest generated version is shown even
+ * before it is published.
+ */
+export function ZhReader({ role, preview = false }: { role: ZhRole; preview?: boolean }) {
   const hydrated = useSimHydrated();
   const settings = usePublishSettings(role.brochureId);
   const versions = useBrochureVersions(role.brochureId);
-  const live = versions.find((v) => v.version === settings.liveVersion);
+  const published = versions.find((v) => v.version === settings.liveVersion);
+  const live = preview ? (versions.at(-1) ?? published) : published;
   const share = React.useMemo(() => (live ? buildZhShare(role, live) : null), [live, role]);
   const backend = React.useMemo(
     () =>
@@ -86,6 +128,7 @@ export function ZhReader({ role }: { role: ZhRole }) {
       resolveCitation={resolveCitation}
       live={SIM_DEMO_LIVE}
       audience={{ label: role.label, intro: INTRO[role.id], starters: STARTERS[role.id] }}
+      banner={preview ? <PreviewBanner role={role} published={!!published && published.version === live?.version} /> : undefined}
     />
   );
 }
