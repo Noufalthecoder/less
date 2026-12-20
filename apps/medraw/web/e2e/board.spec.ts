@@ -87,7 +87,8 @@ test('keeps drawing offline, shows unsent changes, merges on reconnect (N1)', as
   await saved(a);
 });
 
-test('home lists cases from the mock hospital system and creates a case board', async ({ page }) => {
+// Patient cases are hidden on the home page for now (SHOW_PATIENT_CASES in HomePage.tsx).
+test.skip('home lists cases from the mock hospital system and creates a case board', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('cell', { name: 'Bed 12 - post-op review', exact: true })).toBeVisible();
   await page.getByRole('row', { name: /Bed 12 - post-op review/ }).getByRole('button', { name: 'New board' }).click();

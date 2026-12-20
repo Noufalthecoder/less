@@ -34,6 +34,9 @@ function CaseBoards({ caseRef }: { caseRef: string }) {
   );
 }
 
+/** Patient cases are hidden for now (demo): only general boards show. Set to true to bring them back. */
+const SHOW_PATIENT_CASES = false;
+
 export function HomePage() {
   const { user, error, retry } = useAuth();
   const [cases, setCases] = useState<CaseItem[] | null>(null);
@@ -120,6 +123,7 @@ export function HomePage() {
           )}
         </section>
 
+        {SHOW_PATIENT_CASES && (
         <section className="md-section">
           <div className="hms-page-header">
             <div>
@@ -180,6 +184,7 @@ export function HomePage() {
             </div>
           )}
         </section>
+        )}
       </main>
       {creating && <NewBoardModal forCase={creating.forCase} onClose={() => setCreating(null)} />}
       {deleting && (

@@ -8,7 +8,7 @@ const DIR = process.env.MEDRAW_SHOTS;
 test('screenshots for visual review', async ({ page }) => {
   test.skip(!DIR, 'set MEDRAW_SHOTS=<dir> to capture');
   await page.goto('/');
-  await page.getByText('Patient cases').waitFor();
+  await page.getByRole('heading', { name: 'Boards' }).waitFor();
   await page.screenshot({ path: `${DIR}/home.png`, fullPage: true });
   await newBoard(page);
   await drawRect(page, 420, 300);
