@@ -7,7 +7,7 @@
  * brochure says so in a "Not in the source" callout. Copy uses corrected spelling; the module
  * count follows the module map on pp. 4–5 (nine subdomains), not the cover's "8".
  */
-import type { Block, Page } from "@/lib/types";
+import type { Block, ChartDatum, ChartKind, Page } from "@/lib/types";
 import type { BrochureVersion, SimBrochure } from "../types";
 import { ZH_AUTHOR, ZH_DOC_ID, ZH_ROLES, type ZhRoleId } from "./constants";
 
@@ -65,6 +65,16 @@ const chart = (id: string, title: string, data: { label: string; value: number }
   locked: false,
 });
 
+/** Prebuilt visual (steps, donut, progress…) — see components/brochure/VisualBlocks. */
+const viz = (id: string, kind: ChartKind, title: string, data: ChartDatum[], chunks: string[], unit?: string): Block => ({
+  id,
+  type: "chart",
+  content: { kind, title, data, ...(unit ? { unit } : {}) },
+  source_chunk_ids: chunks,
+  locked: false,
+});
+const step = (label: string, note?: string): ChartDatum => ({ label, value: 0, ...(note ? { note } : {}) });
+
 const page = (role: ZhRoleId, key: string, title: string, order: number, blocks: Block[]): Page => ({
   id: `zp_${role}_${key}`,
   title,
@@ -92,6 +102,13 @@ const CEO: Page[] = [
     metric("zb_ceo_ov_m1", "Connected modules", "9", MODULE_MAP, "HMS, Lab, Pharmacy, OT, Inventory, Assets, Finance, People and Directory"),
     metric("zb_ceo_ov_m2", "Login for everything", "1", ["zh_01_02", "zh_05_07"], "One identity across every module"),
     metric("zb_ceo_ov_m3", "Manual re-entry", "0", ["zh_01_02", "zh_07_01"], "As stated by ZenoHosp"),
+    viz(
+      "zb_ceo_ov_v",
+      "steps",
+      "One platform, end to end",
+      [step("Registration", "UHID in HMS"), step("OT and wards", "Scheduling and care"), step("Inventory", "Stock per store"), step("Billing", "OPD, IPD, ambulance"), step("GST reporting", "Returns from Finance")],
+      ["zh_02_02"],
+    ),
     callout(
       "zb_ceo_ov_c",
       "info",
@@ -130,6 +147,13 @@ const CEO: Page[] = [
     ),
     metric("zb_ceo_fi_m1", "GST returns covered", "4", ["zh_05_06"], "GSTR-1, GSTR-2B, GSTR-3B and GSTR-9"),
     metric("zb_ceo_fi_m2", "Billing streams", "3", ["zh_13_01"], "OPD, IPD and ambulance, tracked separately"),
+    viz(
+      "zb_ceo_fi_v",
+      "steps",
+      "GST returns generated from the books",
+      [step("GSTR-1", "Outward supplies"), step("GSTR-2B", "Input tax credit"), step("GSTR-3B", "Monthly summary"), step("GSTR-9", "Annual return")],
+      ["zh_05_06"],
+    ),
     ul(
       "zb_ceo_fi_l",
       [
@@ -154,6 +178,13 @@ const CEO: Page[] = [
       ],
       ["zh_11_01"],
       true,
+    ),
+    viz(
+      "zb_ceo_ot_v",
+      "steps",
+      "Surgery to invoice",
+      [step("Plan", "OT booked, team assigned"), step("Operate", "Consumables tracked live"), step("Deduct", "Stock reduces instantly"), step("Bill", "Every item pushed to billing"), step("Profit", "Cost vs revenue per surgery")],
+      ["zh_11_01"],
     ),
     callout(
       "zb_ceo_ot_c",
@@ -242,6 +273,19 @@ const PM: Page[] = [
       ],
       MODULE_MAP,
     ),
+    viz(
+      "zb_pm_mo_v",
+      "donut",
+      "Share of listed features by area",
+      [
+        { label: "Clinical", value: 21, note: "HMS, Lab, Pharmacy" },
+        { label: "Operations", value: 22, note: "OT, Inventory, Assets" },
+        { label: "Finance", value: 10 },
+        { label: "People and access", value: 7, note: "People, Directory" },
+      ],
+      MODULE_MAP,
+      "features",
+    ),
   ]),
   page("pm", "journey", "Patient journey", 2, [
     h("zb_pm_jo_h", "One patient, one record, across departments", ["zh_06_01"]),
@@ -257,6 +301,13 @@ const PM: Page[] = [
       ],
       ["zh_04_01", "zh_06_02", "zh_09_02", "zh_09_03", "zh_14_01", "zh_05_04"],
       true,
+    ),
+    viz(
+      "zb_pm_jo_v",
+      "steps",
+      "Patient journey at a glance",
+      [step("Register", "UHID and appointment"), step("Consult", "EMR and e-prescription"), step("Lab", "Orders flow to the queue"), step("Results", "Tagged to the UHID"), step("Pharmacy", "Prescription pulled"), step("Discharge", "Summary and med kit")],
+      ["zh_04_01", "zh_06_02", "zh_09_02", "zh_09_03", "zh_14_01", "zh_05_04"],
     ),
     callout(
       "zb_pm_jo_c",
@@ -291,7 +342,13 @@ const PM: Page[] = [
   ]),
   page("pm", "ot", "OT case pipeline", 4, [
     h("zb_pm_ot_h", "Every surgery moves through one pipeline", ["zh_10_02"]),
-    ul("zb_pm_ot_l", ["Requested", "Confirmed", "In Progress", "Sanitation", "Completed"], ["zh_10_02"], true),
+    viz(
+      "zb_pm_ot_l",
+      "steps",
+      "OT case pipeline",
+      [step("Requested"), step("Confirmed"), step("In Progress"), step("Sanitation", "Timestamped"), step("Completed", "Invoice to billing")],
+      ["zh_10_02", "zh_10_03"],
+    ),
     table(
       "zb_pm_ot_t",
       ["Moment", "What the OT module handles"],
@@ -499,12 +556,25 @@ const DEV: Page[] = [
   ]),
 ];
 
-export const ZH_PAGES: Record<ZhRoleId, Page[]> = { ceo: CEO, pm: PM, dev: DEV };
+/** The common brochure: the core pages every reader needs, re-used from the stakeholder brochures. */
+const reuse = (from: Page, key: string, order: number): Page => ({
+  ...page("general", key, from.title, order, from.blocks.map((b) => ({ ...b, id: `zb_gen_${b.id}` }) as Block)),
+});
+const pick = (pages: Page[], id: string) => pages.find((p) => p.id === id)!;
+const GENERAL: Page[] = [
+  reuse(pick(CEO, "zp_ceo_overview"), "overview", 1),
+  reuse(pick(PM, "zp_pm_modules"), "modules", 2),
+  reuse(pick(PM, "zp_pm_journey"), "journey", 3),
+  reuse(pick(CEO, "zp_ceo_finance"), "finance", 4),
+  reuse(pick(CEO, "zp_ceo_next"), "next", 5),
+];
+
+export const ZH_PAGES: Record<ZhRoleId, Page[]> = { ceo: CEO, pm: PM, dev: DEV, general: GENERAL };
 
 export const ZH_SIM_BROCHURES: SimBrochure[] = ZH_ROLES.map((r) => ({
   id: r.brochureId,
   documentId: ZH_DOC_ID,
-  title: `ZenoHosp for the ${r.label}`,
+  title: r.id === "general" ? "ZenoHosp — General brochure" : `ZenoHosp for the ${r.label}`,
   theme: { primary: "#0B7D93", font: "Geist" },
   createdAt: GENERATED_AT,
   liveVersion: 0,

@@ -11,12 +11,17 @@ export const ZH_DOC_ID = "zenohosp-brochure";
 export const ZH_FILENAME = "zenohosp-brochure.pdf";
 export const ZH_FOLDER_ID = "zenohosp";
 export const ZH_COMPANY = "ZenoHosp";
+/** Clients are usually hospitals. Trimmed, single-spaced, at most 80 characters. */
+export const cleanClient = (s: string) => s.replace(/\s+/g, " ").trim().slice(0, 80);
+/** How generated brochures are stored and shown: `<product>_<client>`, e.g. "ZenoHosp_Meridian Multispeciality Hospital". */
+export const zhBrochureName = (client?: string) => (client && cleanClient(client) ? `${ZH_COMPANY}_${cleanClient(client)}` : ZH_COMPANY);
 export const ZH_TITLE = "ZenoHosp — The Operating System for Hospitals";
 export const ZH_PAGE_COUNT = 17;
 export const ZH_SIZE_BYTES = 16_180_418;
 export const ZH_AUTHOR = { name: "Karthikeyan M", title: "Product", initials: "KM" } as const;
 
-export type ZhRoleId = "ceo" | "pm" | "dev";
+/** "general": the common brochure for anyone who is not one of the three named stakeholders. */
+export type ZhRoleId = "ceo" | "pm" | "dev" | "general";
 
 export interface ZhRole {
   id: ZhRoleId;
@@ -55,7 +60,18 @@ export const ZH_ROLES: ZhRole[] = [
     shareToken: "zenohosp-dev",
     keywords: ["Single sign-on", "Module subdomains", "Event flow", "Inventory routing"],
   },
+  {
+    id: "general",
+    label: "General",
+    lens: "Everyone else: what ZenoHosp is, what it covers and how a patient moves through it",
+    brochureId: "zenohosp-general",
+    shareToken: "zenohosp-general",
+    keywords: ["One OS", "Module map", "Patient journey"],
+  },
 ];
+
+/** Common link: the reader picks who they are; "Other" opens the general brochure. */
+export const ZH_COMMON_TOKEN = "zenohosp";
 
 export const ZH_ROLE_BY_ID: Record<ZhRoleId, ZhRole> = Object.fromEntries(ZH_ROLES.map((r) => [r.id, r])) as Record<ZhRoleId, ZhRole>;
 export const ZH_BROCHURE_IDS = ZH_ROLES.map((r) => r.brochureId);

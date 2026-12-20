@@ -262,6 +262,12 @@ export function PropertiesPanel({
               <option value="bar">Bar</option>
               <option value="line">Line</option>
               <option value="pie">Pie</option>
+              <option value="donut">Donut (share of total)</option>
+              <option value="progress">Progress</option>
+              <option value="compare">Before / after</option>
+              <option value="timeline">Timeline</option>
+              <option value="funnel">Funnel</option>
+              <option value="steps">Steps</option>
             </select>
           </Field>
           <div className="space-y-1.5">

@@ -3,7 +3,7 @@
  * Every factual block lists the source chunks it relies on. Page ids are stable across
  * versions so analytics can compare v1 vs v2 page by page.
  */
-import type { Block, Brochure, Page } from "@/lib/types";
+import type { Block, Brochure, ChartDatum, ChartKind, Page } from "@/lib/types";
 import {
   ANNUAL_SAVINGS_V2,
   AUTHOR,
@@ -75,6 +75,12 @@ const callout = (id: string, tone: "info" | "warning" | "success", title: string
 
 // ------------------------------------------------------------------ shared pages (unchanged v1 → v2)
 
+/** Prebuilt visual (donut, progress, compare, timeline, funnel, steps) — see components/brochure/VisualBlocks. */
+const viz = (id: string, kind: ChartKind, title: string, data: ChartDatum[], chunks: string[], extra: { unit?: string; max?: number } & Opts = {}): Block => {
+  const { locked = false, ...rest } = extra;
+  return { id, type: "chart", content: { kind, title, data, ...rest }, source_chunk_ids: chunks, locked };
+};
+
 const challenge: Page = {
   id: "pg_challenge",
   title: "The challenge",
@@ -89,6 +95,28 @@ const challenge: Page = {
     ),
     metric("blk_ch_m_csat", "Customer satisfaction", "3.8", ["chk_02_02"], "/ 5", "Down from 4.2 over four quarters"),
     metric("blk_ch_m_aht", "Tier-1 handle time", "7.5", ["chk_02_03"], "min", "About 4 minutes of it is lookup"),
+    viz(
+      "blk_ch_v_csat",
+      "compare",
+      "Customer satisfaction over four quarters",
+      [
+        { label: "Four quarters ago", value: 4.2 },
+        { label: "Today", value: 3.8 },
+      ],
+      ["chk_02_02"],
+      { unit: "/ 5" },
+    ),
+    viz(
+      "blk_ch_v_aht",
+      "donut",
+      "Where a tier-1 agent's 7.5 minutes go",
+      [
+        { label: "Looking up orders and shipments", value: 4, note: "Switching between desk, OMS and carrier tracking" },
+        { label: "Resolving the query", value: 3.5 },
+      ],
+      ["chk_02_03"],
+      { unit: "min" },
+    ),
     ul(
       "blk_ch_list",
       [
@@ -122,6 +150,19 @@ const solution: Page = {
       ],
       ["chk_03_03"],
     ),
+    viz(
+      "blk_so_v_flow",
+      "steps",
+      "What happens to a customer query",
+      [
+        { label: "Customer asks", value: 0, note: "Web chat, email or messaging" },
+        { label: "Intent routed", value: 0, note: "Classified and matched to a use case" },
+        { label: "Records fetched", value: 0, note: "Order, shipment and billing data, read-only" },
+        { label: "Cited answer", value: 0, note: "Every answer names its record or policy" },
+        { label: "Agent fallback", value: 0, note: "Low confidence goes to an agent with full context" },
+      ],
+      ["chk_03_01", "chk_03_02", "chk_04_01"],
+    ),
   ],
 };
 
@@ -142,6 +183,27 @@ const rollout = (v: 1 | 2): Page => ({
         ["9–10", "Rollout", "All channels, all agents"],
       ],
       ["chk_06_01"],
+    ),
+    viz(
+      "blk_ro_v_timeline",
+      "timeline",
+      `${OPS.implementationWeeks}-week rollout plan`,
+      [
+        { label: "Discovery", start: 0, value: 2, note: "Use cases and test set agreed" },
+        { label: "Build", start: 2, value: 3, note: "Connectors live, knowledge base curated" },
+        { label: "Pilot", start: 5, value: 3, note: "10 agents on web chat" },
+        { label: "Rollout", start: 8, value: 2, note: "All channels, all agents" },
+      ],
+      ["chk_06_01"],
+      { unit: "weeks" },
+    ),
+    viz(
+      "blk_ro_v_golive",
+      "progress",
+      "Go-live bar",
+      [{ label: "Answer accuracy needed on the agreed test set", value: 92, note: "Plus sign-off from Northwind's project owner" }],
+      ["chk_06_04"],
+      { unit: "%", max: 100 },
     ),
     ul(
       "blk_ro_resp",
@@ -222,6 +284,17 @@ const V1_PAGES: Page[] = [
       metric("blk_ov_m_tickets", "Tickets per month", num(OPS.ticketsPerMonth), ["chk_01_02"], undefined, `Handled by ${OPS.supportAgents} agents today`),
       metric("blk_ov_m_defl", "Expected tier-1 deflection", pct(OPS.claimedDeflection), ["chk_01_02"], undefined, "Tier-1 is 60% of volume"),
       metric("blk_ov_m_live", "Time to go-live", String(OPS.execSummaryWeeks), ["chk_01_03"], "weeks", "From kickoff"),
+      viz(
+        "blk_ov_v_funnel",
+        "funnel",
+        "Where the monthly tickets go",
+        [
+          { label: "All tickets", value: OPS.ticketsPerMonth, note: "Per month today" },
+          { label: "Tier-1 (routine)", value: Math.round(OPS.ticketsPerMonth * OPS.tier1Share) },
+          { label: "Resolved automatically", value: Math.round(OPS.ticketsPerMonth * OPS.tier1Share * OPS.claimedDeflection), note: "Expected" },
+        ],
+        ["chk_01_02"],
+      ),
     ],
   },
   challenge,
@@ -303,8 +376,9 @@ const V1_PAGES: Page[] = [
         id: "blk_im_chart",
         type: "chart",
         content: {
-          kind: "bar",
+          kind: "compare",
           title: "Reference deployment: CSAT before and after",
+          unit: "/ 5",
           data: [
             { label: "Before", value: OPS.referenceCsatBefore },
             { label: "After 6 months", value: OPS.referenceCsatAfter },
@@ -389,6 +463,18 @@ const V2_PAGES: Page[] = [
         `All prices exclude GST (${pct(MONEY.gstRate)}).`,
         { locked: true },
       ),
+      viz(
+        "blk_pr_v_split",
+        "donut",
+        "Year-1 cost split (₹ lakh, excl. GST)",
+        [
+          { label: "Agent seats", value: SEATS_PER_YEAR / 100_000, note: `${MONEY.agentSeats} seats × 12 months` },
+          { label: "Platform licence", value: MONEY.platformLicencePerYear / 100_000, note: "Annual" },
+          { label: "Implementation", value: MONEY.implementationOneTime / 100_000, note: "One-time" },
+        ],
+        ["chk_07_01", "chk_07_02"],
+        { unit: "₹ lakh", locked: true },
+      ),
       callout(
         "blk_pr_usage",
         "info",
@@ -433,8 +519,9 @@ const V2_PAGES: Page[] = [
         id: "blk_im_chart",
         type: "chart",
         content: {
-          kind: "bar",
+          kind: "compare",
           title: "Reference deployment: CSAT before and after",
+          unit: "/ 5",
           data: [
             { label: "Before", value: OPS.referenceCsatBefore },
             { label: "After 6 months", value: OPS.referenceCsatAfter },

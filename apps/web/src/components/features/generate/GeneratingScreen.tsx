@@ -12,7 +12,7 @@ import { roleTint } from "@/components/sim/ui/RoleChip";
 import { useSimStore } from "@/lib/sim/store";
 import type { StakeholderRoleId } from "@/lib/sim/types";
 import { ZH_PAGES } from "@/lib/sim/zenohosp/brochures";
-import { ZH_COMPANY, ZH_GENERATION_MS, ZH_PAGE_COUNT, ZH_ROLE_BY_ID, ZH_ROUTES, type ZhRole, type ZhRoleId } from "@/lib/sim/zenohosp/constants";
+import { ZH_COMPANY, ZH_GENERATION_MS, zhBrochureName, ZH_PAGE_COUNT, ZH_ROLE_BY_ID, ZH_ROUTES, type ZhRole, type ZhRoleId } from "@/lib/sim/zenohosp/constants";
 import { ZH_UPDATE_CHUNKS } from "@/lib/sim/zenohosp/updates";
 import { cn } from "@/lib/utils";
 
@@ -36,12 +36,13 @@ const PHASES = [
 
 const CARD_STAGGER = 280;
 const CARD_SPAN = T.ready - T.process - CARD_STAGGER * 2 - 200; // every card finishes before "Ready"
-const TINT_KEY: Record<ZhRoleId, StakeholderRoleId> = { ceo: "ceo", pm: "pm", dev: "dev" as StakeholderRoleId };
+const TINT_KEY: Record<ZhRoleId, StakeholderRoleId> = { ceo: "ceo", pm: "pm", dev: "dev" as StakeholderRoleId, general: "ops" };
 
 const FALLBACK_PAGES: Record<ZhRoleId, string[]> = {
   ceo: ["Overview", "Where money leaks", "One OS", "Visibility", "Compliance", "Next steps"],
   pm: ["Overview", "Patient journey", "Module map", "OT to billing", "Handoffs", "Open questions"],
   dev: ["Overview", "Architecture", "Single sign-on", "Event flow", "Inventory routing", "Open questions"],
+  general: ["One OS for the hospital", "Module map", "Patient journey", "Financial visibility", "Next step"],
 };
 const pageTitles = (id: ZhRoleId) => {
   const t = (ZH_PAGES[id] ?? []).map((p) => p.title);
@@ -52,10 +53,10 @@ const pageTitles = (id: ZhRoleId) => {
 export function GeneratingRoute() {
   const params = useSearchParams();
   const input = useMemo(() => parseGenerating((k) => params?.get(k) ?? null), [params]);
-  return <GeneratingScreen roles={input.roles} keywords={input.keywords} update={input.update} />;
+  return <GeneratingScreen roles={input.roles} keywords={input.keywords} update={input.update} client={input.client} />;
 }
 
-export function GeneratingScreen({ roles, keywords, update = false }: { roles: ZhRoleId[]; keywords: string[]; update?: boolean }) {
+export function GeneratingScreen({ roles, keywords, update = false, client = "" }: { roles: ZhRoleId[]; keywords: string[]; update?: boolean; client?: string }) {
   const router = useRouter();
   const reduce = useReduceMotion();
   const zhGenerate = useSimStore((s) => s.zhGenerate);
@@ -65,9 +66,9 @@ export function GeneratingScreen({ roles, keywords, update = false }: { roles: Z
   const finish = useCallback(() => {
     if (finished.current) return;
     finished.current = true;
-    zhGenerate({ roles, keywords, update });
+    zhGenerate({ roles, keywords, update, client });
     router.replace(ZH_ROUTES.folder);
-  }, [zhGenerate, roles, keywords, update, router]);
+  }, [zhGenerate, roles, keywords, update, client, router]);
 
   useEffect(() => {
     const start = performance.now();
@@ -87,7 +88,7 @@ export function GeneratingScreen({ roles, keywords, update = false }: { roles: Z
     update ? `v1 + ${ZH_UPDATE_CHUNKS.length} new passages. ${brochures}.` : `${ZH_PAGE_COUNT} pages. ${brochures}.`,
     `For: ${picked.map((r) => r.label).join(" · ")}`,
     "The swarm is writing",
-    update ? `Ready — v2 of ${brochures} in the ${ZH_COMPANY} folder` : `Ready — ${brochures} in the ${ZH_COMPANY} folder`,
+    update ? `Ready — v2 of ${brochures} in ${folderName}` : `Ready — ${brochures} in ${folderName}`,
   ][phase]!;
   const sub = [
     `${ZH_COMPANY} product brochure → ${n > 1 ? "one interactive brochure per stakeholder" : "an interactive brochure"}`,
@@ -170,7 +171,7 @@ export function GeneratingScreen({ roles, keywords, update = false }: { roles: Z
                       </span>
                       <span className="text-left">
                         <span className="block text-[14px] font-semibold text-lx-ink">{update ? `v2 · ${brochures}` : brochures} ready</span>
-                        <span className="block text-[12px] text-lx-muted">Opening the {ZH_COMPANY} folder…</span>
+                        <span className="block text-[12px] text-lx-muted">Opening {folderName}…</span>
                       </span>
                       <SimButton variant="accent" size="lg" onClick={finish}>
                         <FolderOpen aria-hidden /> Open folder <ArrowRight aria-hidden />

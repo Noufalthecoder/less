@@ -60,7 +60,7 @@ export function breadcrumbFor(pathname: string): Crumb[] {
       const zh = ZH_ROLES.find((r) => r.brochureId === seg);
       const folder = zh ? FOLDERS.find((f) => f.brochureIds.includes(seg)) : undefined;
       if (folder) crumbs.push({ label: folder.name, href: `/app/brochures/folder/${folder.id}` });
-      label = seg === BROCHURE_ID ? "Northwind proposal" : zh ? `For the ${zh.label}` : "Brochure";
+      label = seg === BROCHURE_ID ? "Northwind proposal" : zh ? (zh.id === "general" ? "General brochure" : `For the ${zh.label}`) : "Brochure";
     }
     crumbs.push({ label, href });
   }

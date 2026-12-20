@@ -90,7 +90,7 @@ export interface FurrowDataset {
 
 // ------------------------------------------------------------------ builders
 
-const ZH_ROLE_TINT: Record<ZhRoleId, StakeholderRoleId> = { ceo: "ceo", pm: "pm", dev: "dev" as StakeholderRoleId };
+const ZH_ROLE_TINT: Record<ZhRoleId, StakeholderRoleId> = { ceo: "ceo", pm: "pm", dev: "dev" as StakeholderRoleId, general: "ops" };
 const zhRole = (id: ZhRoleId): FurrowRole => ({ tint: ZH_ROLE_TINT[id], label: ZH_ROLES.find((r) => r.id === id)!.label });
 
 const NW_ROLE_LABEL = Object.fromEntries(STAKEHOLDERS.map((s) => [s.role, s.label])) as Record<StakeholderRoleId, string>;
@@ -126,7 +126,7 @@ export function zenoHospDataset(): FurrowDataset {
     findings: inReadingOrder(findings, ZH_CHUNKS),
     chunks: ZH_CHUNKS,
     chunkById: ZH_CHUNKS_BY_ID,
-    readiness: readinessOf(ZH_ROLES.map((r) => ({ role: r.label, items: ZH_REQUIREMENTS.filter((q) => q.role === r.id) }))),
+    readiness: readinessOf(ZH_ROLES.filter((r) => r.id !== "general").map((r) => ({ role: r.label, items: ZH_REQUIREMENTS.filter((q) => q.role === r.id) }))),
     doneKpi: "rewrites",
   };
   return zhCache;

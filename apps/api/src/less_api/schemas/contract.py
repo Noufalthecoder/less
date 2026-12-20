@@ -60,12 +60,16 @@ class MetricContent(_Content):
 class ChartDatum(_Content):
     label: str
     value: float
+    note: str | None = None
+    start: float | None = None
 
 
 class ChartContent(_Content):
-    kind: Literal["bar", "line", "pie"]
+    kind: Literal["bar", "line", "pie", "donut", "progress", "compare", "timeline", "funnel", "steps"]
     title: str
     data: list[ChartDatum]
+    unit: str | None = None
+    max: float | None = None
 
 
 CONTENT_MODELS: dict[str, type[_Content]] = {

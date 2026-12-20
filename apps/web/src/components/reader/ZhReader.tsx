@@ -15,12 +15,14 @@ const INTRO: Record<ZhRole["id"], string> = {
   ceo: "The business case first: where hospitals lose money, what one OS changes, and what the source doesn’t say yet. Every statement links to ZenoHosp’s brochure.",
   pm: "Modules and workflows first: how patients, orders, stock and invoices move between departments. Every statement links to ZenoHosp’s brochure.",
   dev: "Architecture first: subdomains, single login, data flows and records. Gaps in the source are marked. Every statement links to ZenoHosp’s brochure.",
+  general: "The essentials for any reader: what ZenoHosp is, the modules it covers, how a patient moves through the hospital and what it costs to run. Every statement links to ZenoHosp’s brochure.",
 };
 
 const STARTERS: Record<ZhRole["id"], string[]> = {
   ceo: ["How does ZenoHosp stop revenue leakage?", "Which GST returns does it cover?"],
   pm: ["What happens between an OT case and the invoice?", "How does smart product routing work?"],
   dev: ["How does login work across modules?", "Does the brochure describe APIs or hosting?"],
+  general: ["What is ZenoHosp in one paragraph?", "Which modules does it include?"],
 };
 
 const resolveCitation = (c: Citation, pages: Page[]) => resolveBrochureCitation(c, pages, ZH_CHUNKS_BY_ID);
@@ -59,7 +61,7 @@ export function ZhReader({ role }: { role: ZhRole }) {
           </span>
           <h1 className="mt-4 text-[20px] font-semibold text-lx-ink">Not published yet</h1>
           <p className="mt-2 text-[14px] leading-6 text-lx-muted">
-            {ZH_COMPANY} for the {role.label} hasn’t been released. Check back once the author publishes it.
+            {role.id === "general" ? `The general ${ZH_COMPANY} brochure` : `${ZH_COMPANY} for the ${role.label}`} hasn’t been released. Check back once the author publishes it.
           </p>
         </div>
       </main>
@@ -69,7 +71,7 @@ export function ZhReader({ role }: { role: ZhRole }) {
   const branding: ReaderBranding = {
     sellerName: ZH_COMPANY,
     sellerShort: ZH_COMPANY,
-    buyerName: `the ${role.label}`,
+    buyerName: role.id === "general" ? "every reader" : `the ${role.label}`,
     title: share.brochure.title,
     intro: INTRO[role.id],
   };

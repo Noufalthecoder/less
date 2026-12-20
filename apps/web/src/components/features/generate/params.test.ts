@@ -14,10 +14,10 @@ describe("generating params", () => {
     expect(from(v2.split("?")[1]!).update).toBe(true);
   });
 
-  it("falls back to all three roles for a missing or invalid query", () => {
-    expect(from("").roles).toEqual(["ceo", "pm", "dev"]);
-    expect(from("roles=cfo,,x").roles).toEqual(["ceo", "pm", "dev"]);
-    expect(from("").keywords).toEqual(keywordsFor(["ceo", "pm", "dev"]));
+  it("falls back to every brochure (three stakeholders + general) for a missing or invalid query", () => {
+    expect(from("").roles).toEqual(["ceo", "pm", "dev", "general"]);
+    expect(from("roles=cfo,,x").roles).toEqual(["ceo", "pm", "dev", "general"]);
+    expect(from("").keywords).toEqual(keywordsFor(["ceo", "pm", "dev", "general"]));
   });
 
   it("keeps role order canonical and drops duplicates", () => {

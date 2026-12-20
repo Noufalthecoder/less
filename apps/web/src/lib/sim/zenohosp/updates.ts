@@ -93,6 +93,15 @@ const NEW_FOR: Record<ZhRoleId, { lead: string; items: [string, string][] }> = {
       ["Patient app: OPD booking, lab reports and bill payment on WhatsApp", "zh_18_02"],
     ],
   },
+  general: {
+    lead: "What’s new in ZenoHosp since v1, in brief.",
+    items: [
+      ["Patients book, get reports and pay on WhatsApp", "zh_18_01"],
+      ["GST e-invoicing from the billing screen", "zh_12_90"],
+      ["ABHA ID linked at registration", "zh_06_90"],
+      ["Lab results post straight to the patient record", "zh_09_90"],
+    ],
+  },
   dev: {
     lead: "New integration points since v1.",
     items: [

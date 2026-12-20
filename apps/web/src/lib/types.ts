@@ -38,15 +38,29 @@ export interface MetricContent {
   unit?: string;
   note?: string;
 }
-export type ChartKind = "bar" | "line" | "pie";
+/**
+ * bar / line / pie are plain charts. The rest are prebuilt brochure visuals:
+ * donut (share of a total), progress (value against `max`), compare (first two points,
+ * before → after), timeline (phases: `start` + `value` duration), funnel (shrinking
+ * stages) and steps (an ordered pipeline; values optional).
+ */
+export type ChartKind = "bar" | "line" | "pie" | "donut" | "progress" | "compare" | "timeline" | "funnel" | "steps";
 export interface ChartDatum {
   label: string;
   value: number;
+  /** Short caption under the datum (timeline phase outcome, step detail). */
+  note?: string;
+  /** Timeline only: where the phase starts, in the same unit as `value`. */
+  start?: number;
 }
 export interface ChartContent {
   kind: ChartKind;
   title: string;
   data: ChartDatum[];
+  /** Unit shown next to values, e.g. "%", "weeks", "/ 5", "₹ lakh". */
+  unit?: string;
+  /** Progress only: the scale's top. Defaults to 100. */
+  max?: number;
 }
 
 export interface BlockContentMap {

@@ -5,6 +5,8 @@ import * as React from "react";
 import { type AskTarget, BrochureRenderer } from "@/components/brochure/BrochureRenderer";
 import { motionFor } from "@/components/motion/presets";
 import { ChatPanel, isNotSpecified, type ResolvedCitation } from "@/components/chat/ChatPanel";
+import type { PageInsights } from "@/components/chat/page-insights";
+import { VisualPanel } from "@/components/chat/PageTools";
 import { type ChatContext, type ChatMessage, useReaderChat } from "@/components/chat/useReaderChat";
 import { useVoiceAgent } from "@/components/chat/useVoiceAgent";
 import { voiceStyleForRole } from "@/lib/voice";
@@ -14,12 +16,12 @@ import type { ReaderBackend } from "@/lib/api";
 import { useTranslatedPages, useTranslatedStrings } from "@/lib/i18n/useTranslation";
 import { useIsDesktop } from "@/lib/hooks";
 import type { Citation, FeedbackRating, Page, ShareResponse } from "@/lib/types";
+import { videoFor } from "@/lib/sim/media";
 import { cn } from "@/lib/utils";
 import {
   type JourneyPage,
   orderPagesForRole,
   ROLE_DEFAULT_PRIORITIES,
-  ROLE_INTRO,
   ROLE_STARTERS,
   type ReaderRole,
   roleLabel,
@@ -99,11 +101,21 @@ export function ReaderExperience({
   const [starting, setStarting] = React.useState(false);
   const [pageIndex, setPageIndex] = React.useState(0);
   const [chatOpen, setChatOpen] = React.useState(false);
+  /** "Open full view" from a Visualise card: shown beside the chat like an artifact. */
+  const [visual, setVisual] = React.useState<PageInsights | null>(null);
   const [context, setContext] = React.useState<ChatContext | null>(null);
   const [language, setLanguage] = React.useState(prefs?.language ?? "en");
   const inputRef = React.useRef<HTMLTextAreaElement>(null);
   const mainRef = React.useRef<HTMLElement>(null);
   const isDesktop = useIsDesktop();
+  // The chat lives on the left and starts open on desktop.
+  const openedOnce = React.useRef(false);
+  React.useEffect(() => {
+    if (isDesktop && !openedOnce.current) {
+      openedOnce.current = true;
+      setChatOpen(true);
+    }
+  }, [isDesktop]);
   /** chat localId → recorded question id */
   const questionIds = React.useRef(new Map<string, string>());
 
@@ -121,7 +133,6 @@ export function ReaderExperience({
   const translation = useTranslatedPages(openPages, language);
   const shownPage = translation.pages[0] ?? page;
   const headerTitle = branding.title ?? brochure.title;
-  const recommendedTotal = journey.filter((j) => j.recommended).length;
   const footerNote = `Answers are generated from ${branding.sellerName}’s source document and may need confirmation for contractual use.`;
   const ui = useTranslatedStrings(
     [
@@ -137,9 +148,6 @@ export function ReaderExperience({
       "Select any block to ask about it",
       "Change role or language",
       `Page ${pageIndex + 1} of ${journey.length}`,
-      audience ? `Written for the ${audience.label}` : `Personalised for ${who}`,
-      `${recommendedTotal} of ${journey.length} pages recommended`,
-      ...(role ? [audience?.intro ?? ROLE_INTRO[role]] : []),
       ...(prefs?.priorities ?? []),
       ...brochure.pages.map((p) => p.title),
       footerNote,
@@ -380,7 +388,6 @@ export function ReaderExperience({
     window.setTimeout(() => inputRef.current?.focus(), 60);
   };
 
-  const recommendedCount = journey.filter((j) => j.recommended).length;
   const next = journey[pageIndex + 1];
   const prev = journey[pageIndex - 1];
 
@@ -404,6 +411,10 @@ export function ReaderExperience({
       suggestions={audience?.starters ?? ROLE_STARTERS[role ?? "other"]}
       live={live}
       voice={voiceAgent.available ? voiceAgent.controls : undefined}
+      page={page}
+      onOpenVisual={setVisual}
+      videoUrl={videoFor(shareToken)}
+      videoTitle={headerTitle}
     />
   );
 
@@ -457,7 +468,7 @@ export function ReaderExperience({
                 setPrefs(null);
                 setPageIndex(0);
               }}
-              className="hidden h-8 items-center gap-1.5 rounded-full border border-lx-line bg-lx-canvas px-3 text-xs text-lx-ink hover:border-lx-coral focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent md:inline-flex"
+              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-lx-line bg-lx-canvas px-3 text-xs text-lx-ink hover:border-lx-coral focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent"
               aria-label={`Reading as ${who}. Change role`}
             >
               {tr(`Reading as ${who}`)}
@@ -494,12 +505,24 @@ export function ReaderExperience({
 
         <div className="flex min-h-0 flex-1">
           {isDesktop && chatOpen && (
-            <aside id="reader-chat" className="w-[380px] shrink-0 border-r border-lx-line lg:w-[420px]">
+            <aside
+              id="reader-chat"
+              className={cn("shrink-0 border-r border-lx-line", visual ? "w-1/4 min-w-[320px]" : "w-[380px] lg:w-[420px]")}
+            >
               {panel}
             </aside>
           )}
+          {visual && (isDesktop && chatOpen ? (
+            <div className="min-w-0 flex-1">
+              <VisualPanel insights={visual} onClose={() => setVisual(null)} />
+            </div>
+          ) : (
+            <div className="fixed inset-0 z-[60]">
+              <VisualPanel insights={visual} onClose={() => setVisual(null)} />
+            </div>
+          ))}
 
-          <main ref={mainRef} lang={language} className="min-w-0 flex-1 overflow-y-auto">
+          <main ref={mainRef} lang={language} className={cn("min-w-0 flex-1 overflow-y-auto", visual && isDesktop && chatOpen && "hidden")}>
             <nav aria-label="Pages" className="sticky top-0 z-20 border-b border-lx-line bg-lx-canvas/95 backdrop-blur">
               <ol className="mx-auto flex max-w-5xl gap-1 overflow-x-auto px-3 py-2 md:px-6 [scrollbar-width:none]">
                 {journey.map((j, i) => (
@@ -526,41 +549,6 @@ export function ReaderExperience({
 
             <div className="px-4 pb-28 pt-6 md:px-8 md:pb-16 md:pt-10">
               <div className="mx-auto max-w-3xl">
-                {pageIndex === 0 && role && (
-                  <section
-                    aria-label="Your reading path"
-                    className="mb-8 rounded-2xl border border-lx-line bg-white px-5 py-4 sm:px-6"
-                  >
-                    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[10px] uppercase tracking-[0.14em] text-lx-accent-ink">
-                      <Sparkles className="size-3" aria-hidden /> {tr(audience ? `Written for the ${audience.label}` : `Personalised for ${who}`)}
-                      {recommendedCount > 0 && (
-                        <span className="text-lx-muted">· {tr(`${recommendedCount} of ${journey.length} pages recommended`)}</span>
-                      )}
-                    </p>
-                    <p className="mt-2 text-[15px] leading-relaxed text-lx-ink">{tr(audience?.intro ?? ROLE_INTRO[role])}</p>
-                    {!audience && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setPrefs(null);
-                        setPageIndex(0);
-                      }}
-                      className="mt-2 text-xs font-medium text-lx-accent-ink underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent md:hidden"
-                    >
-                      {tr("Change role or language")}
-                    </button>
-                    )}
-                    {!!prefs.priorities.length && (
-                      <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Your priorities">
-                        {prefs.priorities.map((p) => (
-                          <li key={p} className="rounded-full border border-lx-line bg-lx-canvas px-2.5 py-0.5 text-xs text-lx-muted">
-                            {tr(p)}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </section>
-                )}
 
                 <div className="mb-5 flex flex-wrap items-center gap-2 text-xs text-lx-muted">
                   <span className="font-mono">{tr(`Page ${pageIndex + 1} of ${journey.length}`)}</span>
@@ -634,11 +622,10 @@ export function ReaderExperience({
 
         {!isDesktop && (
           <Sheet open={chatOpen} onOpenChange={setChatOpen}>
-            <SheetContent side="bottom" hideClose className="h-[85dvh] overflow-hidden p-0" id="reader-chat">
+            <SheetContent side="left" hideClose className="w-[92vw] max-w-[440px] overflow-hidden p-0" id="reader-chat">
               <SheetTitle className="sr-only">Ask about this proposal</SheetTitle>
               <SheetDescription className="sr-only">Contextual chat grounded in the source document</SheetDescription>
-              <div className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-lx-line" aria-hidden />
-              <div className="min-h-0 flex-1">{panel}</div>
+                            <div className="min-h-0 flex-1">{panel}</div>
             </SheetContent>
           </Sheet>
         )}

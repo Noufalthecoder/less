@@ -2,6 +2,9 @@
 
 import {
   ArrowUpRight,
+  AudioLines,
+  GitCompareArrows,
+  Video,
   Check,
   CornerDownRight,
   FileText,
@@ -12,6 +15,7 @@ import {
   VolumeX,
   PanelLeftClose,
   SendHorizontal,
+  Sparkles,
   Square,
   ThumbsDown,
   ThumbsUp,
@@ -20,10 +24,24 @@ import {
 } from "lucide-react";
 import * as React from "react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import type { Citation, FeedbackRating } from "@/lib/types";
+import type { Citation, FeedbackRating, Page } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import type { ChatContext, ChatMessage } from "./useReaderChat";
 import type { VoiceControls } from "./useVoiceAgent";
+import { type Comparison, comparePage, type PageInsights, pageInsights, readFileText } from "./page-insights";
+import { CompareCard, VisualiseCard } from "./PageTools";
+import { AudioOverviewCard, VideoOverviewCard } from "./MediaTools";
+
+/** Sent by the Summarise chip: the answer stays short. */
+export const SUMMARISE_PROMPT = "Summarise this page in 3 short bullet points, one line each.";
+
+type ToolBody =
+  | { kind: "visual"; insights: PageInsights }
+  | { kind: "compare"; cmp: Comparison }
+  | { kind: "audio"; page: Page }
+  | { kind: "video" }
+  | { kind: "error"; text: string };
+type ToolCard = { id: string; at: number } & ToolBody;
 
 /** A citation resolved against the brochure so it can be shown (and scrolled to) as a page/section chip. */
 export interface ResolvedCitation {
@@ -63,6 +81,14 @@ export interface ChatPanelProps {
   live?: boolean;
   /** Voice agent controls; the mic is shown disabled when omitted. */
   voice?: VoiceControls;
+  /** Walkthrough video for this brochure; shown by the Video overview chip. */
+  videoUrl?: string;
+  /** Brochure title, used as the video caption. */
+  videoTitle?: string;
+  /** The page being read; enables Summarise / Compare / Visualise. */
+  page?: Page;
+  /** Open a visualisation in the large side view (like an artifact). */
+  onOpenVisual?: (insights: PageInsights) => void;
 }
 
 /** Heuristic: did the answer say the source is silent? (The API also flags `unsupported`.) */
@@ -255,6 +281,33 @@ function AssistantMessage({
   );
 }
 
+function Chip({
+  icon,
+  children,
+  onClick,
+  disabled,
+  label,
+}: {
+  icon: React.ReactNode;
+  children: React.ReactNode;
+  onClick: () => void;
+  disabled?: boolean;
+  label?: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={label}
+      className="inline-flex items-center gap-1.5 rounded-full border border-lx-line bg-lx-canvas px-2.5 py-1 text-xs font-medium text-lx-ink transition-colors hover:border-lx-accent hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent disabled:opacity-40"
+    >
+      <span aria-hidden>{icon}</span>
+      {children}
+    </button>
+  );
+}
+
 export function ChatPanel({
   messages,
   context,
@@ -275,15 +328,58 @@ export function ChatPanel({
   suggestions,
   live,
   voice,
+  page,
+  onOpenVisual,
+  videoUrl,
+  videoTitle,
 }: ChatPanelProps) {
   const [draft, setDraft] = React.useState("");
+  const [tools, setTools] = React.useState<ToolCard[]>([]);
+  const [comparing, setComparing] = React.useState(false);
+  const fileRef = React.useRef<HTMLInputElement>(null);
+  const addTool = (t: ToolBody) =>
+    setTools((all) => [...all, { ...t, id: `${Date.now()}-${all.length}`, at: messages.length }]);
+  const visualise = () => page && addTool({ kind: "visual", insights: pageInsights(page) });
+  const onFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file || !page) return;
+    setComparing(true);
+    try {
+      const text = await readFileText(file);
+      if (!text.trim()) throw new Error("No readable text in that file. Scanned PDFs need OCR first.");
+      addTool({ kind: "compare", cmp: comparePage(page, file.name, text) });
+    } catch (err) {
+      addTool({ kind: "error", text: err instanceof Error ? err.message : "Couldn’t read that file." });
+    } finally {
+      setComparing(false);
+    }
+  };
+  const renderTools = (at: number) =>
+    tools
+      .filter((t) => t.at === at)
+      .map((t) =>
+        t.kind === "visual" ? (
+          <VisualiseCard key={t.id} insights={t.insights} onOpen={onOpenVisual ? () => onOpenVisual(t.insights) : undefined} />
+        ) : t.kind === "compare" ? (
+          <CompareCard key={t.id} cmp={t.cmp} />
+        ) : t.kind === "audio" ? (
+          <AudioOverviewCard key={t.id} page={t.page} />
+        ) : t.kind === "video" ? (
+          <VideoOverviewCard key={t.id} url={videoUrl} title={videoTitle ?? "Brochure walkthrough"} />
+        ) : (
+          <p key={t.id} role="alert" className="rounded-lg border border-[#f2c9bb] bg-[#fdf3ef] px-3 py-2 text-xs text-[#9c3a1a]">
+            {t.text}
+          </p>
+        ),
+      );
   const scrollRef = React.useRef<HTMLDivElement>(null);
   const resolve = resolveCitation ?? defaultResolve;
 
   React.useEffect(() => {
     const el = scrollRef.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [messages]);
+  }, [messages, tools]);
 
   const send = (q: string) => {
     if (!q.trim() || pending || disabled) return;
@@ -327,7 +423,7 @@ export function ChatPanel({
         aria-live="polite"
         aria-busy={pending}
       >
-        {messages.length === 0 && (
+        {messages.length === 0 && tools.length === 0 && (
           <div className="space-y-3">
             <div className="rounded-xl border border-dashed border-lx-line bg-white p-4 text-sm leading-6 text-lx-muted">
               Select any paragraph, table or figure in the proposal (or highlight a phrase), then choose{" "}
@@ -354,8 +450,10 @@ export function ChatPanel({
             )}
           </div>
         )}
-        {messages.map((m) =>
-          m.role === "user" ? (
+        {renderTools(0)}
+        {messages.map((m, mi) => (
+          <React.Fragment key={m.localId}>
+          {m.role === "user" ? (
             <div key={m.localId} className="ml-8 space-y-1">
               {m.context && (m.context.blockLabel || m.context.selectedText) && (
                 <p className="truncate text-right text-[11px] text-lx-muted">
@@ -374,8 +472,10 @@ export function ChatPanel({
               onShareWithSeller={onShareWithSeller}
               sellerName={sellerName}
             />
-          ),
-        )}
+          )}
+          {renderTools(mi + 1)}
+          </React.Fragment>
+        ))}
       </div>
 
       <form onSubmit={submit} className="space-y-2 border-t border-lx-line bg-white p-3">
@@ -387,6 +487,31 @@ export function ChatPanel({
           </p>
         )}
         {voice?.micState === "recording" && <p className="text-xs text-lx-muted">Listening… tap the mic again to send.</p>}
+        {page && (
+          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Page tools">
+            <Chip icon={<FileText className="size-3.5 text-pink-500" />} onClick={() => send(SUMMARISE_PROMPT)} disabled={disabled || pending}>
+              Summarise
+            </Chip>
+            <Chip
+              icon={comparing ? <Loader2 className="size-3.5 animate-spin" /> : <GitCompareArrows className="size-3.5 text-amber-500" />}
+              onClick={() => fileRef.current?.click()}
+              disabled={comparing}
+              label="Compare this page with a file"
+            >
+              Compare
+            </Chip>
+            <input ref={fileRef} type="file" accept=".pdf,.txt,.md,.csv,.json,.html,.htm,text/*,application/pdf" className="hidden" onChange={onFile} />
+            <Chip icon={<Sparkles className="size-3.5 text-violet-500" />} onClick={visualise}>
+              Visualise
+            </Chip>
+            <Chip icon={<AudioLines className="size-3.5 text-sky-500" />} onClick={() => addTool({ kind: "audio", page })}>
+              Audio overview
+            </Chip>
+            <Chip icon={<Video className="size-3.5 text-emerald-500" />} onClick={() => addTool({ kind: "video" })}>
+              Video overview
+            </Chip>
+          </div>
+        )}
         <div className="flex items-end gap-2">
           <textarea
             ref={inputRef}

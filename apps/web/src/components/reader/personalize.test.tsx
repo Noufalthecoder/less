@@ -51,7 +51,7 @@ describe("role personalisation", () => {
   it("?role=cfo skips the welcome and opens a CFO journey", async () => {
     render(<ReaderExperience share={buildSimShare()} shareToken="northwind" backend={backend} initialRole="cfo" />);
     expect(screen.queryByText("What best describes your role?")).not.toBeInTheDocument();
-    expect(await screen.findByText(/Personalised for CFO/i)).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: /Reading as CFO/i })).toBeInTheDocument();
     const tabs = screen.getAllByRole("button").filter((b) => b.closest('nav[aria-label="Pages"]'));
     expect(tabs[1]).toHaveTextContent("Pricing");
   });

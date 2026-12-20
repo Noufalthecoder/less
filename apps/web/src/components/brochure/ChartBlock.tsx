@@ -17,6 +17,7 @@ import {
 } from "recharts";
 import { useReducedMotion } from "@/lib/hooks";
 import type { ChartContent } from "@/lib/types";
+import { VisualBlock, isVisualKind } from "./VisualBlocks";
 
 const PIE_OPACITY = [1, 0.75, 0.55, 0.4, 0.28, 0.18];
 
@@ -26,6 +27,7 @@ export function ChartBlock({ content }: { content: ChartContent }) {
   const reduced = useReducedMotion();
   const animate = !reduced;
   const { kind, title, data } = content;
+  if (isVisualKind(kind)) return <VisualBlock content={content} />;
   const summary = data.map((d) => `${d.label}: ${fmt(d.value)}`).join("; ");
 
   return (
