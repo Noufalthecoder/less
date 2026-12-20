@@ -1,45 +1,39 @@
-import { Access, LandingFooter } from "@/components/landing/Access";
-import { Architecture } from "@/components/landing/Architecture";
-import { AskContent } from "@/components/landing/AskContent";
-import { Demo } from "@/components/landing/Demo";
-import { Evidence } from "@/components/landing/Evidence";
-import { Furrow } from "@/components/landing/Furrow";
-import { Hero } from "@/components/landing/Hero";
-import { HowItWorks } from "@/components/landing/HowItWorks";
-import { Nav } from "@/components/landing/Nav";
-import { Preloader } from "@/components/landing/Preloader";
-import { PricingTeaser } from "@/components/landing/PricingTeaser";
-import { Problem } from "@/components/landing/Problem";
-import { SmoothScroll } from "@/components/landing/SmoothScroll";
-import { Product } from "@/components/landing/Product";
-import { Versions } from "@/components/landing/Versions";
+import { SeaBento } from "@/components/sea/Bento";
+import { SeaCta, SeaFooter, SeaPricing } from "@/components/sea/Closing";
+import { SeaFlow } from "@/components/sea/Flow";
+import { SeaHero } from "@/components/sea/Hero";
+import { SeaLenses } from "@/components/sea/Lenses";
+import { SeaNav } from "@/components/sea/Nav";
+import { WaveDivider } from "@/components/sea/Waves";
+
+const FOAM = "#f5fbfc";
+const WHITE = "#ffffff";
 
 /**
- * LESS. landing page (editorial, neutral). Flow follows the landing blueprint:
- * hero → problem → product → how it works → stakeholder demo → Furrow AI → ask → versions → evidence →
- * architecture → pricing → request access.
+ * LESS. landing page — "sea" design: light foam, visual-first sections, a living wave surface at every section edge.
+ * hero → how it works → stakeholder lenses → features → pricing → call to action.
+ * Mostly server components; card animations are CSS (transform/opacity) and start only when in view; waves share one
+ * requestAnimationFrame loop and only update while on screen.
  */
 export function HomePage() {
   return (
-    <div className="lp-root min-h-dvh overflow-x-clip bg-lp-canvas text-lp-ink antialiased">
-      <Preloader />
-      <SmoothScroll />
-      <Nav />
+    <div className="sea-root min-h-dvh overflow-x-clip bg-sea-foam text-sea-ink antialiased">
+      <noscript>
+        <style>{`.sea-rv{opacity:1!important;transform:none!important}`}</style>
+      </noscript>
+      <SeaNav />
       <main id="main">
-        <Hero />
-        <Problem />
-        <Product />
-        <HowItWorks />
-        <Demo />
-        <Furrow />
-        <AskContent />
-        <Versions />
-        <Evidence />
-        <Architecture />
-        <PricingTeaser />
-        <Access />
+        <SeaHero />
+        <SeaFlow />
+        <WaveDivider from={FOAM} to={WHITE} />
+        <SeaLenses />
+        <WaveDivider from={WHITE} to={FOAM} tint="#0f9ab3" />
+        <SeaBento />
+        <WaveDivider from={FOAM} to={WHITE} />
+        <SeaPricing />
+        <SeaCta />
       </main>
-      <LandingFooter />
+      <SeaFooter />
     </div>
   );
 }
