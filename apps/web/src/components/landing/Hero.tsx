@@ -61,6 +61,7 @@ function Scramble({ text, className, every = 4200, start = 0 }: { text: string; 
 
 /* ---------------------------------------------------------------- particle field */
 
+/** Lit top, mid side, shadow side (sea palette). */
 const TONES = ["#ffffff", "#d9f1f6", "#a9dde8"];
 
 interface P {
@@ -91,6 +92,8 @@ function Field({ anchors }: { anchors: React.RefObject<(HTMLDivElement | null)[]
     let w = 0;
     let h = 0;
     let targets: [number, number][] = [];
+    // Clear zones around the blocks being assembled: [cx, cy, radius]. Particles never enter them.
+    let zones: [number, number, number][] = [];
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const measure = () => {
       const b = cv.getBoundingClientRect();
@@ -99,24 +102,40 @@ function Field({ anchors }: { anchors: React.RefObject<(HTMLDivElement | null)[]
       cv.width = w * dpr;
       cv.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      targets = (anchors.current ?? [])
-        .filter((el): el is HTMLDivElement => !!el && el.offsetParent !== null)
-        .map((el) => {
-          const r = el.getBoundingClientRect();
-          return [r.left - b.left + r.width / 2, r.top - b.top + r.height * 0.55] as [number, number];
-        });
+      const live = (anchors.current ?? []).filter((el): el is HTMLDivElement => !!el && el.offsetParent !== null);
+      zones = live.map((el) => {
+        const r = el.getBoundingClientRect();
+        const k = r.width / 64; // the anchor is 64px wide, scaled with the conveyor
+        // centred on the block (the anchor sits a little above it), wide enough for the biggest stakeholder shape
+        return [r.left - b.left + r.width / 2, r.top - b.top + r.height / 2 + 32 * k, 150 * k] as [number, number, number];
+      });
+      // The stream lands on the left edge of each block's clear zone, so it reads as feeding the block, not passing through it.
+      targets = zones.map(([x, y, R]) => [x - R * 0.95, y] as [number, number]);
     };
     measure();
 
+    /** 0 inside a clear zone, 1 well outside it; used to push ambient cubes out and fade any cube that drifts close. */
+    const clearance = (x: number, y: number, pad: number) => {
+      let m = 1;
+      for (const [cx, cy, R] of zones) {
+        const d = Math.hypot(x - cx, y - cy) - R - pad;
+        m = Math.min(m, Math.max(0, Math.min(1, d / 40)));
+      }
+      return m;
+    };
+
     const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
     const cloud = () => [w * (0.13 + gauss() * 0.2), h * (0.5 + gauss() * 0.5)] as const;
+    // Cube radius scales gently with the viewport so the cloud keeps the same feel from laptop to wide screens.
+    const unit = () => Math.max(0.8, Math.min(1.25, w / 1440));
     const make = (travel: boolean): P => {
-      const [x, y] = cloud();
+      let [x, y] = cloud();
+      for (let n = 0; n < 8 && clearance(x, y, 20) < 1; n++) [x, y] = cloud(); // never spawn on a block
       const tg = targets[Math.floor(Math.random() * Math.max(1, targets.length))] ?? [w * 0.6, h * 0.5];
       return {
         x,
         y,
-        r: 7 + Math.random() * (travel ? 5 : 7),
+        r: (11 + Math.random() * (travel ? 4 : 6)) * unit(),
         a: Math.random() * Math.PI,
         va: (Math.random() - 0.5) * 0.03,
         tilt: Math.random() * Math.PI * 2,
@@ -129,12 +148,12 @@ function Field({ anchors }: { anchors: React.RefObject<(HTMLDivElement | null)[]
         travel,
       };
     };
-    const N = w < 700 ? 34 : 110;
+    const N = w < 700 ? 40 : 150;
     const ps: P[] = Array.from({ length: N }, (_, i) => make(i % 3 === 0));
 
     const cube = (p: P, alpha: number) => {
       const r = p.r;
-      const sy = 0.55 + 0.45 * Math.abs(Math.cos(p.tilt));
+      const sy = 0.78 + 0.22 * Math.abs(Math.cos(p.tilt)); // less squash: cubes stay chunky as they tumble
       const v = (k: number) => [p.x + Math.cos(p.a + (k * Math.PI) / 3) * r, p.y + Math.sin(p.a + (k * Math.PI) / 3) * r * sy] as const;
       ctx.globalAlpha = alpha;
       for (let f = 0; f < 3; f++) {
@@ -149,7 +168,7 @@ function Field({ anchors }: { anchors: React.RefObject<(HTMLDivElement | null)[]
         ctx.closePath();
         ctx.fillStyle = TONES[f] ?? "#fff";
         ctx.fill();
-        ctx.strokeStyle = "rgba(25,27,24,0.14)";
+        ctx.strokeStyle = "rgba(25,27,24,0.1)";
         ctx.lineWidth = 0.5;
         ctx.stroke();
       }
@@ -172,6 +191,23 @@ function Field({ anchors }: { anchors: React.RefObject<(HTMLDivElement | null)[]
         } else {
           p.x += Math.sin(p.tilt) * 0.12;
           p.y += Math.cos(p.tilt * 1.3) * 0.1;
+          // drifted into a block's clear zone: ease back out, away from its centre
+          for (const [cx, cy, R] of zones) {
+            const dx = p.x - cx;
+            const dy = p.y - cy;
+            const d = Math.hypot(dx, dy) || 1;
+            const over = R + p.r + 20 - d;
+            if (over > 0) {
+              p.x += (dx / d) * Math.min(over, 1.5);
+              p.y += (dy / d) * Math.min(over, 1.5);
+            }
+          }
+        }
+        alpha *= clearance(p.x, p.y, p.r);
+        if (alpha <= 0.01) {
+          p.a += p.va;
+          p.tilt += 0.012;
+          continue;
         }
         p.a += p.va;
         p.tilt += 0.012;
@@ -180,10 +216,11 @@ function Field({ anchors }: { anchors: React.RefObject<(HTMLDivElement | null)[]
       ctx.globalAlpha = 1;
       ctx.strokeStyle = "#0f9ab3";
       ctx.lineWidth = 1;
-      for (let i = 0; i + 1 < ps.length; i += 7) {
+      for (let i = 0; i + 1 < ps.length; i += 5) {
         const a = ps[i]!;
         const b = ps[i + 1]!;
-        if (a.travel || b.travel || Math.hypot(a.x - b.x, a.y - b.y) > 70) continue;
+        if (a.travel || b.travel || Math.hypot(a.x - b.x, a.y - b.y) > 95) continue;
+        if (clearance(a.x, a.y, a.r) < 1 || clearance(b.x, b.y, b.r) < 1) continue;
         ctx.beginPath();
         ctx.moveTo(a.x, a.y);
         ctx.lineTo(b.x, b.y);
