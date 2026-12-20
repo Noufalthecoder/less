@@ -114,6 +114,17 @@ class Settings(BaseSettings):
             self.environment in ("development", "test") and not self.auth_jwks_url
         )
 
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def _async_driver(cls, v: object) -> object:
+        """Hosted Postgres (Render, Heroku, ...) hands out postgres:// or postgresql:// URLs;
+        the async engine needs the asyncpg driver spelled out."""
+        if isinstance(v, str):
+            for prefix in ("postgres://", "postgresql://"):
+                if v.startswith(prefix):
+                    return "postgresql+asyncpg://" + v[len(prefix) :]
+        return v
+
     @field_validator("cors_origins", "analysis_roles", mode="before")
     @classmethod
     def _split_origins(cls, v: object) -> object:
