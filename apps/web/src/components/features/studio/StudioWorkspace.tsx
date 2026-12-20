@@ -6,6 +6,7 @@ import {
   Check,
   Eye,
   History,
+  Languages,
   Laptop,
   Loader2,
   Monitor,
@@ -24,7 +25,7 @@ import { BLOCK_TYPE_LABEL } from "@/components/brochure/blocks";
 import { TopBarActions } from "@/components/sim/ui";
 import { FINDINGS_BY_ID, fmtDateTime } from "@/lib/sim/seed";
 import { useBrochureVersions, usePublishSettings, useSimHydrated, useSimStore, useStudioPages } from "@/lib/sim/store";
-import type { Block, BlockType, Page } from "@/lib/types";
+import { type Block, type BlockType, DEFAULT_LANGUAGES, type Page } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { type AppliedRewrite, AiEditPanel, type FindingContext } from "./AiEditPanel";
 import { type ChatAppliedEdit, ChatEditPanel } from "./ChatEditPanel";
@@ -119,6 +120,7 @@ export function StudioWorkspace({ brochureId, variant = "classic", initialPageId
   const [mode, setMode] = React.useState<"edit" | "preview">("edit");
   const [device, setDevice] = React.useState<Device>("desktop");
   const [previewRole, setPreviewRole] = React.useState<string | null>(null);
+  const [previewLang, setPreviewLang] = React.useState("en");
   const [unlocked, setUnlocked] = React.useState<ReadonlySet<string>>(new Set());
   const [unlockTarget, setUnlockTarget] = React.useState<Block | null>(null);
   const [unlockAck, setUnlockAck] = React.useState(false);
@@ -490,6 +492,26 @@ export function StudioWorkspace({ brochureId, variant = "classic", initialPageId
             </select>
           </label>
           )}
+          {mode === "preview" && (
+            <label className="relative inline-flex items-center">
+              <span className="sr-only">Preview language</span>
+              <Languages className="pointer-events-none absolute left-2 size-3.5 text-lx-muted" aria-hidden />
+              <select
+                value={previewLang}
+                onChange={(e) => setPreviewLang(e.target.value)}
+                className={cn(
+                  "h-7 rounded-md border bg-white pl-7 pr-2 text-[12px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent-ink/25",
+                  previewLang !== "en" ? "border-lx-ink text-lx-ink" : "border-lx-line text-lx-muted",
+                )}
+              >
+                {DEFAULT_LANGUAGES.map((l) => (
+                  <option key={l.code} value={l.code}>
+                    {l.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <span className="h-5 w-px bg-lx-line" aria-hidden />
           {isDraft && (
             <Btn variant="ghost" size="sm" onClick={() => setDiscardOpen(true)}>
@@ -569,6 +591,7 @@ export function StudioWorkspace({ brochureId, variant = "classic", initialPageId
                 mode={mode}
                 device={device}
                 previewRole={previewRole}
+                language={previewLang}
                 selectedBlockId={selectedBlockId}
                 unlocked={unlocked}
                 roleOptions={roleOptions}

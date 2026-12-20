@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, MessageSquareText, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, Languages, Loader2, MessageSquareText, RotateCw, Sparkles } from "lucide-react";
 import * as React from "react";
 import { type AskTarget, BrochureRenderer } from "@/components/brochure/BrochureRenderer";
 import { ChatPanel, isNotSpecified, type ResolvedCitation } from "@/components/chat/ChatPanel";
@@ -10,6 +10,7 @@ import { voiceStyleForRole } from "@/lib/voice";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import type { ReaderBackend } from "@/lib/api";
+import { useTranslatedPages, useTranslatedStrings } from "@/lib/i18n/useTranslation";
 import { useIsDesktop } from "@/lib/hooks";
 import type { Citation, FeedbackRating, Page, ShareResponse } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -111,6 +112,42 @@ export function ReaderExperience({
   const page = current?.page;
   const role = prefs?.role ?? null;
   const who = roleLabel(role, prefs?.otherRole);
+
+  // ------------------------------------------------------------ language: brochure + reader chrome follow the switch
+  // Only the open page's content is translated (small requests, so the free endpoint isn't hammered);
+  // page titles go with the interface strings below. Other pages translate when opened, then stay cached.
+  const openPages = React.useMemo(() => (page ? [page] : []), [page]);
+  const translation = useTranslatedPages(openPages, language);
+  const shownPage = translation.pages[0] ?? page;
+  const headerTitle = branding.title ?? brochure.title;
+  const recommendedTotal = journey.filter((j) => j.recommended).length;
+  const footerNote = `Answers are generated from ${branding.sellerName}’s source document and may need confirmation for contractual use.`;
+  const ui = useTranslatedStrings(
+    [
+      headerTitle,
+      `${branding.sellerName} · for ${branding.buyerName}`,
+      `Reading as ${who}`,
+      "Ask",
+      "Ask about this page",
+      "Previous",
+      "Next",
+      "recommended",
+      `Recommended for ${who}`,
+      "Select any block to ask about it",
+      "Change role or language",
+      `Page ${pageIndex + 1} of ${journey.length}`,
+      audience ? `Written for the ${audience.label}` : `Personalised for ${who}`,
+      `${recommendedTotal} of ${journey.length} pages recommended`,
+      ...(role ? [audience?.intro ?? ROLE_INTRO[role]] : []),
+      ...(prefs?.priorities ?? []),
+      ...brochure.pages.map((p) => p.title),
+      footerNote,
+    ],
+    language,
+  );
+  const tr = ui.tr;
+  const translating = translation.loading || ui.loading;
+  const translationError = translation.error ?? ui.error;
 
   // ------------------------------------------------------------ session
   const startSession = React.useCallback(
@@ -332,7 +369,7 @@ export function ReaderExperience({
     const p = brochure.pages.find((x) => x.id === t.pageId) ?? page;
     setContext({
       pageId: t.pageId,
-      pageTitle: p.title,
+      pageTitle: tr(p.title),
       blockId: t.block.id,
       blockLabel: blockLabel(t.block, 120),
       selectedText: t.selectedText,
@@ -385,26 +422,29 @@ export function ReaderExperience({
             {branding.sellerName.charAt(0)}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[11px] text-lx-muted">
-              {branding.sellerName} <span aria-hidden>·</span> for {branding.buyerName}
-            </p>
-            <h1 className="truncate text-sm font-semibold leading-tight">{branding.title ?? brochure.title}</h1>
+            <p className="truncate text-[11px] text-lx-muted">{tr(`${branding.sellerName} · for ${branding.buyerName}`)}</p>
+            <h1 className="truncate text-sm font-semibold leading-tight">{tr(headerTitle)}</h1>
           </div>
-          <label className="sr-only" htmlFor="reader-lang">
-            Answer language
+          <label className="relative inline-flex shrink-0 items-center" htmlFor="reader-lang">
+            <span className="sr-only">Language</span>
+            {translating ? (
+              <Loader2 className="pointer-events-none absolute left-2 size-3.5 animate-spin text-lx-accent-ink" aria-label="Translating" />
+            ) : (
+              <Languages className="pointer-events-none absolute left-2 size-3.5 text-lx-muted" aria-hidden />
+            )}
+            <select
+              id="reader-lang"
+              value={language}
+              onChange={(e) => setLanguage(e.target.value)}
+              className="h-8 rounded-lg border border-lx-line bg-white pl-7 pr-2 text-xs text-lx-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent"
+            >
+              {share.languages.map((l) => (
+                <option key={l.code} value={l.code}>
+                  {l.name}
+                </option>
+              ))}
+            </select>
           </label>
-          <select
-            id="reader-lang"
-            value={language}
-            onChange={(e) => setLanguage(e.target.value)}
-            className="hidden h-8 rounded-lg border border-lx-line bg-white px-2 text-xs text-lx-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent sm:block"
-          >
-            {share.languages.map((l) => (
-              <option key={l.code} value={l.code}>
-                {l.name}
-              </option>
-            ))}
-          </select>
           {audience ? (
             <span className="hidden h-8 items-center gap-1.5 rounded-full border border-lx-line bg-lx-canvas px-3 text-xs text-lx-ink md:inline-flex">
               Written for <strong className="font-semibold">{audience.label}</strong>
@@ -419,7 +459,7 @@ export function ReaderExperience({
               className="hidden h-8 items-center gap-1.5 rounded-full border border-lx-line bg-lx-canvas px-3 text-xs text-lx-ink hover:border-lx-coral focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent md:inline-flex"
               aria-label={`Reading as ${who}. Change role`}
             >
-              Reading as <strong className="font-semibold">{who}</strong>
+              {tr(`Reading as ${who}`)}
             </button>
           )}
           <button
@@ -432,9 +472,24 @@ export function ReaderExperience({
               chatOpen ? "bg-lx-cream text-lx-ink" : "bg-lx-ink text-white hover:bg-black",
             )}
           >
-            <MessageSquareText className="size-3.5" aria-hidden /> Ask
+            <MessageSquareText className="size-3.5" aria-hidden /> {tr("Ask")}
           </button>
         </header>
+        {translationError && (
+          <div role="alert" className="flex items-center gap-2 border-b border-[#f3d2c5] bg-[#fff6f2] px-4 py-2 text-xs text-[#9c2a12]">
+            <span className="min-w-0 flex-1">{translationError} Untranslated text stays in English until then.</span>
+            <button
+              type="button"
+              onClick={() => {
+                translation.retry();
+                ui.retry();
+              }}
+              className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#f3d2c5] bg-white px-2.5 py-1 font-medium hover:border-[#9c2a12]"
+            >
+              <RotateCw className="size-3" aria-hidden /> Retry
+            </button>
+          </div>
+        )}
 
         <div className="flex min-h-0 flex-1">
           {isDesktop && chatOpen && (
@@ -443,7 +498,7 @@ export function ReaderExperience({
             </aside>
           )}
 
-          <main ref={mainRef} className="min-w-0 flex-1 overflow-y-auto">
+          <main ref={mainRef} lang={language} className="min-w-0 flex-1 overflow-y-auto">
             <nav aria-label="Pages" className="sticky top-0 z-20 border-b border-lx-line bg-lx-canvas/95 backdrop-blur">
               <ol className="mx-auto flex max-w-5xl gap-1 overflow-x-auto px-3 py-2 md:px-6 [scrollbar-width:none]">
                 {journey.map((j, i) => (
@@ -458,7 +513,7 @@ export function ReaderExperience({
                       )}
                     >
                       <span className="font-mono text-[10px] text-lx-muted">{String(i + 1).padStart(2, "0")}</span>
-                      {j.page.title}
+                      {tr(j.page.title)}
                       {j.recommended && (
                         <span className="size-1.5 rounded-full bg-lx-accent" aria-label={`Recommended for ${who}`} />
                       )}
@@ -476,14 +531,12 @@ export function ReaderExperience({
                     className="mb-8 rounded-2xl border border-lx-line bg-white px-5 py-4 sm:px-6"
                   >
                     <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[10px] uppercase tracking-[0.14em] text-lx-accent-ink">
-                      <Sparkles className="size-3" aria-hidden /> {audience ? `Written for the ${audience.label}` : `Personalised for ${who}`}
+                      <Sparkles className="size-3" aria-hidden /> {tr(audience ? `Written for the ${audience.label}` : `Personalised for ${who}`)}
                       {recommendedCount > 0 && (
-                        <span className="text-lx-muted">
-                          · {recommendedCount} of {journey.length} pages recommended
-                        </span>
+                        <span className="text-lx-muted">· {tr(`${recommendedCount} of ${journey.length} pages recommended`)}</span>
                       )}
                     </p>
-                    <p className="mt-2 text-[15px] leading-relaxed text-lx-ink">{audience?.intro ?? ROLE_INTRO[role]}</p>
+                    <p className="mt-2 text-[15px] leading-relaxed text-lx-ink">{tr(audience?.intro ?? ROLE_INTRO[role])}</p>
                     {!audience && (
                     <button
                       type="button"
@@ -493,14 +546,14 @@ export function ReaderExperience({
                       }}
                       className="mt-2 text-xs font-medium text-lx-accent-ink underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent md:hidden"
                     >
-                      Change role or language
+                      {tr("Change role or language")}
                     </button>
                     )}
                     {!!prefs.priorities.length && (
                       <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Your priorities">
                         {prefs.priorities.map((p) => (
                           <li key={p} className="rounded-full border border-lx-line bg-lx-canvas px-2.5 py-0.5 text-xs text-lx-muted">
-                            {p}
+                            {tr(p)}
                           </li>
                         ))}
                       </ul>
@@ -509,21 +562,19 @@ export function ReaderExperience({
                 )}
 
                 <div className="mb-5 flex flex-wrap items-center gap-2 text-xs text-lx-muted">
-                  <span className="font-mono">
-                    Page {pageIndex + 1} of {journey.length}
-                  </span>
+                  <span className="font-mono">{tr(`Page ${pageIndex + 1} of ${journey.length}`)}</span>
                   {current.recommended && (
                     <span className="inline-flex items-center gap-1 rounded-full bg-lx-rose/70 px-2 py-0.5 font-medium text-lx-accent-ink">
-                      <Sparkles className="size-3" aria-hidden /> Recommended for {who}
+                      <Sparkles className="size-3" aria-hidden /> {tr(`Recommended for ${who}`)}
                     </span>
                   )}
-                  <span className="ml-auto hidden text-lx-muted sm:inline">Select any block to ask about it</span>
+                  <span className="ml-auto hidden text-lx-muted sm:inline">{tr("Select any block to ask about it")}</span>
                 </div>
 
                 <div className="rounded-2xl border border-lx-line bg-white px-5 py-7 sm:px-9 sm:py-10">
                   <BrochureRenderer
                     brochure={brochure}
-                    page={page}
+                    page={shownPage ?? page}
                     mode="read"
                     selectedBlockId={context?.blockId ?? null}
                     onAsk={onAsk}
@@ -538,9 +589,9 @@ export function ReaderExperience({
                       className="group rounded-xl border border-lx-line bg-white px-4 py-3 text-left transition-colors hover:border-lx-coral focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent"
                     >
                       <span className="flex items-center gap-1 text-[11px] text-lx-muted">
-                        <ArrowLeft className="size-3" aria-hidden /> Previous
+                        <ArrowLeft className="size-3" aria-hidden /> {tr("Previous")}
                       </span>
-                      <span className="mt-0.5 block truncate text-sm font-medium">{prev.page.title}</span>
+                      <span className="mt-0.5 block truncate text-sm font-medium">{tr(prev.page.title)}</span>
                     </button>
                   ) : (
                     <span />
@@ -552,18 +603,17 @@ export function ReaderExperience({
                       className="rounded-xl border border-lx-line bg-white px-4 py-3 text-right transition-colors hover:border-lx-coral focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent"
                     >
                       <span className="flex items-center justify-end gap-1 text-[11px] text-lx-muted">
-                        Next {next.recommended && <span className="text-lx-accent-ink">· recommended</span>}
+                        {tr("Next")} {next.recommended && <span className="text-lx-accent-ink">· {tr("recommended")}</span>}
                         <ArrowRight className="size-3" aria-hidden />
                       </span>
-                      <span className="mt-0.5 block truncate text-sm font-medium">{next.page.title}</span>
+                      <span className="mt-0.5 block truncate text-sm font-medium">{tr(next.page.title)}</span>
                     </button>
                   ) : (
                     <span />
                   )}
                 </div>
                 <p className="mt-8 text-center text-[11px] text-lx-muted">
-                  Shared via <span className="font-semibold text-lx-ink">LESS.</span> · Answers are generated from{" "}
-                  {branding.sellerName}’s source document and may need confirmation for contractual use.
+                  Shared via <span className="font-semibold text-lx-ink">LESS.</span> · {tr(footerNote)}
                 </p>
               </div>
             </div>
@@ -576,7 +626,7 @@ export function ReaderExperience({
             onClick={() => setChatOpen(true)}
             className="fixed bottom-4 left-1/2 z-30 inline-flex h-11 -translate-x-1/2 items-center gap-2 rounded-full bg-lx-ink px-5 text-sm font-medium text-white shadow-[0_10px_30px_-8px_rgba(30,25,20,0.5)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lx-accent focus-visible:ring-offset-2"
           >
-            <MessageSquareText className="size-4" aria-hidden /> Ask about this page
+            <MessageSquareText className="size-4" aria-hidden /> {tr("Ask about this page")}
           </button>
         )}
 

@@ -1,9 +1,10 @@
 "use client";
 
-import { AlertTriangle, ArrowDown, ArrowUp, Copy, Lock, LockOpen, Plus, Sparkles, Trash2 } from "lucide-react";
+import { AlertTriangle, ArrowDown, ArrowUp, Copy, Loader2, Lock, LockOpen, Plus, RotateCw, Sparkles, Trash2 } from "lucide-react";
 import * as React from "react";
 import { BLOCK_TYPE_LABEL } from "@/components/brochure/blocks";
 import { BrochureRenderer } from "@/components/brochure/BrochureRenderer";
+import { useTranslatedPages, useTranslatedStrings } from "@/lib/i18n/useTranslation";
 import type { Block, BlockType, BrochureTheme, Page } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { ADDABLE_BLOCKS } from "./blockTemplates";
@@ -20,6 +21,8 @@ export interface CanvasProps {
   mode: "edit" | "preview";
   device: Device;
   previewRole: string | null;
+  /** Preview mode: language the page is shown in (default English). */
+  language?: string;
   selectedBlockId: string | null;
   unlocked: ReadonlySet<string>;
   roleOptions: string[];
@@ -76,6 +79,13 @@ export function StudioCanvas(props: CanvasProps) {
   const [addOpen, setAddOpen] = React.useState(false);
   const { ref: fitRef, scale } = useFitScale(DEVICE_WIDTH[device]);
   const inPath = previewRole ? page.role_tags.includes(previewRole) : true;
+
+  // Preview renders the current (possibly just edited) page in the chosen language.
+  const previewLang = mode === "preview" ? (props.language ?? "en") : "en";
+  const pageList = React.useMemo(() => [page], [page]);
+  const translation = useTranslatedPages(pageList, previewLang);
+  const titleT = useTranslatedStrings([title], previewLang);
+  const shownPage = translation.pages[0] ?? page;
 
   const chrome = (b: Block, s: { selected: boolean }) => {
     const info = lockInfo(b);
@@ -192,11 +202,28 @@ export function StudioCanvas(props: CanvasProps) {
             device === "mobile" ? "px-5 py-6" : device === "tablet" ? "px-9 py-9" : "px-14 py-12",
           )}
         >
-          {mode === "preview" && <p className="mb-6 text-[11px] font-medium uppercase tracking-[0.08em] text-lx-muted">{title}</p>}
+          {mode === "preview" && (
+            <p lang={previewLang} className="mb-6 text-[11px] font-medium uppercase tracking-[0.08em] text-lx-muted">
+              {titleT.tr(title)}
+            </p>
+          )}
+          {mode === "preview" && translation.loading && (
+            <p className="mb-4 inline-flex items-center gap-1.5 text-[12px] text-lx-muted" role="status">
+              <Loader2 className="size-3.5 animate-spin" aria-hidden /> Translating…
+            </p>
+          )}
+          {mode === "preview" && translation.error && (
+            <p role="alert" className="mb-4 flex items-center gap-2 rounded-md border border-[#f3d2c5] bg-[#fff6f2] px-3 py-2 text-[12px] text-[#9c2a12]">
+              <span className="flex-1">{translation.error} Untranslated text stays in English until then.</span>
+              <button type="button" onClick={translation.retry} className="inline-flex items-center gap-1 font-medium hover:underline">
+                <RotateCw className="size-3" aria-hidden /> Retry
+              </button>
+            </p>
+          )}
 
           <BrochureRenderer
             brochure={{ theme, title }}
-            page={page}
+            page={mode === "edit" ? page : shownPage}
             mode={mode === "edit" ? "edit" : "read"}
             selectedBlockId={mode === "edit" ? selectedBlockId : null}
             onSelectBlock={mode === "edit" ? (t) => props.onSelectBlock(t?.block.id ?? null) : undefined}

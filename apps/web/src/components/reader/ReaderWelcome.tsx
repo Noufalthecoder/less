@@ -157,7 +157,7 @@ export function ReaderWelcome({
             </fieldset>
 
             <fieldset>
-              <legend className="text-sm font-medium text-lx-ink">Language for answers</legend>
+              <legend className="text-sm font-medium text-lx-ink">Language for the brochure and answers</legend>
               <div className="mt-3 inline-flex flex-wrap gap-1 rounded-xl border border-lx-line bg-lx-canvas p-1">
                 {languages.map((l) => {
                   const on = language === l.code;
