@@ -2,7 +2,7 @@ import { Check } from "lucide-react";
 import Link from "next/link";
 
 import { LessLogo } from "@/components/home/brand/LessMark";
-import { CONTACT_SALES_HREF, formatInr, PRICING_FOOTNOTE, PRICING_TIERS, type PricingTier } from "@/lib/pricing";
+import { CONTACT_SALES_HREF, formatUsd, PRICING_FOOTNOTE, PRICING_TIERS, type PricingTier } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 
 const ring =
@@ -11,14 +11,14 @@ const ring =
 function Limit({ value, label }: { value: number; label: string }) {
   return (
     <div>
-      <p className="text-2xl font-semibold tracking-tight text-lx-ink">{value.toLocaleString("en-IN")}</p>
+      <p className="text-2xl font-semibold tracking-tight text-lx-ink">{value.toLocaleString("en-US")}</p>
       <p className="text-xs text-lx-muted">{label}</p>
     </div>
   );
 }
 
 function TierCard({ tier }: { tier: PricingTier }) {
-  const enterprise = tier.priceInr === null;
+  const enterprise = tier.priceUsd === null;
   const href = enterprise ? CONTACT_SALES_HREF : "/documents";
   return (
     <article
@@ -49,7 +49,7 @@ function TierCard({ tier }: { tier: PricingTier }) {
       <div className={cn(enterprise && "lg:flex lg:items-center lg:justify-between lg:gap-10")}>
         <div className={cn(enterprise && "lg:max-w-3xl")}>
           <p className="mt-4 text-4xl font-semibold tracking-tight text-lx-ink">
-            {enterprise ? "Custom" : formatInr(tier.priceInr!)}
+            {enterprise ? "Custom" : formatUsd(tier.priceUsd!)}
             {!enterprise && <span className="ml-1.5 text-sm font-normal text-lx-muted">/ month</span>}
           </p>
           <p className="mt-2 text-sm leading-6 text-lx-muted">{tier.tagline}</p>

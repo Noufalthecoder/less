@@ -3,8 +3,8 @@ export interface PricingTier {
   name: string;
   /** Small label next to the name. */
   badge?: string;
-  /** Monthly price in INR; null = custom. */
-  priceInr: number | null;
+  /** Monthly price in USD; null = custom. */
+  priceUsd: number | null;
   tagline: string;
   cta: string;
   /** Usage allowances (monthly); absent for Enterprise (negotiated). */
@@ -21,7 +21,7 @@ export const PRICING_TIERS: PricingTier[] = [
     id: "free",
     name: "Free",
     badge: "Get started",
-    priceInr: 0,
+    priceUsd: 0,
     tagline: "For individuals exploring LESS.",
     cta: "Start for free",
     limits: { uploads: 10, activeBrochures: 5 },
@@ -38,7 +38,7 @@ export const PRICING_TIERS: PricingTier[] = [
     id: "starter",
     name: "Starter",
     badge: "For freelancers",
-    priceInr: 1499,
+    priceUsd: 19,
     tagline: "For independent creators and consultants.",
     cta: "Choose Starter",
     limits: { uploads: 50, activeBrochures: 25 },
@@ -55,7 +55,7 @@ export const PRICING_TIERS: PricingTier[] = [
     id: "growth",
     name: "Growth",
     badge: "Most popular",
-    priceInr: 4999,
+    priceUsd: 59,
     tagline: "For growing sales and marketing teams.",
     cta: "Choose Growth",
     limits: { uploads: 200, activeBrochures: 100 },
@@ -75,7 +75,7 @@ export const PRICING_TIERS: PricingTier[] = [
     id: "business",
     name: "Business",
     badge: "For organisations",
-    priceInr: 12999,
+    priceUsd: 149,
     tagline: "For multiple teams and high-volume content operations.",
     cta: "Choose Business",
     limits: { uploads: 750, activeBrochures: 500 },
@@ -92,7 +92,7 @@ export const PRICING_TIERS: PricingTier[] = [
   {
     id: "enterprise",
     name: "Enterprise",
-    priceInr: null,
+    priceUsd: null,
     tagline:
       "Private cloud and on-premises deployment, locally hosted models, SSO, audit logs, custom integrations, dedicated support and negotiated usage limits.",
     cta: "Contact sales",
@@ -102,6 +102,6 @@ export const PRICING_TIERS: PricingTier[] = [
 
 export const PRICING_FOOTNOTE = "All plans include free brochure viewing for recipients. All usage allowances apply monthly.";
 
-export function formatInr(n: number): string {
-  return `₹${n.toLocaleString("en-IN")}`;
+export function formatUsd(n: number): string {
+  return `$${n.toLocaleString("en-US")}`;
 }

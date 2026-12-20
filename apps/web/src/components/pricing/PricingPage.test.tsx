@@ -9,9 +9,9 @@ describe("PricingPage", () => {
   it("shows every tier with its monthly price", () => {
     render(<PricingPage />);
     for (const t of PRICING_TIERS) expect(screen.getByRole("heading", { name: t.name })).toBeTruthy();
-    expect(screen.getByText("₹1,499")).toBeTruthy();
-    expect(screen.getByText("₹4,999")).toBeTruthy();
-    expect(screen.getByText("₹12,999")).toBeTruthy();
+    expect(screen.getByText("$19")).toBeTruthy();
+    expect(screen.getByText("$59")).toBeTruthy();
+    expect(screen.getByText("$149")).toBeTruthy();
     expect(screen.getByText("Custom")).toBeTruthy();
   });
 

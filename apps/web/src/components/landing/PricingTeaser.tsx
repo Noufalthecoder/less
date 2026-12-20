@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 
-import { formatInr, PRICING_TIERS } from "@/lib/pricing";
+import { formatUsd, PRICING_TIERS } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 
 import { FOCUS, Rise, SectionHead, WRAP } from "./parts";
@@ -20,8 +20,8 @@ export function PricingTeaser() {
           {PRICING_TIERS.map((t, i) => (
             <Rise key={t.id} delay={i * 0.06} className={cn("bg-lp-canvas p-5", t.highlight && "bg-lp-accent-soft")}>
               <p className="text-sm font-medium text-lp-ink">{t.name}</p>
-              <p className="mt-3 text-2xl font-medium tracking-tight text-lp-ink">{t.priceInr === null ? "Custom" : formatInr(t.priceInr)}</p>
-              <p className="text-xs text-lp-muted">{t.priceInr === null ? "negotiated" : "/ month"}</p>
+              <p className="mt-3 text-2xl font-medium tracking-tight text-lp-ink">{t.priceUsd === null ? "Custom" : formatUsd(t.priceUsd)}</p>
+              <p className="text-xs text-lp-muted">{t.priceUsd === null ? "negotiated" : "/ month"}</p>
               {t.limits && <p className="mt-4 text-xs text-lp-muted">{t.limits.uploads} uploads · {t.limits.activeBrochures} active brochures</p>}
             </Rise>
           ))}

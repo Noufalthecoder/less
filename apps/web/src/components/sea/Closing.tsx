@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { formatInr, PRICING_TIERS } from "@/lib/pricing";
+import { formatUsd, PRICING_TIERS } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 
 import { SEA_FOCUS, SeaLogo } from "./Nav";
@@ -15,10 +15,15 @@ const FOOTER_LINKS: [string, string][] = [
   ["Console", "/app"],
 ];
 
-const SHOWN = ["free", "growth", "enterprise"] as const;
+/** The three plans shown on the landing page, each with three short points. The full list lives on /pricing. */
+const SHOWN: Record<string, string[]> = {
+  free: ["3 audiences per document", "Brochure editor", "Grounded AI chat"],
+  growth: ["Unlimited audiences", "AI editing and rewrites", "Multilingual chat and voice"],
+  enterprise: ["Private cloud or on-premises", "SSO and audit logs", "Dedicated support"],
+};
 
 export function SeaPricing() {
-  const tiers = PRICING_TIERS.filter((t) => (SHOWN as readonly string[]).includes(t.id));
+  const tiers = PRICING_TIERS.filter((t) => t.id in SHOWN);
   return (
     <section id="pricing" className="relative scroll-mt-24 bg-white pt-16 pb-8 md:pt-20">
       <div className="mx-auto max-w-6xl px-6">
@@ -32,22 +37,20 @@ export function SeaPricing() {
             <Reveal key={t.id} delay={i * 0.08} className="group">
               <div
                 className={cn(
-                  "relative flex h-full flex-col rounded-[28px] border p-7 transition-[transform,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1",
-                  t.highlight
-                    ? "border-transparent bg-gradient-to-b from-sea-deep to-sea-ink text-white shadow-[0_40px_80px_-36px_rgb(42_22_16/0.8)]"
-                    : "border-sea-line bg-sea-foam text-sea-ink",
+                  "flex h-full flex-col rounded-3xl border p-8 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1",
+                  t.highlight ? "border-sea-ink bg-sea-ink text-white" : "border-sea-line bg-white text-sea-ink",
                 )}
               >
-                {t.badge && (
-                  <span className={cn("w-fit rounded-full px-2.5 py-1 text-[11px] font-medium", t.highlight ? "bg-white/15 text-white" : "bg-white text-sea-teal")}>{t.badge}</span>
-                )}
-                <p className="mt-5 text-lg font-semibold">{t.name}</p>
-                <p className="mt-2 text-4xl font-semibold tracking-tight">
-                  {t.priceInr === null ? "Custom" : formatInr(t.priceInr)}
-                  {!!t.priceInr && <span className={cn("ml-1 text-sm font-normal", t.highlight ? "text-white/60" : "text-sea-muted")}>/mo</span>}
+                <p className="flex items-center justify-between gap-3 text-base font-semibold">
+                  {t.name}
+                  {t.highlight && <span className="rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-medium">Popular</span>}
                 </p>
-                <ul className={cn("mt-6 flex-1 space-y-2.5 text-sm", t.highlight ? "text-white/80" : "text-sea-muted")}>
-                  {(t.features.length ? t.features : ["Private cloud or on-premises", "Locally hosted models", "SSO and audit logs", "Dedicated support"]).slice(0, 4).map((f) => (
+                <p className="mt-4 text-5xl font-semibold tracking-tight">
+                  {t.priceUsd === null ? "Custom" : formatUsd(t.priceUsd)}
+                  {!!t.priceUsd && <span className={cn("ml-1 text-sm font-normal", t.highlight ? "text-white/60" : "text-sea-muted")}>/mo</span>}
+                </p>
+                <ul className={cn("mt-8 flex-1 space-y-3 text-sm", t.highlight ? "text-white/80" : "text-sea-muted")}>
+                  {SHOWN[t.id]!.map((f) => (
                     <li key={f} className="flex gap-2">
                       <span aria-hidden className={t.highlight ? "text-sea-aqua" : "text-sea-teal"}>✓</span>
                       {f}
