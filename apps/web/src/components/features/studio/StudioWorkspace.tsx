@@ -11,6 +11,7 @@ import {
   Loader2,
   Monitor,
   PencilLine,
+  PenTool,
   Redo2,
   Rocket,
   Smartphone,
@@ -22,6 +23,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import * as React from "react";
 import { BLOCK_TYPE_LABEL } from "@/components/brochure/blocks";
+import { boardHref } from "@/components/sim/shell/nav";
 import { TopBarActions } from "@/components/sim/ui";
 import { FINDINGS_BY_ID, fmtDateTime } from "@/lib/sim/seed";
 import { useBrochureVersions, usePublishSettings, useSimHydrated, useSimStore, useStudioPages } from "@/lib/sim/store";
@@ -36,10 +38,11 @@ import { useUndoable } from "./lib/history";
 import { canEditBlock, guardBlockChanges, lockInfo } from "./lib/locks";
 import { PageOutline } from "./PageOutline";
 import { PropertiesPanel } from "./PropertiesPanel";
+import { QuestionsPanel } from "./QuestionsPanel";
 import { type Device, StudioCanvas } from "./StudioCanvas";
 import { Btn, btn, ConfirmDialog, TabPanel, Tabs } from "./ui";
 
-type PanelTab = "chat" | "properties" | "evidence" | "ai";
+type PanelTab = "chat" | "properties" | "evidence" | "ai" | "questions";
 const AUTOSAVE_MS = 600;
 
 function Segmented<T extends string>({
@@ -518,6 +521,16 @@ export function StudioWorkspace({ brochureId, variant = "classic", initialPageId
               Discard draft
             </Btn>
           )}
+          <a
+            href={boardHref(meta?.title ?? brochureId, "present")}
+            target="_blank"
+            rel="noreferrer"
+            title="Open this brochure's live board; invite others from the Questions tab"
+            className="inline-flex h-7 items-center gap-1 rounded-md px-2 text-[12.5px] font-medium text-lx-ink hover:bg-lx-cream/70"
+          >
+            <PenTool className="size-3.5" aria-hidden /> Board
+            <span className="sr-only">(opens in a new tab)</span>
+          </a>
           <Link href={`/app/brochures/${brochureId}/versions`} className={cn("inline-flex h-7 items-center gap-1 rounded-md px-2 text-[12.5px] font-medium text-lx-ink hover:bg-lx-cream/70")}>
             <History className="size-3.5" aria-hidden /> Versions
           </Link>
@@ -641,6 +654,7 @@ export function StudioWorkspace({ brochureId, variant = "classic", initialPageId
                     ) : undefined,
                 },
                 ...(chat ? [] : [{ value: "ai" as const, label: "AI edit" }]),
+                { value: "questions" as const, label: "Questions" },
               ]}
             />
             {chat && (
@@ -661,7 +675,17 @@ export function StudioWorkspace({ brochureId, variant = "classic", initialPageId
                 />
               </div>
             )}
-            <div className={cn("min-h-0 flex-1 overflow-y-auto", chat && tab === "chat" && "hidden")}>
+            {tab === "questions" && (
+              <div className="min-h-0 flex-1 overflow-y-auto" role="tabpanel" id="studio-panel-panel-questions" aria-labelledby="studio-panel-tab-questions">
+                <QuestionsPanel
+                  brochureId={brochureId}
+                  boardTitle={meta?.title ?? brochureId}
+                  pages={pages}
+                  onOpenPage={(id) => selectPage(id)}
+                />
+              </div>
+            )}
+            <div className={cn("min-h-0 flex-1 overflow-y-auto", ((chat && tab === "chat") || tab === "questions") && "hidden")}>
               {!selectedBlock || !activePage ? (
                 <div className="p-5">
                   <p className="text-[13.5px] font-medium text-lx-ink">{activePage?.title ?? "No page"}</p>

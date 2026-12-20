@@ -49,7 +49,8 @@ import { NW_UPDATE, nwWhatsNewPage } from "./seed/update";
 
 export const SIM_STORAGE_KEY = "less-sim-v1";
 /** Bump when the persisted shape changes; older persisted state is discarded. */
-export const SIM_STORE_VERSION = 2;
+// 3: client renamed to SRM Hospitals; older saved drafts still carry the previous names.
+export const SIM_STORE_VERSION = 3;
 
 // ------------------------------------------------------------------ state
 

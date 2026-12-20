@@ -16,6 +16,15 @@ export interface NavItem {
 /** Boards: medraw, the collaborative whiteboard (source in apps/medraw), served from its live deploy. */
 export const MEDRAW_URL = "https://medraw.zenohosp.com";
 
+/**
+ * The live board for a brochure: Boards opens the board with this exact title (creating it once),
+ * so everyone who follows the link lands on the same one. "present": open it presenting your view;
+ * "follow": join and follow whoever presents.
+ */
+export function boardHref(title: string, mode: "present" | "follow"): string {
+  return `${MEDRAW_URL}/new?${new URLSearchParams({ title, [mode]: "1" }).toString()}`;
+}
+
 const isAnalytics = (p: string) => /^\/app\/brochures\/[^/]+\/(analytics|collective)/.test(p) || p.startsWith("/app/analytics");
 
 export const NAV: NavItem[] = [
