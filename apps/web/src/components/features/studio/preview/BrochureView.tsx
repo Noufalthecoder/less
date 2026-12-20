@@ -7,6 +7,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import * as React from "react";
 import { BrochureRenderer } from "@/components/brochure/BrochureRenderer";
+import { motionFor } from "@/components/motion/presets";
 import { EmptyState, PageHeader, Pill, SimButton, simButton } from "@/components/sim/ui";
 import { FOLDERS } from "@/lib/sim/registry";
 import { useBrochureVersions, usePublishSettings, useSimHydrated, useStudioPages } from "@/lib/sim/store";
@@ -287,7 +288,12 @@ function Preview({ brochureId, onEdit, onRelease }: { brochureId: string; onEdit
                   <PencilLine className="size-3.5" aria-hidden /> Edit this page
                 </button>
               </div>
-              <BrochureRenderer brochure={{ theme: meta.theme, title: meta.title }} page={p} mode="read" />
+              <BrochureRenderer
+                brochure={{ theme: meta.theme, title: meta.title }}
+                page={p}
+                mode="read"
+                motion={motionFor({ brochureId, role: meta.zhRole?.id ?? "cfo", pageIndex: i })}
+              />
             </section>
           ))}
           {pages.length === 0 && <EmptyState title="No pages" description="This version has no pages." />}

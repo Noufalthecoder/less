@@ -3,6 +3,8 @@
 import { MessageCircleQuestion } from "lucide-react";
 import dynamic from "next/dynamic";
 import * as React from "react";
+import { MotionCanvas } from "@/components/motion/MotionCanvas";
+import type { MotionSpec } from "@/components/motion/presets";
 import { Button } from "@/components/ui/button";
 import type { Block, Brochure, Page } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -36,6 +38,8 @@ export interface BrochureRendererProps {
   canEditBlock?: (block: Block) => boolean;
   /** Edit mode: per-block overlay (toolbar, lock state, evidence flags). */
   renderBlockChrome?: (block: Block, state: BlockChromeState) => React.ReactNode;
+  /** Read mode: decorative WebGPU backdrop for this page (hero on the cover, band elsewhere). */
+  motion?: MotionSpec | null;
   className?: string;
 }
 
@@ -68,6 +72,7 @@ export function BrochureRenderer({
   onBlocksChange,
   canEditBlock,
   renderBlockChrome,
+  motion,
   className,
 }: BrochureRendererProps) {
   const containerRef = React.useRef<HTMLDivElement>(null);
@@ -136,6 +141,15 @@ export function BrochureRenderer({
       }}
     >
       <article aria-label={page.title} className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+        {mode === "read" && motion && (
+          <MotionCanvas
+            spec={motion}
+            className={cn(
+              "rounded-xl ring-1 ring-black/[0.04] ring-inset",
+              motion.variant === "hero" ? "h-36 sm:h-48" : "h-10 sm:h-12",
+            )}
+          />
+        )}
         {mode === "edit" ? (
           <EditableBlockList
             blocks={page.blocks}

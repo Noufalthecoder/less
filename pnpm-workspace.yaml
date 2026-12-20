@@ -30,3 +30,7 @@ minimumReleaseAgeExclude:
   - "@tiptap/pm@3.35.3"
   - "@tiptap/react@3.35.3"
   - "@tiptap/starter-kit@3.35.3"
+# vgpu: browser rendering only; skip the native Dawn (Node GPU) install scripts.
+allowBuilds:
+  "@vgpu/adapter-node": false
+  webgpu: false

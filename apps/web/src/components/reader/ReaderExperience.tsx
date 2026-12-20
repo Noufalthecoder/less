@@ -3,6 +3,7 @@
 import { ArrowLeft, ArrowRight, Languages, Loader2, MessageSquareText, RotateCw, Sparkles } from "lucide-react";
 import * as React from "react";
 import { type AskTarget, BrochureRenderer } from "@/components/brochure/BrochureRenderer";
+import { motionFor } from "@/components/motion/presets";
 import { ChatPanel, isNotSpecified, type ResolvedCitation } from "@/components/chat/ChatPanel";
 import { type ChatContext, type ChatMessage, useReaderChat } from "@/components/chat/useReaderChat";
 import { useVoiceAgent } from "@/components/chat/useVoiceAgent";
@@ -578,6 +579,7 @@ export function ReaderExperience({
                     mode="read"
                     selectedBlockId={context?.blockId ?? null}
                     onAsk={onAsk}
+                    motion={motionFor({ brochureId: brochure.id ?? brochure.title, role: prefs?.otherRole ?? role, pageIndex })}
                   />
                 </div>
 
